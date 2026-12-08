@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<!-- Road to Independence - Kitty Games educational game (social studies: the American Revolution) -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Road to Independence · Kitty Games</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script>
+  if(location.protocol!=='file:'){
+    const l=document.createElement('link');
+    l.rel='stylesheet';
+    l.href='https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap';
+    document.head.appendChild(l);
+  }
+</script>
+<style>
+  :root {
+    --ink: #2a1d0e;
+    --ink-soft: #5a4527;
+    --paper: #f6ecd2;
+    --paper-dark: #e9d9b0;
+    --blue: #1f3a6b;
+    --buff: #e3c98f;
+    --red: #a8271d;
+    --gold: #c9a227;
+    --green: #3f7a3a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  [hidden] { display: none !important; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'IM Fell English', Georgia, 'Times New Roman', serif;
+    color: var(--ink);
+    background: #3b2a17;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(255,220,150,0.18), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 14px);
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; color: inherit; }
+  .sc { font-family: 'IM Fell English SC', Georgia, serif; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 9px 18px;
+    font-family: 'IM Fell English SC', Georgia, serif;
+    font-size: 1.05rem; letter-spacing: 0.03em;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: 0 4px 0 var(--ink);
+    cursor: pointer; text-decoration: none; color: var(--ink);
+    transition: transform .08s, box-shadow .08s, background .15s;
+    user-select: none;
+  }
+  .btn:hover:not(:disabled) { background: #fff6dc; }
+  .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.primary { background: var(--blue); color: #fff; border-color: #0d1d3a; box-shadow: 0 4px 0 #0d1d3a; }
+  .btn.primary:hover:not(:disabled) { background: #2b4c88; }
+  .btn.red { background: var(--red); color: #fff; border-color: #5a120c; box-shadow: 0 4px 0 #5a120c; }
+  .btn.red:hover:not(:disabled) { background: #c23a2e; }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    max-width: 1000px; margin: 0 auto; padding: 12px 14px 0;
+  }
+  .topbar .btn { padding: 5px 12px; font-size: .95rem; }
+  @media (max-width: 560px) { .topbar .btn { padding: 4px 8px; font-size: .82rem; } .topbar { gap: 6px; } }
+  .topbar .right { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 12px 14px 40px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .parchment {
+    background: var(--paper);
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,0.5), transparent 50%),
+      radial-gradient(ellipse at 90% 90%, rgba(160,120,60,0.18), transparent 55%);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 0 40px rgba(140,100,40,0.25);
+  }
+
+  /* ---------- title ---------- */
+  .title-card { padding: 0 0 26px; text-align: center; overflow: hidden; }
+  .title-card svg { display: block; width: 100%; height: auto; border-bottom: 2px solid var(--ink); }
+  .title-card h1 { font-family: 'IM Fell English SC', Georgia, serif; font-size: clamp(2rem, 6vw, 3.4rem); margin-top: 18px; line-height: 1; }
+  .title-card .sub { font-style: italic; color: var(--ink-soft); font-size: 1.15rem; margin: 8px 16px 18px; }
+  .title-card .blurb { max-width: 620px; margin: 0 auto 20px; padding: 0 18px; font-size: 1.08rem; line-height: 1.5; }
+  .title-card .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; padding: 0 16px; }
+
+  /* ---------- create ---------- */
+  .create { padding: 22px; }
+  .create h2 { font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.9rem; margin-bottom: 6px; }
+  .create p.lead { color: var(--ink-soft); margin-bottom: 16px; font-size: 1.05rem; }
+  .field { margin-bottom: 18px; }
+  .field > label, .field > .lbl { display: block; font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.2rem; margin-bottom: 6px; }
+  .field input[type=text] {
+    font: inherit; font-size: 1.15rem; padding: 8px 12px; width: min(340px, 100%);
+    border: 2px solid var(--ink); border-radius: 6px; background: #fffaf0;
+  }
+  .origins { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .origin {
+    text-align: left; padding: 12px; border: 2px solid var(--ink); border-radius: 8px;
+    background: #fffaf0; cursor: pointer; line-height: 1.35; font-size: 1rem;
+  }
+  .origin b { font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.12rem; display: block; }
+  .origin .bonus { display: inline-block; margin-top: 6px; font-size: .9rem; background: var(--paper-dark); padding: 1px 8px; border-radius: 10px; }
+  .origin[aria-pressed=true] { background: #dfe8f7; box-shadow: 0 0 0 3px var(--blue); }
+  .skins { display: flex; gap: 10px; }
+  .skin { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--ink); cursor: pointer; }
+  .skin[aria-pressed=true] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--blue); }
+  .create-preview { float: right; width: 120px; margin-left: 12px; }
+  @media (max-width: 560px) { .create-preview { display: none; } }
+
+  /* ---------- hud ---------- */
+  .hud { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; padding: 10px 14px; margin-bottom: 10px; align-items: center; }
+  .hud .who { grid-row: span 2; display: flex; align-items: center; gap: 10px; }
+  .hud .who svg { width: 52px; height: 60px; }
+  .hud .who .nm { font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.2rem; line-height: 1.05; }
+  .hud .who .rk { font-size: .92rem; color: var(--ink-soft); }
+  .bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .bar { font-size: .85rem; }
+  .bar .lab { display: flex; justify-content: space-between; }
+  .bar .track { height: 12px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff7e2; overflow: hidden; }
+  .bar .fill { height: 100%; transition: width .35s ease; }
+  .bar.hp .fill { background: linear-gradient(#d6463a, #a8271d); }
+  .bar.mo .fill { background: linear-gradient(#4b72b8, #1f3a6b); }
+  .bar.xp .fill { background: linear-gradient(#e3c35a, #b08a1e); }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; font-size: .9rem; }
+  .stats span { background: var(--paper-dark); padding: 1px 9px; border-radius: 10px; border: 1px solid rgba(42,29,14,.3); }
+  @media (max-width: 640px) {
+    .hud { grid-template-columns: 1fr; }
+    .hud .who { grid-row: auto; }
+    .bars { grid-template-columns: 1fr 1fr 1fr; }
+  }
+
+  .stage { position: relative; border: 2px solid var(--ink); border-radius: 8px 8px 0 0; overflow: hidden; background: #000; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .stage .chip {
+    position: absolute; left: 10px; top: 10px; background: rgba(246,236,210,.92);
+    border: 1.5px solid var(--ink); border-radius: 6px; padding: 2px 10px;
+    font-family: 'IM Fell English SC', Georgia, serif; font-size: .95rem;
+  }
+  .panel { border-radius: 0 0 8px 8px; border-top: none; padding: 18px 20px 20px; min-height: 160px; }
+  .panel p { font-size: 1.12rem; line-height: 1.55; margin-bottom: 10px; }
+  .panel p.quote { font-style: italic; padding-left: 14px; border-left: 3px solid var(--gold); }
+  .panel h2 { font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.7rem; margin-bottom: 8px; line-height: 1.1; }
+  .panel .kicker { font-family: 'IM Fell English SC', Georgia, serif; color: var(--red); letter-spacing: .06em; font-size: 1rem; }
+  .context { background: rgba(255,250,235,.8); border: 1.5px dashed var(--ink-soft); border-radius: 8px; padding: 10px 14px; margin: 10px 0 14px; }
+  .context .lbl { font-family: 'IM Fell English SC', Georgia, serif; font-size: .95rem; color: var(--blue); }
+  .choices { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+  .choices .btn { justify-content: flex-start; text-align: left; font-family: 'IM Fell English', Georgia, serif; font-size: 1.06rem; padding: 10px 14px; }
+  .choices .btn.right { background: #d9efd2; border-color: var(--green); }
+  .choices .btn.wrong { background: #f6d6d0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  .fx { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 6px; }
+  .fx span { font-size: .9rem; padding: 1px 9px; border-radius: 10px; border: 1.5px solid var(--ink); background: #fff7e2; }
+  .fx span.good { background: #d9efd2; }
+  .fx span.bad { background: #f6d6d0; }
+  .result { border-left: 4px solid var(--blue); padding: 6px 12px; background: rgba(255,255,255,.45); margin-top: 6px; }
+
+  /* ---------- battle ---------- */
+  .enemy-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-family: 'IM Fell English SC', Georgia, serif; }
+  .enemy-bar .track { flex: 1; height: 14px; border: 1.5px solid var(--ink); border-radius: 7px; background: #fff7e2; overflow: hidden; }
+  .enemy-bar .fill { height: 100%; background: linear-gradient(#d6463a, #7d1a12); transition: width .35s; }
+  .intent { padding: 7px 12px; border-radius: 6px; border: 1.5px solid var(--ink); margin-bottom: 8px; font-size: 1.05rem; }
+  .intent.danger { background: #f6d6d0; }
+  .intent.calm { background: #d9efd2; }
+  .intent.warn { background: #fbecc0; }
+  .blog { font-size: 1.02rem; line-height: 1.45; min-height: 48px; margin-bottom: 6px; }
+  .blog div { padding: 1px 0; }
+  .blog div:first-child { font-weight: bold; }
+  .blog div:not(:first-child) { opacity: .65; }
+  .actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; }
+  .actions-grid .btn { flex-direction: column; gap: 0; padding: 8px 10px; }
+  .actions-grid .btn small { font-family: 'IM Fell English', Georgia, serif; font-size: .8rem; opacity: .85; letter-spacing: 0; }
+  .meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: .95rem; margin-bottom: 8px; color: var(--ink-soft); }
+  .reload-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; }
+  .reload-steps .btn { font-family: 'IM Fell English', Georgia, serif; font-size: 1rem; }
+  .reload-steps .btn.done { background: #d9efd2; }
+  .reload-steps .btn.glow { box-shadow: 0 0 0 3px var(--gold), 0 4px 0 var(--ink); }
+  .pips { display: flex; gap: 6px; margin: 6px 0 10px; align-items: center; }
+  .pips i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); background: #fff7e2; }
+  .pips i.on { background: var(--blue); }
+  .shake { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  /* drill */
+  .drill-cmds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 520px; }
+  .drill-cmds .btn { padding: 16px 10px; font-size: 1.15rem; }
+  .drill-cmds .btn.lit { background: var(--gold); transform: translateY(2px); }
+  .shout { font-size: 1.3rem; font-family: 'IM Fell English SC', Georgia, serif; min-height: 1.6em; color: var(--red); margin: 6px 0 10px; }
+
+  /* ---------- svg anims ---------- */
+  .float { font-family: Georgia, serif; font-weight: bold; animation: floatup 1.3s ease-out forwards; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+  @keyframes floatup { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-40px); opacity: 0; } }
+  .puff { animation: puff 1.4s ease-out forwards; }
+  @keyframes puff { from { opacity: .95; transform: scale(.4); } to { opacity: 0; transform: scale(1.6); } }
+  .flash { animation: flash .25s ease-out forwards; }
+  @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+  .flake { animation: fall linear infinite; }
+  @keyframes fall { from { transform: translateY(-20px); } to { transform: translateY(320px); } }
+  .wave { animation: wave 3s ease-in-out infinite; transform-origin: left center; }
+  @keyframes wave { 50% { transform: skewY(-4deg); } }
+  @media (prefers-reduced-motion: reduce) { .flake, .wave, .float, .puff { animation-duration: 0.01s; } }
+
+  /* ---------- modal ---------- */
+  .modal-bg { position: fixed; inset: 0; background: rgba(20,12,4,.7); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal-bg.open { display: flex; }
+  .modal { max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px 22px; }
+  .modal h2 { font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.8rem; margin-bottom: 8px; }
+  .modal p { font-size: 1.06rem; line-height: 1.5; margin-bottom: 8px; }
+  .card-item { border: 1.5px solid var(--ink); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; background: #fffaf0; }
+  .card-item .d { font-family: 'IM Fell English SC', Georgia, serif; color: var(--red); font-size: .95rem; }
+  .card-item b { font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.15rem; }
+  .card-item p { margin: 4px 0 0; font-size: 1rem; }
+  .card-item.locked { opacity: .5; font-style: italic; }
+  .timeline { list-style: none; position: relative; padding-left: 26px; }
+  .timeline::before { content: ''; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 3px; background: var(--ink-soft); }
+  .timeline li { position: relative; margin-bottom: 12px; }
+  .timeline li::before { content: ''; position: absolute; left: -23px; top: 5px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); }
+  .timeline li.done::before { background: var(--blue); }
+  .timeline li.now::before { background: var(--gold); box-shadow: 0 0 0 3px rgba(201,162,39,.4); }
+  .timeline .y { font-family: 'IM Fell English SC', Georgia, serif; color: var(--red); }
+  .timeline b { font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.1rem; }
+  .stat-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .stat-pick .btn { flex-direction: column; padding: 10px; }
+  .stat-pick .btn small { font-family: 'IM Fell English', Georgia, serif; font-size: .82rem; letter-spacing: 0; }
+  .record li { margin: 0 0 6px 20px; font-size: 1.02rem; line-height: 1.4; }
+  .big-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 12px 0 16px; }
+  .big-stats div { text-align: center; border: 1.5px solid var(--ink); border-radius: 8px; padding: 8px; background: #fffaf0; }
+  .big-stats b { display: block; font-family: 'IM Fell English SC', Georgia, serif; font-size: 1.6rem; color: var(--blue); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="btn" href="/">&larr; Kitty Games</a>
+  <div class="right">
+    <button class="btn" id="btn-map" hidden>Timeline</button>
+    <button class="btn" id="btn-journal" hidden>Journal</button>
+    <button class="btn" id="btn-sound" aria-pressed="true">Sound: On</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TITLE -->
+  <section class="screen active" id="scr-title">
+    <div class="parchment title-card">
+      <div id="title-art"></div>
+      <h1>Road to Independence</h1>
+      <div class="sub">A Revolutionary War role-playing adventure &middot; 1775 &ndash; 1783</div>
+      <p class="blurb">Join the fight for American independence as a young soldier. March from the first shots at Lexington to the surrender at Yorktown. Make choices, survive battles, learn your history, and rise through the ranks.</p>
+      <div class="actions">
+        <button class="btn primary" id="btn-continue" hidden>Continue Your Journey</button>
+        <button class="btn" id="btn-new">Begin a New Journey</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREATE -->
+  <section class="screen" id="scr-create">
+    <div class="parchment create">
+      <div class="create-preview" id="create-preview"></div>
+      <h2>Enlistment Papers</h2>
+      <p class="lead">It is the spring of 1775. Tell us who you are, recruit.</p>
+      <div class="field">
+        <label for="in-name">Your name</label>
+        <input type="text" id="in-name" maxlength="20" placeholder="e.g. Sam Whitfield" autocomplete="off">
+      </div>
+      <div class="field">
+        <span class="lbl">Where do you come from?</span>
+        <div class="origins" id="origins"></div>
+      </div>
+      <div class="field">
+        <span class="lbl">Appearance</span>
+        <div class="skins" id="skins"></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="btn-create-back">Back</button>
+        <button class="btn primary" id="btn-enlist" disabled>Sign &amp; Enlist</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="scr-game">
+    <div class="parchment hud" id="hud"></div>
+    <div class="stage" id="stage"></div>
+    <div class="parchment panel" id="panel" aria-live="polite"></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="modal-bg" role="dialog" aria-modal="true">
+  <div class="parchment modal" id="modal"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     DATA
+     ============================================================ */
+  const ORIGINS = {
+    farmer: {
+      name: 'Minuteman Farmer', from: 'Massachusetts', stat: 'courage',
+      text: 'You grew up plowing rocky fields near Lexington and drill with the town militia.',
+      bonus: '+2 Courage', line: "You've lived your whole life on your family's farm outside Lexington, Massachusetts."
+    },
+    rifleman: {
+      name: 'Frontier Rifleman', from: 'Virginia', stat: 'aim',
+      text: 'You hunt the backwoods with a long rifle and can hit a target few others can.',
+      bonus: '+2 Aim', line: 'You came north from the Virginia backcountry to trade furs and are staying with cousins in Lexington, Massachusetts.'
+    },
+    printer: {
+      name: "Printer's Apprentice", from: 'Philadelphia', stat: 'wits',
+      text: 'You set type for newspapers and pamphlets, and you have read every argument about liberty.',
+      bonus: '+2 Wits', line: "You've come from Philadelphia to help at a print shop in Concord, Massachusetts."
+    },
+    sailor: {
+      name: 'Free Black Sailor', from: 'Rhode Island', stat: 'mixed',
+      text: 'You have crewed ships out of Newport. About 5,000 Black soldiers and sailors served the Patriot cause.',
+      bonus: '+1 Aim, +1 Courage', line: 'Your ship out of Newport, Rhode Island is laid up for the season, so you are working on a farm near Lexington, Massachusetts.'
+    }
+  };
+  const SKINS = ['#f3d3b5', '#dfae84', '#b07a52', '#7a4a2a', '#4a2c18'];
+  const RANKS = [
+    { name: 'Private', xp: 0 },
+    { name: 'Corporal', xp: 80 },
+    { name: 'Sergeant', xp: 200 },
+    { name: 'Lieutenant', xp: 360 },
+    { name: 'Captain', xp: 540 },
+  ];
+  const STAT_INFO = {
+    aim: { label: 'Aim', desc: 'Hit more often in battle' },
+    courage: { label: 'Courage', desc: 'More morale, braver charges' },
+    wits: { label: 'Wits', desc: 'Quiz hints and more XP from learning' }
+  };
+  const RELOAD_STEPS = [
+    { id: 'bite', label: 'Bite open the cartridge', tip: 'A paper cartridge holds the powder and the lead ball.' },
+    { id: 'prime', label: 'Prime the pan', tip: 'A pinch of powder in the flash pan, then snap the cover shut.' },
+    { id: 'pour', label: 'Pour powder down the barrel', tip: 'The rest of the powder goes down the muzzle.' },
+    { id: 'ram', label: 'Ram down the ball', tip: 'Use the ramrod to push the ball and paper down tight.' },
+    { id: 'cock', label: 'Cock the hammer', tip: '"Make ready!" Now the musket can fire.' },
+  ];
+  const DRILL_CMDS = ['Shoulder Arms', 'Make Ready', 'Take Aim', 'Fire!'];
+
+  // Stories told around the campfire (one per chapter, a bonus journal card)
+  const CAMPFIRE = [
+    null,
+    { title: 'The Boston Massacre', date: 'March 5, 1770', text: 'An old militiaman remembers when British soldiers fired into an angry crowd in Boston, killing five colonists. One of the first to die was Crispus Attucks, a sailor of African and Native American descent. Patriots like Paul Revere spread the news with an engraving that made the British look cruel.' },
+    { title: 'The Boston Tea Party', date: 'December 16, 1773', text: 'A sergeant laughs about the night colonists disguised as Mohawk warriors dumped 342 chests of British tea into Boston Harbor to protest the Tea Act. Parliament answered with harsh laws the colonists called the "Intolerable Acts," which closed Boston\'s port.' },
+    { title: "Knox's Noble Train", date: 'Winter 1775 – 1776', text: 'A gunner tells how Henry Knox, a Boston bookseller, hauled about 60 tons of cannons 300 miles from Fort Ticonderoga on sleds pulled by oxen. When the guns appeared on Dorchester Heights in March 1776, the British left Boston.' },
+    { title: 'Nathan Hale', date: 'September 22, 1776', text: 'Soldiers speak quietly about Captain Nathan Hale, a young schoolteacher who volunteered to spy on the British in New York. He was caught and hanged. He is remembered for saying he regretted that he had only one life to lose for his country.' },
+    { title: 'Deborah Sampson', date: '1782 – 1783', text: 'A story passed around camp years later: Deborah Sampson of Massachusetts disguised herself as a man named Robert Shurtleff and served as a soldier. When she was wounded, she treated herself so no one would find out. Many other women served as nurses, cooks and laundresses who followed the army.' },
+    { title: 'The Oneida Nation', date: 'Winter 1777 – 1778', text: 'A scout tells how Native nations were divided by the war. Most of the Iroquois (Haudenosaunee) Confederacy sided with the British, but the Oneida helped the Patriots. Oneida people brought hundreds of bushels of corn to the starving army at Valley Forge; a woman named Polly Cooper stayed to teach soldiers how to cook it.' },
+    { title: 'The Marquis de Lafayette', date: '1777 – 1781', text: 'A French officer describes the Marquis de Lafayette, a wealthy 19-year-old who sailed to America to volunteer. He served without pay, was wounded at Brandywine, and became like a son to George Washington.' },
+    { title: 'James Armistead Lafayette', date: '1781', text: 'An officer whispers about James Armistead, an enslaved man from Virginia who spied for Lafayette. Pretending to be a runaway, he worked inside Cornwallis\'s camp and sent back valuable reports. After the war, Lafayette helped him win his freedom, and he took the name Lafayette.' },
+  ];
+
+  const CHAPTERS = [
+    /* ---------------- 1. LEXINGTON & CONCORD ---------------- */
+    {
+      id: 'lexington', date: 'April 19, 1775', title: 'The Shot Heard Round the World', place: 'Lexington & Concord, Massachusetts',
+      art: { sky: 'night', features: ['town', 'hills'] },
+      context: 'For ten years, Britain has taxed its 13 American colonies with laws like the Stamp Act and the tax on tea. The colonists had no vote in Parliament, and they protest: <i>"No taxation without representation!"</i> British troops now occupy Boston. Towns across Massachusetts have trained militia called <b>minutemen</b>, ready to fight at a minute\'s notice.',
+      steps: [
+        { t: 'story', art: { sky: 'night', features: ['town', 'rider'] }, text: [
+          '{originLine}',
+          'It is past midnight. Hoofbeats pound down the road, and a rider shouts that the British regulars are coming out! Riders like <b>Paul Revere</b> and <b>William Dawes</b> are galloping through the night to warn that about 700 British troops are marching toward Concord to seize the colonists\' hidden weapons and gunpowder.'
+        ] },
+        { t: 'choice', art: { sky: 'night', features: ['town', 'church'] }, text: 'The church bells begin to ring the alarm. What do you do?', options: [
+          { label: 'Grab your musket and run to Lexington Green.', result: 'You join about 77 militiamen lining up on the green under Captain John Parker.', fx: { xp: 10, morale: 10 }, log: 'Answered the alarm and mustered on Lexington Green.' },
+          { label: 'Ride on to warn the next farms.', result: 'You pound on doors along the dark road. More militia will answer the alarm because of you.', fx: { xp: 15 }, log: 'Spread the alarm to farms along the road.' },
+          { label: 'Help hide the gunpowder in Concord.', result: 'You haul barrels of powder into the woods and plowed fields. When the British reach Concord, they will find little to destroy.', fx: { xp: 15, wits: 0 }, log: 'Helped hide the militia\'s gunpowder at Concord.' },
+        ] },
+        { t: 'story', art: { sky: 'dawn', features: ['town', 'green'] }, text: [
+          'At dawn, hundreds of British soldiers march onto Lexington Green, facing Parker\'s small band of militia. Parker orders his outnumbered men to break up and leave.',
+          'Then a shot rings out. To this day, no one knows who fired first. The British fire volleys and charge. Eight militiamen are killed. The redcoats cheer and march on to Concord.'
+        ] },
+        { t: 'quiz', q: 'Why were British troops marching to Concord?', a: ['To seize the colonists\' weapons and gunpowder', 'To collect the tax on tea', 'To arrest George Washington', 'To build a new fort'], why: 'General Thomas Gage ordered his troops to destroy the militia\'s military supplies hidden in Concord.' },
+        { t: 'story', art: { sky: 'day', features: ['bridge', 'river'] }, text: [
+          'At Concord, hundreds of militia gather on a hill above the <b>North Bridge</b>. Seeing smoke rise from the town, they fear the British are burning it, and they march down to the bridge.',
+          'Shots are exchanged and the British soldiers fall back. Years later, the poet Ralph Waldo Emerson called this <i>"the shot heard round the world."</i>'
+        ] },
+        { t: 'story', art: { sky: 'day', features: ['walls', 'woods'] }, text: [
+          'Now the British must march 18 miles back to Boston. Thousands of militia from nearby towns line the road. They fire from behind stone walls, trees, and houses.',
+          '<b>Your first battle.</b> In battle, <b>Fire</b> when your musket is loaded, then <b>Reload</b> by doing the five loading steps in the right order. Do them perfectly and you can act again right away! Watch what the enemy is about to do, and <b>Take Cover</b> when they aim at you.'
+        ] },
+        { t: 'battle', id: 'road' },
+        { t: 'quiz', q: 'What were "minutemen"?', a: ['Militia ready to fight at a minute\'s notice', 'British officers', 'Clockmakers who built muskets', 'Messengers on horseback'], why: 'Minutemen were specially chosen militia members who trained to be ready to fight on very short notice.' },
+        { t: 'card', card: { title: 'Lexington & Concord', date: 'April 19, 1775', text: 'The first battles of the American Revolution. Warned by riders like Paul Revere and William Dawes, militia fought the British at Lexington and Concord and chased them back to Boston. About 73 British soldiers and 49 colonists were killed. Within days, thousands of militia surrounded Boston and began the Siege of Boston.' } },
+      ]
+    },
+
+    /* ---------------- 2. BUNKER HILL ---------------- */
+    {
+      id: 'bunker', date: 'June 17, 1775', title: 'The Whites of Their Eyes', place: 'Charlestown, Massachusetts',
+      art: { sky: 'day', features: ['redoubt', 'fleet'] },
+      context: 'Militia from all over New England now surround the British in Boston. In June, the <b>Second Continental Congress</b> creates a <b>Continental Army</b> and names <b>George Washington</b> of Virginia its commander. Before he arrives, the colonists decide to fortify the hills of Charlestown, which look down on Boston.',
+      steps: [
+        { t: 'camp' },
+        { t: 'story', art: { sky: 'night', features: ['redoubt'] }, text: [
+          'On the night of June 16, you dig all night with Colonel <b>William Prescott\'s</b> men, building an earthen fort called a <b>redoubt</b> on top of <b>Breed\'s Hill</b>. The battle will be named for nearby Bunker Hill.',
+        ] },
+        { t: 'choice', art: { sky: 'dawn', features: ['redoubt', 'fleet'] }, text: 'At sunrise, British warships in the harbor spot the fort and open fire. Cannonballs thud into the dirt. What do you do?', options: [
+          { label: 'Steady the frightened young soldier beside you.', result: '"We hold together," you tell him. He nods and picks up his shovel. Your calm spreads down the line.', fx: { xp: 10, morale: 20 }, log: 'Kept a frightened comrade steady under cannon fire.' },
+          { label: 'Keep digging. The walls must be thicker.', result: 'You pile dirt until your hands blister. These walls will stop a lot of musket balls.', fx: { xp: 10, flag: 'thickWalls' }, log: 'Strengthened the redoubt walls at Breed\'s Hill.' },
+          { label: 'Run to the rear for more gunpowder.', result: 'You return with a few extra cartridges. Powder is precious; there is very little to go around.', fx: { xp: 10, flag: 'extraPowder' }, log: 'Brought extra powder to the redoubt.' },
+        ] },
+        { t: 'story', art: { sky: 'day', features: ['redoubt', 'redlines'] }, text: [
+          'In the afternoon, long rows of redcoats land and march up the hill carrying heavy packs. The colonists have very little gunpowder.',
+          'The order passes down the line:',
+          '<p class="quote">"Don\'t fire until you see the whites of their eyes!"</p>',
+          '<b>Bunker Hill rules:</b> You have only a few cartridges. Shots from far away barely hit, but at close range they hit very hard. Hold your fire!'
+        ] },
+        { t: 'quiz', q: 'Why were the colonists told to wait before firing?', a: ['They had little gunpowder, and muskets were not accurate at long range', 'The British had asked them to wait', 'It was against the law to fire first', 'Their muskets were not loaded yet'], why: 'Muskets were only accurate up to about 50 to 100 yards, and the colonists could not waste a single shot of their small supply of powder.' },
+        { t: 'battle', id: 'bunker' },
+        { t: 'story', art: { sky: 'dusk', features: ['redoubt', 'smoke'] }, text: [
+          'You threw back two British attacks! But on the third, the powder runs out. The colonists fight with the butts of their muskets, then retreat over Bunker Hill.',
+          'The British take the hill, but more than 1,000 of their soldiers are killed or wounded, about twice the American losses. Among the brave defenders were Black patriots such as <b>Peter Salem</b> and <b>Salem Poor</b>, whom fourteen officers praised for his courage.'
+        ] },
+        { t: 'quiz', q: 'Who won the Battle of Bunker Hill?', a: ['The British took the hill, but lost far more men', 'The colonists, who captured Boston', 'No one; the battle was called off', 'The French'], why: 'It was a British victory, but such a costly one that it proved the colonists could stand up to the professional British army.' },
+        { t: 'card', card: { title: 'Bunker Hill', date: 'June 17, 1775', text: 'Fought mostly on Breed\'s Hill in Charlestown. The British won the hill only after three attacks and more than 1,000 casualties. The colonists ran out of gunpowder and retreated, but they showed they could fight. Two weeks later, George Washington took command of the new Continental Army at Cambridge.' } },
+      ]
+    },
+
+    /* ---------------- 3. INDEPENDENCE ---------------- */
+    {
+      id: 'independence', date: 'July 1776', title: 'Free and Independent States', place: 'New York City',
+      art: { sky: 'summer', features: ['city', 'flag'] },
+      context: 'In March 1776, cannons dragged from Fort Ticonderoga forced the British to leave Boston. In January, <b>Thomas Paine</b> published <b><i>Common Sense</i></b>, a pamphlet arguing that America should break away from the King completely. Thousands of copies sold. Now Washington moves the army to New York, where he expects the British to strike next.',
+      steps: [
+        { t: 'camp' },
+        { t: 'choice', art: { sky: 'summer', features: ['tents'] }, text: 'In camp, a soldier named Elijah admits his family are <b>Loyalists</b>, colonists who stayed loyal to Britain. He isn\'t sure breaking away from the King is right. What do you say?', options: [
+          { label: 'Explain Thomas Paine\'s arguments in Common Sense.', result: '"Why should an island rule a whole continent?" you say, quoting Paine. Elijah thinks hard. "Maybe you\'re right."', fx: { xp: 15 }, log: 'Talked a doubtful comrade through Common Sense.' },
+          { label: 'Listen to his worries without judging.', result: 'Colonists were deeply divided. Many were Patriots, many were Loyalists, and many just wanted to be left alone. Elijah is grateful you listened, and he becomes a loyal friend.', fx: { xp: 10, morale: 15 }, log: 'Listened to a Loyalist family\'s son and made a friend.' },
+          { label: 'Report him to the captain.', result: 'The captain shrugs. Having doubts is not a crime. Elijah won\'t talk to you anymore, and the tent feels colder.', fx: { morale: -10 }, log: 'Reported a doubtful comrade to the captain.' },
+        ] },
+        { t: 'story', art: { sky: 'summer', features: ['city', 'troops'] }, text: [
+          'On <b>July 9, 1776</b>, Washington orders the brand-new <b>Declaration of Independence</b> read aloud to the army in New York. Congress approved it on <b>July 4</b>. Its main author is <b>Thomas Jefferson</b> of Virginia.',
+          '<p class="quote">"We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty and the pursuit of Happiness."</p>',
+          'The soldiers cheer. They are no longer fighting for their rights as British subjects. They are fighting for a new nation.'
+        ] },
+        { t: 'choice', art: { sky: 'dusk', features: ['city', 'statue'] }, text: 'That evening, a crowd heads to Bowling Green to pull down the statue of King George III. What do you do?', options: [
+          { label: 'Join the crowd.', result: 'Ropes tighten, and the lead king crashes down! Much of the statue will be melted into musket balls for the army.', fx: { xp: 10, morale: 15 }, log: 'Helped topple King George\'s statue at Bowling Green.' },
+          { label: 'Stay in camp and clean your musket.', result: 'While others celebrate, you scrub the barrel and oil the lock. A clean musket fires true.', fx: { xp: 10, aim: 1 }, log: 'Cleaned and tuned your musket on Independence night.' },
+          { label: 'Write a letter home about the Declaration.', result: 'You copy the famous words carefully for your family. "We are a new nation," you write.', fx: { xp: 15, morale: 10 }, log: 'Wrote home about the Declaration of Independence.' },
+        ] },
+        { t: 'quiz', q: 'Who was the main author of the Declaration of Independence?', a: ['Thomas Jefferson', 'George Washington', 'Benjamin Franklin', 'Paul Revere'], why: 'Thomas Jefferson wrote the first draft. John Adams and Benjamin Franklin suggested a few changes, and Congress edited it further.' },
+        { t: 'quiz', q: 'On what date did Congress adopt the Declaration of Independence?', a: ['July 4, 1776', 'April 19, 1775', 'December 25, 1776', 'October 19, 1781'], why: 'Congress voted for independence on July 2 and adopted the Declaration on July 4, 1776, which is why we celebrate Independence Day on the Fourth of July.' },
+        { t: 'story', art: { sky: 'day', features: ['fleet', 'hills'] }, text: [
+          'In August, a huge British fleet arrives with over 30,000 soldiers, the largest force Britain has ever sent overseas. At the <b>Battle of Long Island</b>, Washington\'s army is badly beaten.',
+          'Your regiment is ordered to hold off the British while the rest of the army escapes. <b>You don\'t need to win, just hold the line until the army gets away!</b>'
+        ] },
+        { t: 'battle', id: 'longisland' },
+        { t: 'story', art: { sky: 'night', features: ['river', 'boats', 'fog'] }, text: [
+          'On the night of August 29, sailors row the whole army across the East River to Manhattan. Morning fog hides the last boats. It is a daring escape!',
+          'But the British capture New York City, and Washington\'s army retreats across New Jersey, shrinking day by day.'
+        ] },
+        { t: 'card', card: { title: 'The Declaration of Independence', date: 'July 4, 1776', text: 'Written mainly by Thomas Jefferson and adopted by the Second Continental Congress, the Declaration announced that the 13 colonies were now free and independent states. It listed the colonists\' complaints against King George III and stated that governments get their power from "the consent of the governed."' } },
+      ]
+    },
+
+    /* ---------------- 4. TRENTON ---------------- */
+    {
+      id: 'trenton', date: 'December 25–26, 1776', title: 'Victory or Death', place: 'The Delaware River & Trenton, New Jersey',
+      art: { sky: 'snow', features: ['river', 'ice', 'boats'] },
+      context: 'The army has been chased out of New York and across New Jersey. Only a few thousand soldiers remain, and most of their enlistments end on December 31. Many think the Revolution is about to collapse. Washington makes a bold plan: cross the icy <b>Delaware River</b> on Christmas night and surprise the <b>Hessians</b> camped at Trenton.',
+      steps: [
+        { t: 'camp' },
+        { t: 'story', art: { sky: 'snow', features: ['tents', 'fire'] }, text: [
+          'Officers read the troops a new essay by Thomas Paine, called <i>The American Crisis</i>:',
+          '<p class="quote">"These are the times that try men\'s souls. The summer soldier and the sunshine patriot will, in this crisis, shrink from the service of their country..."</p>',
+        ] },
+        { t: 'choice', art: { sky: 'snow', features: ['tents'] }, text: 'Your shoes are falling apart. In the snow you can see bloody footprints left by soldiers with no shoes at all. A younger drummer boy is shivering.', options: [
+          { label: 'Give him your spare stockings.', result: 'Your own feet ache with cold, but the boy grins and tightens his drum strap. "Thank you!"', fx: { xp: 20, hp: -10, morale: 15 }, log: 'Gave your spare stockings to a freezing drummer boy.' },
+          { label: 'Wrap your feet in rags and keep moving.', result: 'Rags and twine. It\'s not much, but it will get you through the night.', fx: { xp: 10 }, log: 'Wrapped your feet in rags for the march.' },
+          { label: 'Trade your rations for a pair of old boots.', result: 'Your stomach growls, but your feet are dry. That matters on a winter march.', fx: { xp: 10, hp: 10, morale: -5 }, log: 'Traded your rations for a pair of old boots.' },
+        ] },
+        { t: 'choice', art: { sky: 'night', features: ['river', 'ice', 'boats', 'snowfall'] }, text: 'Christmas night. Sleet blows sideways as boats steered by <b>John Glover\'s</b> sailors from Marblehead, Massachusetts carry the army across. Chunks of ice slam into your boat. The password tonight is <b>"Victory or Death."</b>', options: [
+          { label: 'Push the ice away with a pole.', result: 'You lean hard on the pole and shove a big ice slab aside. The sailors nod in respect.', fx: { xp: 15 }, log: 'Fended off ice while crossing the Delaware.' },
+          { label: 'Tuck your cartridge box under your coat.', result: 'Your coat is soaked, but your gunpowder stays dry. Wet powder won\'t fire!', fx: { xp: 10, flag: 'dryPowder' }, log: 'Kept your gunpowder dry crossing the Delaware.' },
+          { label: 'Help bail freezing water from the boat.', result: 'Your hands go numb, but the boat stays afloat and everyone reaches the far shore.', fx: { xp: 15, morale: 5 }, log: 'Bailed water to keep your boat afloat on the Delaware.' },
+        ] },
+        { t: 'quiz', q: 'Who were the Hessians?', a: ['German soldiers hired by the British', 'French allies of the Americans', 'Native American scouts', 'Loyalist militia from New York'], why: 'Britain hired about 30,000 soldiers from German states. Many came from Hesse-Kassel, so Americans called them all "Hessians."' },
+        { t: 'story', art: { sky: 'snow', features: ['town', 'snowfall'] }, text: [
+          'The crossing takes hours longer than planned. You march nine miles through the storm and reach Trenton at about 8 in the morning. The Hessians are caught by surprise!',
+          '<b>Trenton rules:</b> The Hessians start unprepared, but the snow and sleet may make your powder fail. Your bayonet works in any weather.'
+        ] },
+        { t: 'battle', id: 'trenton' },
+        { t: 'story', art: { sky: 'snow', features: ['town', 'flag'] }, text: [
+          'In about an hour it is over. Nearly 900 Hessians are captured, and only a few Americans are wounded. A week later, Washington wins again at <b>Princeton</b>.',
+          'News of the victories spreads through the states. Hope returns, and many soldiers agree to stay in the army.'
+        ] },
+        { t: 'quiz', q: 'Why was the victory at Trenton so important?', a: ['It gave Patriots hope when the army was close to falling apart', 'It ended the war', 'It captured King George III', 'It won back Boston'], why: 'Trenton was a small battle, but it came at the darkest moment of the war and convinced many soldiers and civilians to keep fighting.' },
+        { t: 'card', card: { title: 'Crossing the Delaware & Trenton', date: 'December 25–26, 1776', text: 'On Christmas night, Washington led about 2,400 soldiers across the icy Delaware River. The next morning they surprised the Hessian garrison at Trenton, capturing nearly 900 soldiers. With the win at Princeton a week later, it saved the Revolution from collapse.' } },
+      ]
+    },
+
+    /* ---------------- 5. SARATOGA ---------------- */
+    {
+      id: 'saratoga', date: 'September–October 1777', title: 'The Turning Point', place: 'Saratoga, New York',
+      art: { sky: 'autumn', features: ['woods', 'hills'] },
+      context: 'The British plan to win the war by cutting New England off from the other states. General <b>John Burgoyne</b> marches south from Canada down the Hudson River valley with about 7,000 soldiers. But his army moves slowly through thick forests, and thousands of American militia and Continental soldiers gather to stop him.',
+      steps: [
+        { t: 'camp' },
+        { t: 'story', art: { sky: 'autumn', features: ['woods'] }, text: [
+          'You are attached to Colonel <b>Daniel Morgan\'s</b> riflemen. Rifles have grooves inside the barrel that make the ball spin, so they shoot farther and more accurately than muskets, though they take longer to load.',
+        ] },
+        { t: 'choice', art: { sky: 'autumn', features: ['woods'] }, text: 'Scouting the woods, you find a wounded British soldier hiding behind a log. He raises his hands.', options: [
+          { label: 'Bandage him and bring him in as a prisoner.', result: 'He thanks you in a thick Yorkshire accent. Treating prisoners well earns you the respect of your officers.', fx: { xp: 20, morale: 10 }, log: 'Bandaged a wounded enemy soldier and took him prisoner.' },
+          { label: 'Take his food and water.', result: 'You leave him to be found by others. You eat well tonight, but you don\'t feel good about it.', fx: { hp: 20, morale: -5 }, log: 'Took supplies from a wounded enemy soldier.' },
+          { label: 'Hurry back and report where the British are.', result: 'You spotted British columns moving through the woods. Your report helps Morgan\'s men get into position.', fx: { xp: 15, flag: 'scouted' }, log: 'Scouted the British advance at Freeman\'s Farm.' },
+        ] },
+        { t: 'story', art: { sky: 'autumn', features: ['field', 'woods'] }, text: [
+          'September 19, 1777. Burgoyne\'s army marches into a clearing called <b>Freeman\'s Farm</b>. Morgan\'s riflemen open fire from the woods.',
+          'This is a big battle. Keep your morale up, and use cover when they aim at you!'
+        ] },
+        { t: 'battle', id: 'saratoga' },
+        { t: 'story', art: { sky: 'autumn', features: ['field', 'flag'] }, text: [
+          'On October 7, the armies clash again at Bemis Heights. General <b>Benedict Arnold</b> charges into battle and leads a daring attack. (Three years later, Arnold will become America\'s most famous traitor when he tries to hand the fort at West Point to the British.)',
+          'Surrounded and outnumbered, Burgoyne surrenders his whole army of about 6,000 soldiers on <b>October 17, 1777</b>.'
+        ] },
+        { t: 'quiz', q: 'Why is Saratoga called the turning point of the American Revolution?', a: ['It convinced France to join the war as America\'s ally', 'It was the last battle of the war', 'George Washington was elected president there', 'The British captured Philadelphia there'], why: 'The surrender proved Americans could win. In February 1778, Benjamin Franklin signed a treaty of alliance with France in Paris, bringing French money, soldiers and ships.' },
+        { t: 'quiz', q: 'Which hero of Saratoga later became a traitor?', a: ['Benedict Arnold', 'Daniel Morgan', 'Henry Knox', 'Nathanael Greene'], why: 'In 1780, Benedict Arnold secretly plotted to surrender West Point to the British. When the plot was discovered, he escaped and fought for Britain.' },
+        { t: 'card', card: { title: 'Saratoga', date: 'September 19 – October 17, 1777', text: 'American forces under General Horatio Gates, with Benedict Arnold and Daniel Morgan, defeated General Burgoyne in two battles and forced him to surrender about 6,000 soldiers. The victory convinced France to sign a treaty of alliance with the United States in February 1778.' } },
+      ]
+    },
+
+    /* ---------------- 6. VALLEY FORGE ---------------- */
+    {
+      id: 'valleyforge', date: 'Winter 1777–1778', title: 'The Long Winter', place: 'Valley Forge, Pennsylvania',
+      art: { sky: 'snow', features: ['huts', 'snowfall'] },
+      context: 'While Americans won at Saratoga, the British captured <b>Philadelphia</b>, the American capital, and Congress had to flee. In December, Washington\'s army of about 12,000 makes winter camp at <b>Valley Forge</b>, about 18 miles away. Food, clothing and blankets are terribly short.',
+      steps: [
+        { t: 'camp' },
+        { t: 'story', art: { sky: 'snow', features: ['huts', 'snowfall'] }, text: [
+          'Washington orders the soldiers to build log huts, each 14 by 16 feet, for twelve men. For days you eat nothing but <b>firecake</b>, flour and water baked on a hot stone.',
+          'The greatest enemy here is not the British. It is <b>disease</b>. Typhus, dysentery and pneumonia spread through the crowded camp. About 2,000 soldiers will die this winter.'
+        ] },
+        { t: 'choice', art: { sky: 'snow', features: ['huts'] }, text: 'The army doctors are <b>inoculating</b> soldiers against smallpox. They give you a small dose of the disease so you get a mild case and become protected. You\'ll feel sick for a while. Do you agree?', options: [
+          { label: 'Yes, roll up your sleeve.', result: 'You run a fever for a week, but you recover, and smallpox can never hurt you again. Washington ordered the whole army inoculated, one of the first mass inoculations in history.', fx: { xp: 20, hp: -15, flag: 'inoculated' }, log: 'Was inoculated against smallpox.' },
+          { label: 'No. You\'d rather take your chances.', result: 'The doctor shrugs and moves on to the next soldier.', fx: {}, log: 'Refused smallpox inoculation.' },
+        ] },
+        { t: 'story', when: s => !s.flags.inoculated, art: { sky: 'snow', features: ['huts'] }, text: [
+          'Weeks later, you wake with a pounding headache and burning fever. <b>Smallpox.</b> You spend a miserable month in the hospital hut and barely survive.',
+          'You now understand why Washington insisted on inoculation.'
+        ], fx: { hp: -35, morale: -15 }, log: 'Caught smallpox at Valley Forge and barely survived.' },
+        { t: 'story', art: { sky: 'snow', features: ['field', 'troops'] }, text: [
+          'In February 1778, a Prussian officer arrives: <b>Baron Friedrich von Steuben</b>. He speaks almost no English, so an aide translates his shouting from French and German.',
+          'Von Steuben teaches the soldiers to march, load and fire together as one. He trains a model company, and they train the rest. Today, it\'s your company\'s turn!',
+          '<b>Drill:</b> Watch the Baron\'s commands, then repeat them in the same order.'
+        ] },
+        { t: 'drill' },
+        { t: 'quiz', q: 'What did Baron von Steuben do at Valley Forge?', a: ['Trained the army in drill and discipline', 'Brought food and blankets from France', 'Wrote the Declaration of Independence', 'Led the British army in Philadelphia'], why: 'Von Steuben\'s training turned the Continental Army into a disciplined fighting force. His drill manual, called the "Blue Book," was used for decades.' },
+        { t: 'quiz', q: 'What was the biggest threat to soldiers at Valley Forge?', a: ['Disease, hunger and cold', 'Daily British attacks', 'Floods from the river', 'Attacks by the French'], why: 'No battle was fought at Valley Forge. Disease, hunger and the cold killed about 2,000 soldiers that winter.' },
+        { t: 'story', art: { sky: 'day', features: ['huts', 'flag'] }, text: [
+          'In May 1778, news arrives: <b>France has joined the war as America\'s ally!</b> The army celebrates with cannon salutes, cheers of "Long live the King of France!" and a grand parade, showing off their new drill.'
+        ], fx: { morale: 30 } },
+        { t: 'card', card: { title: 'Valley Forge', date: 'December 1777 – June 1778', text: 'The Continental Army\'s winter camp in Pennsylvania. Short of food, clothing and shelter, about 2,000 soldiers died of disease. But the army survived and, trained by Baron von Steuben, marched out in June as a stronger, more disciplined force.' } },
+      ]
+    },
+
+    /* ---------------- 7. MONMOUTH ---------------- */
+    {
+      id: 'monmouth', date: 'June 28, 1778', title: 'The Hottest Day', place: 'Monmouth Court House, New Jersey',
+      art: { sky: 'summer', features: ['field', 'hills'] },
+      context: 'Afraid the French navy might trap them, the British leave Philadelphia and march across New Jersey toward New York. Washington\'s newly trained army follows and attacks near <b>Monmouth Court House</b>. The temperature is nearly 100 degrees.',
+      steps: [
+        { t: 'camp' },
+        { t: 'story', art: { sky: 'summer', features: ['field'] }, text: [
+          'General <b>Charles Lee\'s</b> attack falls apart in confusion, and he orders a retreat. Washington gallops up, furious, and takes command himself, rallying the troops in the blazing heat.',
+        ] },
+        { t: 'choice', art: { sky: 'summer', features: ['field', 'smoke'] }, text: 'Retreating soldiers stream past you. What do you do?', options: [
+          { label: 'Stand firm and form a line where Washington points.', result: 'Washington rides past and you hold your ground. Others form up beside you. The retreat stops here.', fx: { xp: 15, morale: 20 }, log: 'Rallied to Washington\'s line at Monmouth.' },
+          { label: 'Carry wounded soldiers into the shade.', result: 'Heat is as deadly as bullets today. Dozens of soldiers on both sides will die of heatstroke.', fx: { xp: 20 }, log: 'Carried wounded and heat-struck soldiers to safety.' },
+          { label: 'Fill every canteen you can carry at a spring.', result: 'You return loaded with water. It will be worth more than gold today.', fx: { xp: 10, flag: 'extraWater' }, log: 'Fetched water for your company at Monmouth.' },
+        ] },
+        { t: 'story', art: { sky: 'summer', features: ['field', 'cannon'] }, text: [
+          'Women who followed the army carried water to the soldiers. Legend says one, called <b>"Molly Pitcher,"</b> possibly Mary Hays, took her husband\'s place at a cannon when he fell.',
+          '<b>Monmouth rules:</b> The heat costs you health every turn. Use <b>Water</b> to cool down. Your Valley Forge training helps you reload.'
+        ] },
+        { t: 'battle', id: 'monmouth' },
+        { t: 'story', art: { sky: 'dusk', features: ['field'] }, text: [
+          'By sunset, both armies are exhausted. That night, the British slip away toward New York. The battle ends without a clear winner, but something has changed: the Continental Army stood toe to toe with the best soldiers in the world. Von Steuben\'s training worked!',
+          'After Monmouth, the war in the North settles into a standoff, and the British turn their attention to the South, capturing Savannah, Georgia and Charleston, South Carolina.'
+        ] },
+        { t: 'quiz', q: 'What did the Battle of Monmouth show about the Continental Army?', a: ['Its Valley Forge training let it fight British regulars as equals', 'It could not fight in hot weather', 'It had run out of soldiers', 'It was led by the King of France'], why: 'At Monmouth, the drilled Continental Army fought the British in open battle and held its ground.' },
+        { t: 'quiz', q: 'Who was "Molly Pitcher"?', a: ['A legendary woman who brought water to soldiers and helped fire a cannon', 'A British general', 'A famous warship', 'A Loyalist spy'], why: '"Molly Pitcher" may be based on Mary Ludwig Hays and other women who carried water and supported soldiers in battle.' },
+        { t: 'card', card: { title: 'Monmouth', date: 'June 28, 1778', text: 'One of the largest battles of the war, fought in nearly 100-degree heat. Washington rallied his troops after a confused retreat, and the newly trained army fought the British to a standstill. Afterward, the British shifted the war to the Southern states.' } },
+      ]
+    },
+
+    /* ---------------- 8. YORKTOWN ---------------- */
+    {
+      id: 'yorktown', date: 'September–October 1781', title: 'The World Turned Upside Down', place: 'Yorktown, Virginia',
+      art: { sky: 'autumn', features: ['redoubt', 'fleet', 'river'] },
+      context: 'In the South, General <b>Nathanael Greene</b> wore down the British army. Its commander, <b>General Charles Cornwallis</b>, moves into Virginia and camps at the port of <b>Yorktown</b>, waiting for the Royal Navy. Washington and French general <b>Rochambeau</b> secretly march their armies over 400 miles from New York. Then a French fleet under <b>Admiral de Grasse</b> drives off the British navy. Cornwallis is trapped!',
+      steps: [
+        { t: 'camp' },
+        { t: 'story', art: { sky: 'autumn', features: ['trenches', 'redoubt'] }, text: [
+          'American and French soldiers dig long trenches closer and closer to the British lines. Cannons fire day and night. Two British forts, <b>Redoubt No. 9 and No. 10</b>, block the way.',
+        ] },
+        { t: 'choice', art: { sky: 'night', features: ['trenches', 'redoubt'] }, text: 'Lieutenant Colonel <b>Alexander Hamilton</b> will lead 400 soldiers in a night attack on Redoubt No. 10, while French troops attack Redoubt No. 9. He asks for volunteers.', options: [
+          { label: 'Volunteer for the front rank!', result: 'Hamilton nods. "Good. Bayonets only tonight. Not a shot fired."', fx: { xp: 20, morale: 15 }, log: 'Volunteered for the front rank at Redoubt No. 10.' },
+          { label: 'Volunteer to cut through the wooden barriers.', result: 'You\'ll carry an axe to hack through the abatis, sharpened logs that block the way. You\'ll get the attack closer, faster.', fx: { xp: 20, flag: 'sapper' }, log: 'Volunteered to cut through the abatis at Redoubt No. 10.' },
+          { label: 'Volunteer to carry a scaling ladder.', result: 'The ladder is heavy, but without it nobody gets over the wall.', fx: { xp: 15, courage: 1 }, log: 'Carried a scaling ladder at Redoubt No. 10.' },
+        ] },
+        { t: 'story', art: { sky: 'night', features: ['redoubt'] }, text: [
+          'October 14, 1781. After dark, you creep forward with your musket <b>unloaded</b>, so no accidental shot gives away the surprise.',
+          '<b>Night attack rules:</b> You can\'t fire! <b>Advance</b> to get close, then <b>Charge</b> with your bayonet.'
+        ] },
+        { t: 'battle', id: 'yorktown' },
+        { t: 'story', art: { sky: 'day', features: ['field', 'flag', 'whiteflag'] }, text: [
+          'Both redoubts fall in less than half an hour! American and French cannons now pound Yorktown at close range.',
+          'On <b>October 19, 1781</b>, Cornwallis\'s army of about 8,000 marches out and lays down its weapons. Legend says the British band played a tune called <i>"The World Turned Upside Down."</i>'
+        ] },
+        { t: 'quiz', q: 'Whose navy trapped Cornwallis\'s army at Yorktown?', a: ['France', 'Spain', 'Britain', 'The Netherlands'], why: 'Admiral de Grasse\'s French fleet won the Battle of the Chesapeake in September 1781, so no British ships could rescue or resupply Cornwallis.' },
+        { t: 'quiz', q: 'When did Cornwallis surrender at Yorktown?', a: ['October 19, 1781', 'July 4, 1776', 'April 19, 1775', 'December 26, 1776'], why: 'The surrender on October 19, 1781 was the last major battle of the war.' },
+        { t: 'story', art: { sky: 'dawn', features: ['city', 'flag'] }, text: [
+          'When the news reached London, the British prime minister, Lord North, reportedly cried, <i>"Oh God! It is all over!"</i>',
+          'In the <b>Treaty of Paris</b> of <b>1783</b>, Britain recognized the independence of the United States, with land stretching west to the Mississippi River. In December 1783, George Washington resigned his command and went home to Mount Vernon. Six years later, he became the first President of the United States.',
+          'The Revolution promised that "all men are created equal," but that promise did not yet include enslaved people, women or Native Americans. Americans would keep struggling for generations to make it true for everyone.'
+        ] },
+        { t: 'card', card: { title: 'Yorktown & the Treaty of Paris', date: 'October 19, 1781 / September 3, 1783', text: 'American and French forces trapped Cornwallis at Yorktown while the French navy blocked escape by sea. After Hamilton\'s and the French attacks captured Redoubts 9 and 10, Cornwallis surrendered about 8,000 soldiers. The Treaty of Paris (1783) officially ended the war and recognized the United States as an independent nation.' } },
+      ]
+    },
+  ];
+
+  // Battle configurations
+  const BATTLES = {
+    road: {
+      title: 'The Road to Boston', art: { sky: 'day', features: ['walls', 'woods'] },
+      enemy: 'British column', look: 'red', str: 80, range: 3, fixedRange: true, permCover: true, enemyLoaded: false, tutorial: true,
+      note: 'You fire from behind a stone wall: their volleys do less damage.'
+    },
+    bunker: {
+      title: "Breed's Hill", art: { sky: 'day', features: ['redoubt', 'fleet'] },
+      enemy: 'British grenadiers', look: 'red', str: 110, range: 4, permCover: true, ammo: 6, bunker: true,
+      note: "Powder is short! Wait until they are close: you'll hit far harder."
+    },
+    longisland: {
+      title: 'Rear Guard on Long Island', art: { sky: 'day', features: ['hills', 'woods'] },
+      enemy: 'British & Hessian columns', look: 'red', str: 999, range: 4, survive: 6,
+      note: "You can't stop the whole army. Survive while the others escape!"
+    },
+    trenton: {
+      title: 'Surprise at Trenton', art: { sky: 'snow', features: ['town', 'snowfall'] },
+      enemy: 'Hessian grenadiers', look: 'hessian', str: 90, range: 2, enemyLoaded: false, misfire: true,
+      note: 'Wet powder may misfire. Bayonet charges work in any weather.'
+    },
+    saratoga: {
+      title: "Freeman's Farm", art: { sky: 'autumn', features: ['field', 'woods'] },
+      enemy: "Burgoyne's regulars", look: 'red', str: 150, range: 4,
+      note: 'A long, hard fight. Watch your morale.'
+    },
+    monmouth: {
+      title: 'Monmouth Court House', art: { sky: 'summer', features: ['field', 'hills'] },
+      enemy: 'British Guards', look: 'red', str: 130, range: 3, heat: true,
+      note: 'The heat drains your health each turn. Drink water to recover.'
+    },
+    yorktown: {
+      title: 'Redoubt No. 10', art: { sky: 'night', features: ['redoubt'] },
+      enemy: 'Redoubt defenders', look: 'red', str: 90, range: 3, bayonetOnly: true, night: true,
+      note: 'Muskets unloaded: advance and use the bayonet!'
+    },
+  };
+
+  Object.entries(BATTLES).forEach(([k, v]) => { v.id = k; });
+
+  /* ============================================================
+     STATE
+     ============================================================ */
+  const KEY = 'kg-revolution';
+  let S = null;            // saved game state
+  let sound = true;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  function newState(name, origin, skin) {
+    const st = { aim: 2, courage: 2, wits: 2 };
+    const o = ORIGINS[origin];
+    if (o.stat === 'mixed') { st.aim++; st.courage++; } else st[o.stat] += 2;
+    const s = {
+      v: 1, name, origin, skin, stats: st,
+      maxHp: 100 + (origin === 'farmer' ? 10 : 0), hp: 0, morale: 0, xp: 0, rank: 0,
+      ch: 0, step: -1, flags: {}, cards: [], quiz: { right: 0, total: 0 }, log: [], done: false, pendingRanks: 0
+    };
+    s.hp = s.maxHp; s.morale = maxMorale(s);
+    return s;
+  }
+  function maxMorale(s = S) { return 70 + s.stats.courage * 10; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && s.v === 1 && ORIGINS[s.origin]) return s;
+    } catch (e) {}
+    return null;
+  }
+  try { sound = localStorage.getItem(KEY + '-sound') !== 'off'; } catch (e) {}
+
+  function fmt(str) {
+    return String(str)
+      .replace(/\{name\}/g, esc(S ? S.name : ''))
+      .replace(/\{originLine\}/g, S ? ORIGINS[S.origin].line : '');
+  }
+
+  /* ============================================================
+     AUDIO
+     ============================================================ */
+  let AC = null;
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return AC; }
+  function boom(vol = 0.5, dur = 0.5, freq = 900) {
+    if (!sound) return; const c = ac(); if (!c) return;
+    const len = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate); const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq;
+    const g = c.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+  }
+  function tone(notes, type = 'triangle', vol = 0.12) {
+    if (!sound) return; const c = ac(); if (!c) return;
+    let t = c.currentTime;
+    notes.forEach(([f, d]) => {
+      if (f) {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d * 0.95);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d);
+      }
+      t += d;
+    });
+  }
+  const sfx = {
+    fire: () => boom(0.55, 0.45, 1100),
+    volley: () => { boom(0.4, 0.7, 700); setTimeout(() => boom(0.3, 0.6, 600), 90); },
+    click: () => tone([[520, 0.05]], 'square', 0.05),
+    bad: () => tone([[180, 0.15]], 'square', 0.06),
+    good: () => tone([[660, 0.08], [880, 0.12]], 'triangle', 0.1),
+    fife: () => tone([[784, .15], [880, .15], [988, .15], [784, .15], [1047, .3], [988, .3]], 'sine', 0.08),
+    drum: () => { boom(0.3, 0.12, 300); setTimeout(() => boom(0.3, 0.12, 300), 140); setTimeout(() => boom(0.4, 0.2, 300), 280); },
+  };
+
+  /* ============================================================
+     ART
+     ============================================================ */
+  const SKY = {
+    dawn: ['#f2b48a', '#fde4bf'], day: ['#7fb8e0', '#e1f0f7'], night: ['#0d1830', '#2a3a5e'],
+    snow: ['#8f9db0', '#dbe2e8'], dusk: ['#c9714e', '#f1c488'], summer: ['#6cb2e0', '#fff0bd'], autumn: ['#9fbfd6', '#f4dfb6']
+  };
+  const GROUND = { dawn: '#6f8a4c', day: '#6e9a4a', night: '#243324', snow: '#eef2f5', dusk: '#68753c', summer: '#94a84a', autumn: '#9a8240' };
+  const FAR = { dawn: '#9aa774', day: '#8db069', night: '#1b2740', snow: '#cfd8df', dusk: '#8c7d4a', summer: '#a9bd63', autumn: '#b48d4a' };
+
+  function fig(x, y, look, dir = 1, opts = {}) {
+    const coats = { blue: '#1f3a6b', red: '#b3261e', hessian: '#22336a', militia: '#6b4a2b' };
+    const facings = { blue: '#e3c98f', red: '#f2e6c4', hessian: '#d33a2c', militia: '#8c6a40' };
+    const coat = coats[look], facing = facings[look];
+    const skin = opts.skin || '#efc8a2';
+    const sc = opts.scale || 1;
+    let hat;
+    if (look === 'hessian') hat = `<path d="M-6,-50 L6,-50 L1,-67 L-2,-67 Z" fill="#c9a227" stroke="#5a4512" stroke-width="1"/>`;
+    else if (look === 'militia') hat = `<ellipse cx="0" cy="-51" rx="10" ry="3" fill="#4a3320"/><rect x="-6" y="-58" width="12" height="7" rx="3" fill="#4a3320"/>`;
+    else hat = `<path d="M-12,-50 Q0,-46 12,-50 L7,-58 Q0,-55 -7,-58 Z" fill="#161616"/>` + (look === 'blue' ? `<circle cx="7" cy="-54" r="2" fill="#fff"/>` : '');
+    const musket = opts.noMusket ? '' : (opts.charge
+      ? `<line x1="-2" y1="-30" x2="34" y2="-30" stroke="#5a3a1a" stroke-width="3"/><line x1="34" y1="-30" x2="46" y2="-30" stroke="#ccc" stroke-width="2"/>`
+      : `<line x1="4" y1="-24" x2="10" y2="-64" stroke="#5a3a1a" stroke-width="3"/>${opts.bayonet !== false ? '<line x1="10" y1="-64" x2="11.5" y2="-74" stroke="#ccc" stroke-width="1.6"/>' : ''}`);
+    const ring = opts.hl ? `<ellipse cx="0" cy="1" rx="15" ry="4" fill="#ffd54a" opacity=".85"/>` : '';
+    return `<g transform="translate(${x},${y}) scale(${dir * sc},${sc})">${ring}
+      <rect x="-6" y="-18" width="5" height="18" fill="#efe6cf"/><rect x="1" y="-18" width="5" height="18" fill="#efe6cf"/>
+      <rect x="-7" y="-6" width="6" height="6" fill="#222"/><rect x="1" y="-6" width="6" height="6" fill="#222"/>
+      <path d="M-9,-41 L9,-41 L12,-15 L-12,-15 Z" fill="${coat}"/>
+      <path d="M-9,-41 L-3,-41 L-5,-20 L-11,-17 Z" fill="${facing}" opacity=".85"/>
+      <path d="M-8,-40 L8,-20 M8,-40 L-8,-20" stroke="#f4f0e2" stroke-width="2"/>
+      <circle cx="0" cy="-46" r="6" fill="${skin}"/>
+      ${hat}${musket}</g>`;
+  }
+
+  let sceneN = 0;
+  function scene(art, extra = '') {
+    const sky = art.sky || 'day', f = new Set(art.features || []);
+    const [s1, s2] = SKY[sky];
+    const night = sky === 'night';
+    const gid = 'sky' + (++sceneN);
+    let o = `<svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="scene">
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient></defs>
+      <rect width="800" height="300" fill="url(#${gid})"/>`;
+    if (night) {
+      for (let i = 0; i < 40; i++) o += `<circle cx="${(i * 197) % 800}" cy="${(i * 83) % 150}" r="${i % 3 ? 1 : 1.6}" fill="#fff" opacity=".8"/>`;
+      o += `<circle cx="660" cy="55" r="22" fill="#f4efd6"/><circle cx="670" cy="50" r="20" fill="${s1}" opacity=".9"/>`;
+    } else if (sky === 'dawn' || sky === 'dusk') {
+      o += `<circle cx="640" cy="170" r="40" fill="#ffe3a0" opacity=".9"/>`;
+    } else if (sky !== 'snow') {
+      o += `<circle cx="680" cy="60" r="28" fill="#fff6c8" opacity=".9"/>
+        <g fill="#fff" opacity=".85"><ellipse cx="160" cy="60" rx="50" ry="14"/><ellipse cx="195" cy="52" rx="34" ry="14"/><ellipse cx="470" cy="85" rx="44" ry="11"/></g>`;
+    }
+    // far hills
+    o += `<path d="M0,190 Q120,140 240,180 T480,170 T800,165 L800,300 L0,300 Z" fill="${FAR[sky]}"/>`;
+    if (f.has('fleet')) {
+      for (const x of [520, 600, 690]) o += `<g transform="translate(${x},176)"><path d="M-26,0 L26,0 L20,8 L-20,8 Z" fill="#3a2a1a"/><line x1="0" y1="0" x2="0" y2="-34" stroke="#3a2a1a" stroke-width="2"/><path d="M2,-32 L18,-20 L2,-10 Z M-2,-30 L-16,-16 L-2,-8 Z" fill="#f4efe0"/><rect x="0" y="-40" width="9" height="5" fill="#b3261e"/></g>`;
+    }
+    if (f.has('hills')) o += `<path d="M0,215 Q160,160 330,205 Q470,175 600,210 L800,200 L800,300 L0,300 Z" fill="${FAR[sky]}" opacity=".7" style="filter:brightness(.9)"/>`;
+    if (f.has('city') || f.has('town')) {
+      const xs = f.has('city') ? [40, 90, 150, 200, 260, 560, 620, 690, 740] : [60, 130, 600, 680];
+      xs.forEach((x, i) => {
+        const h = 26 + (i * 13) % 22, w = 34 + (i * 7) % 14;
+        o += `<rect x="${x}" y="${200 - h}" width="${w}" height="${h}" fill="${night ? '#2d2a3a' : ['#b8714b', '#d9c7a4', '#8c5a3c', '#e8dcc0'][i % 4]}" stroke="#2a1d0e" stroke-width="1"/>
+          <path d="M${x - 3},${200 - h} L${x + w / 2},${186 - h} L${x + w + 3},${200 - h} Z" fill="${night ? '#1c1a26' : '#4a3a30'}"/>
+          <rect x="${x + 8}" y="${206 - h}" width="7" height="8" fill="${night ? '#ffd76a' : '#f4eccc'}"/>`;
+      });
+      if (f.has('church') || f.has('town')) o += `<g transform="translate(330,200)"><rect x="-18" y="-46" width="36" height="46" fill="${night ? '#3a3648' : '#f3efe4'}" stroke="#2a1d0e"/><rect x="-7" y="-80" width="14" height="34" fill="${night ? '#3a3648' : '#f3efe4'}" stroke="#2a1d0e"/><path d="M-9,-80 L0,-104 L9,-80 Z" fill="#4a3a30"/><circle cx="0" cy="-64" r="4" fill="${night ? '#ffd76a' : '#8c6a40'}"/></g>`;
+    }
+    // main ground
+    o += `<path d="M0,225 Q200,212 400,222 T800,218 L800,300 L0,300 Z" fill="${GROUND[sky]}"/>`;
+    if (f.has('river')) o += `<path d="M0,250 Q200,238 400,248 T800,244 L800,280 Q600,288 400,278 T0,282 Z" fill="${sky === 'snow' || night ? '#5d7590' : '#5a93c4'}" opacity=".95"/>`;
+    if (f.has('ice')) for (let i = 0; i < 9; i++) o += `<path d="M${40 + i * 88},${252 + (i % 3) * 8} l18,-4 l14,6 l-10,6 l-20,-2 Z" fill="#eef4f8" stroke="#9fb3c4"/>`;
+    if (f.has('boats')) for (const x of [240, 470]) o += `<g transform="translate(${x},262)"><path d="M-50,-6 L50,-6 L40,6 L-40,6 Z" fill="#4a3320"/>${[-30, -12, 6, 24].map(dx => fig(dx, -6, 'blue', 1, { scale: .55, bayonet: false })).join('')}</g>`;
+    if (f.has('bridge')) o += `<g transform="translate(400,250)"><path d="M-110,-10 Q0,-40 110,-10" fill="none" stroke="#5a3a1a" stroke-width="8"/><path d="M-110,-24 Q0,-54 110,-24" fill="none" stroke="#5a3a1a" stroke-width="3"/>${[-80, -40, 0, 40, 80].map(dx => `<line x1="${dx}" y1="${-22 - (dx === 0 ? 30 : 20 - Math.abs(dx) / 8)}" x2="${dx}" y2="8" stroke="#5a3a1a" stroke-width="4"/>`).join('')}</g>`;
+    if (f.has('walls')) o += `<g>${Array.from({ length: 22 }, (_, i) => `<ellipse cx="${10 + i * 37}" cy="${274 + (i % 2) * 3}" rx="22" ry="11" fill="#8d8a80" stroke="#55524a"/>`).join('')}</g>`;
+    if (f.has('woods') || f.has('autumn')) {
+      const cols = sky === 'autumn' ? ['#c4572a', '#d9902e', '#8a3b1f', '#b8a03a'] : sky === 'snow' ? ['#5d6e5d'] : night ? ['#14241a'] : ['#2f5a2a', '#3d6b30', '#25502a'];
+      [20, 70, 120, 690, 740, 780].forEach((x, i) => o += `<rect x="${x - 3}" y="200" width="6" height="26" fill="#4a3320"/><ellipse cx="${x}" cy="${186 - (i % 2) * 8}" rx="24" ry="32" fill="${cols[i % cols.length]}"/>`);
+    }
+    if (f.has('redoubt')) o += `<path d="M250,225 L290,182 L510,182 L550,225 Z" fill="#8a6a40" stroke="#4a3320" stroke-width="2"/><path d="M290,182 L510,182" stroke="#5a4428" stroke-width="5"/>${Array.from({ length: 12 }, (_, i) => `<line x1="${292 + i * 19}" y1="183" x2="${284 + i * 19}" y2="170" stroke="#4a3320" stroke-width="3"/>`).join('')}`;
+    if (f.has('trenches')) o += `<path d="M0,262 L800,250" stroke="#5a4428" stroke-width="14"/><path d="M0,255 L800,243" stroke="#8a6a40" stroke-width="5"/>`;
+    if (f.has('huts')) [[90, 230], [210, 236], [560, 232], [690, 238]].forEach(([x, y]) => o += `<g transform="translate(${x},${y})"><rect x="-38" y="-34" width="76" height="34" fill="#7a5530"/>${[0, 8, 16, 24].map(dy => `<line x1="-38" y1="${-34 + dy + 4}" x2="38" y2="${-34 + dy + 4}" stroke="#5a3a1a" stroke-width="2"/>`).join('')}<path d="M-44,-34 L0,-56 L44,-34 Z" fill="${sky === 'snow' ? '#f2f5f8' : '#5a3a1a'}" stroke="#4a3320"/><rect x="-8" y="-20" width="16" height="20" fill="#3a2410"/><rect x="22" y="-66" width="9" height="20" fill="#6a6a6a"/></g>`);
+    if (f.has('tents')) [[110, 240], [250, 236], [560, 238], [700, 242]].forEach(([x, y]) => o += `<path d="M${x - 40},${y} L${x},${y - 46} L${x + 40},${y} Z" fill="${sky === 'snow' ? '#e6e2d6' : '#efe6cf'}" stroke="#7a6a50" stroke-width="2"/><path d="M${x},${y - 46} L${x - 8},${y} L${x + 8},${y} Z" fill="#7a6a50" opacity=".5"/>`);
+    if (f.has('fire')) o += `<g transform="translate(400,262)"><path d="M-16,0 L16,0" stroke="#4a3320" stroke-width="6"/><path d="M-10,-2 Q-4,-30 0,-14 Q4,-36 10,-2 Z" fill="#f2a33a"/><path d="M-5,-2 Q0,-18 5,-2 Z" fill="#ffe08a"/></g>`;
+    if (f.has('field')) o += `<g opacity=".35">${Array.from({ length: 30 }, (_, i) => `<line x1="${i * 28}" y1="${236 + (i % 3) * 6}" x2="${i * 28 + 4}" y2="${226 + (i % 3) * 6}" stroke="#3a4a1a" stroke-width="2"/>`).join('')}</g>`;
+    if (f.has('rider')) o += `<g transform="translate(420,248)"><ellipse cx="0" cy="-22" rx="30" ry="12" fill="#3a2414"/><rect x="-24" y="-16" width="5" height="18" fill="#3a2414" transform="rotate(20 -22 -16)"/><rect x="18" y="-16" width="5" height="18" fill="#3a2414" transform="rotate(-25 20 -16)"/><path d="M26,-30 L42,-46 L48,-40 L34,-24 Z" fill="#3a2414"/><path d="M-6,-34 L6,-34 L4,-54 L-4,-54 Z" fill="#2a3a5a"/><circle cx="0" cy="-60" r="6" fill="#efc8a2"/><path d="M-11,-64 Q0,-60 11,-64 L6,-71 L-6,-71 Z" fill="#111"/><line x1="4" y1="-46" x2="30" y2="-60" stroke="#ffd76a" stroke-width="3"/><circle cx="32" cy="-62" r="5" fill="#ffd76a" opacity=".9"/></g>`;
+    if (f.has('green')) {
+      o += [0, 1, 2, 3, 4, 5].map(i => fig(110 + i * 26, 262, 'militia', 1, { skin: SKINS[i % 5], scale: .8 })).join('');
+      o += [0, 1, 2, 3, 4, 5, 6, 7].map(i => fig(470 + i * 34, 262, 'red', -1, { scale: .8 })).join('');
+    }
+    if (f.has('redlines')) for (let r = 0; r < 2; r++) o += Array.from({ length: 10 }, (_, i) => fig(340 + i * 44 + r * 18, 286 - r * 14, 'red', -1, { scale: .65 })).join('');
+    if (f.has('troops')) o += Array.from({ length: 12 }, (_, i) => fig(80 + i * 56, 285, 'blue', i < 6 ? 1 : -1, { scale: .75, skin: SKINS[(i * 3) % 5] })).join('');
+    if (f.has('statue')) o += `<g transform="translate(400,250)"><rect x="-30" y="-20" width="60" height="20" fill="#9a9a90" stroke="#555"/><g transform="rotate(25 0 -20)"><rect x="-8" y="-70" width="16" height="50" fill="#b8a46a"/><circle cx="0" cy="-78" r="9" fill="#b8a46a"/><line x1="0" y1="-80" x2="-80" y2="-130" stroke="#5a3a1a" stroke-width="2"/></g></g>`;
+    if (f.has('cannon')) o += `<g transform="translate(330,262)"><rect x="-6" y="-16" width="56" height="12" rx="5" fill="#2a2a2a" transform="rotate(-8)"/><circle cx="0" cy="-4" r="12" fill="none" stroke="#5a3a1a" stroke-width="4"/>${fig(-30, 4, 'militia', 1, { noMusket: true, scale: .85, skin: '#efc8a2' })}</g>`;
+    if (f.has('flag')) o += flag(380, 120);
+    if (f.has('whiteflag')) o += `<g transform="translate(600,250)"><line x1="0" y1="0" x2="0" y2="-80" stroke="#4a3320" stroke-width="3"/><rect x="0" y="-80" width="40" height="26" fill="#fff" class="wave"/></g>`;
+    if (f.has('smoke')) for (let i = 0; i < 6; i++) o += `<circle cx="${280 + i * 50}" cy="${170 - (i % 2) * 20}" r="${26 + (i % 3) * 8}" fill="#ddd" opacity=".55"/>`;
+    if (f.has('fog')) o += `<rect width="800" height="300" fill="#cfd6de" opacity=".35"/>`;
+    if (f.has('snowfall') || sky === 'snow') for (let i = 0; i < 46; i++) o += `<circle class="flake" cx="${(i * 173) % 800}" cy="${-((i * 61) % 300)}" r="${1.5 + (i % 3)}" fill="#fff" opacity=".9" style="animation-duration:${4 + (i % 5)}s;animation-delay:-${(i * 0.37) % 5}s"/>`;
+    o += extra + `</svg>`;
+    return o;
+  }
+
+  function flag(x, y, s = 1) {
+    let stars = '';
+    for (let i = 0; i < 13; i++) { const a = i / 13 * Math.PI * 2; stars += `<circle cx="${13 + Math.cos(a) * 8}" cy="${12 + Math.sin(a) * 8}" r="1.5" fill="#fff"/>`; }
+    let stripes = '';
+    for (let i = 0; i < 13; i++) stripes += `<rect x="0" y="${i * 3.6}" width="70" height="3.6" fill="${i % 2 ? '#fff' : '#b3261e'}"/>`;
+    return `<g transform="translate(${x},${y}) scale(${s})"><line x1="0" y1="0" x2="0" y2="130" stroke="#4a3320" stroke-width="3"/><g class="wave">${stripes}<rect x="0" y="0" width="26" height="25" fill="#1f3a6b"/>${stars}</g></g>`;
+  }
+
+  function avatar(skin, look = 'blue') {
+    return `<svg viewBox="-30 -82 60 92" xmlns="http://www.w3.org/2000/svg">${fig(0, 6, look, 1, { skin })}</svg>`;
+  }
+
+  /* ============================================================
+     SCREENS
+     ============================================================ */
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    const inGame = id === 'scr-game';
+    $('btn-map').hidden = !inGame; $('btn-journal').hidden = !inGame;
+    window.scrollTo(0, 0);
+  }
+
+  function renderTitle() {
+    $('title-art').innerHTML = scene({ sky: 'dawn', features: ['hills', 'flag'] },
+      [0, 1, 2, 3, 4].map(i => fig(250 + i * 70, 280, 'blue', 1, { skin: SKINS[(i * 2) % 5], scale: 1.1 })).join(''));
+    const s = load();
+    $('btn-continue').hidden = !s;
+    if (s) $('btn-continue').textContent = s.done ? 'View Your Service Record' : `Continue as ${s.name}`;
+  }
+
+  // --- create ---
+  const draft = { origin: null, skin: SKINS[1] };
+  function renderCreate() {
+    $('origins').innerHTML = Object.entries(ORIGINS).map(([k, o]) =>
+      `<button class="origin" data-o="${k}" aria-pressed="${draft.origin === k}"><b>${o.name}</b><i>${o.from}</i><br>${o.text}<br><span class="bonus">${o.bonus}</span></button>`).join('');
+    $('skins').innerHTML = SKINS.map(c => `<button class="skin" style="background:${c}" data-c="${c}" aria-label="Skin tone" aria-pressed="${draft.skin === c}"></button>`).join('');
+    $('create-preview').innerHTML = avatar(draft.skin);
+    $('btn-enlist').disabled = !($('in-name').value.trim() && draft.origin);
+  }
+  $('origins').addEventListener('click', e => { const b = e.target.closest('.origin'); if (!b) return; draft.origin = b.dataset.o; sfx.click(); renderCreate(); });
+  $('skins').addEventListener('click', e => { const b = e.target.closest('.skin'); if (!b) return; draft.skin = b.dataset.c; sfx.click(); renderCreate(); });
+  $('in-name').addEventListener('input', () => { $('btn-enlist').disabled = !($('in-name').value.trim() && draft.origin); });
+  $('btn-new').addEventListener('click', () => {
+    if (load() && !confirm('Start over? Your current journey will be lost.')) return;
+    $('in-name').value = ''; draft.origin = null; renderCreate(); show('scr-create'); $('in-name').focus();
+  });
+  $('btn-create-back').addEventListener('click', () => { renderTitle(); show('scr-title'); });
+  $('btn-enlist').addEventListener('click', () => {
+    const name = $('in-name').value.trim().slice(0, 20);
+    if (!name || !draft.origin) return;
+    S = newState(name, draft.origin, draft.skin);
+    save(); sfx.fife();
+    show('scr-game'); renderStep();
+  });
+  $('btn-continue').addEventListener('click', () => { S = load(); if (!S) return; show('scr-game'); renderStep(); });
+
+  $('btn-sound').addEventListener('click', () => {
+    sound = !sound;
+    try { localStorage.setItem(KEY + '-sound', sound ? 'on' : 'off'); } catch (e) {}
+    syncSound();
+  });
+  function syncSound() { $('btn-sound').textContent = 'Sound: ' + (sound ? 'On' : 'Off'); $('btn-sound').setAttribute('aria-pressed', sound); }
+
+  /* ============================================================
+     HUD
+     ============================================================ */
+  function rankName(r = S.rank) { return RANKS[r].name; }
+  function renderHUD() {
+    const next = RANKS[S.rank + 1];
+    const cur = RANKS[S.rank].xp;
+    const xpPct = next ? (S.xp - cur) / (next.xp - cur) * 100 : 100;
+    const mm = maxMorale();
+    $('hud').innerHTML = `
+      <div class="who">${avatar(S.skin)}<div><div class="nm">${esc(S.name)}</div><div class="rk">${rankName()} &middot; ${ORIGINS[S.origin].from}</div></div></div>
+      <div class="bars">
+        <div class="bar hp"><div class="lab"><span>Health</span><span>${Math.round(S.hp)}/${S.maxHp}</span></div><div class="track"><div class="fill" style="width:${S.hp / S.maxHp * 100}%"></div></div></div>
+        <div class="bar mo"><div class="lab"><span>Morale</span><span>${Math.round(S.morale)}/${mm}</span></div><div class="track"><div class="fill" style="width:${S.morale / mm * 100}%"></div></div></div>
+        <div class="bar xp"><div class="lab"><span>XP</span><span>${next ? `${S.xp}/${next.xp}` : `${S.xp} (max)`}</span></div><div class="track"><div class="fill" style="width:${clamp(xpPct, 0, 100)}%"></div></div></div>
+      </div>
+      <div class="stats"><span>Aim ${S.stats.aim}</span><span>Courage ${S.stats.courage}</span><span>Wits ${S.stats.wits}</span><span>Quiz ${S.quiz.right}/${S.quiz.total}</span></div>`;
+  }
+
+  /* ============================================================
+     EFFECTS
+     ============================================================ */
+  function applyFx(fx = {}) {
+    const chips = [];
+    if (fx.hp) { const before = S.hp; S.hp = clamp(S.hp + fx.hp, 1, S.maxHp); const d = Math.round(S.hp - before); if (d) chips.push([`Health ${d > 0 ? '+' : ''}${d}`, d > 0]); }
+    if (fx.morale) { const before = S.morale; S.morale = clamp(S.morale + fx.morale, 1, maxMorale()); const d = Math.round(S.morale - before); if (d) chips.push([`Morale ${d > 0 ? '+' : ''}${d}`, d > 0]); }
+    for (const k of ['aim', 'courage', 'wits']) if (fx[k]) { S.stats[k] += fx[k]; chips.push([`${STAT_INFO[k].label} +${fx[k]}`, true]); }
+    if (fx.flag) S.flags[fx.flag] = true;
+    if (fx.xp) { gainXP(fx.xp); chips.push([`+${fx.xp} XP`, true]); }
+    return chips.length ? `<div class="fx">${chips.map(([t, g]) => `<span class="${g ? 'good' : 'bad'}">${t}</span>`).join('')}</div>` : '';
+  }
+  function gainXP(n) {
+    S.xp += n;
+    while (RANKS[S.rank + 1 + S.pendingRanks] && S.xp >= RANKS[S.rank + 1 + S.pendingRanks].xp) S.pendingRanks++;
+  }
+  function maybePromote(then) {
+    if (!S.pendingRanks) return then();
+    S.pendingRanks--; S.rank++;
+    S.maxHp += 10; S.hp = S.maxHp;
+    sfx.fife();
+    openModal(`<h2>Promoted to ${rankName()}!</h2>
+      <p>Your officers have noticed your service, ${esc(S.name)}. You are now a <b>${rankName()}</b> in the Continental Army. Your health is restored and your maximum health rises by 10.</p>
+      <p>Choose a skill to improve:</p>
+      <div class="stat-pick">${Object.entries(STAT_INFO).map(([k, v]) => `<button class="btn" data-stat="${k}">${v.label} +1<small>${v.desc}</small></button>`).join('')}</div>`, false);
+    $('modal').querySelectorAll('[data-stat]').forEach(b => b.addEventListener('click', () => {
+      S.stats[b.dataset.stat]++;
+      S.morale = maxMorale();
+      save(); closeModal(); renderHUD(); maybePromote(then);
+    }));
+  }
+
+  /* ============================================================
+     STEP RUNNER
+     ============================================================ */
+  function chapter() { return CHAPTERS[S.ch]; }
+  function setStage(html, chip) { $('stage').innerHTML = html + (chip ? `<div class="chip">${chip}</div>` : ''); }
+  function next() {
+    maybePromote(() => {
+      const ch = chapter();
+      S.step++;
+      while (ch && S.step < ch.steps.length && ch.steps[S.step].when && !ch.steps[S.step].when(S)) S.step++;
+      if (ch && S.step >= ch.steps.length) { S.ch++; S.step = -1; }
+      if (S.ch >= CHAPTERS.length) S.done = true;
+      save(); renderStep();
+    });
+  }
+  const contBtn = (label = 'Continue') => `<div class="row"><button class="btn primary" id="btn-next">${label} &rarr;</button></div>`;
+  function bindNext() { const b = $('btn-next'); if (b) { b.addEventListener('click', () => { sfx.click(); next(); }); } }
+
+  function renderStep() {
+    renderHUD();
+    if (S.done) return renderEnding();
+    const ch = chapter();
+    if (S.step === -1) return renderIntro(ch);
+    const st = ch.steps[S.step];
+    if (st.when && !st.when(S)) return next();
+    const chip = `Chapter ${S.ch + 1} &middot; ${ch.date}`;
+    ({ story: renderStory, choice: renderChoice, quiz: renderQuiz, battle: renderBattleStart, card: renderCard, camp: renderCamp, drill: renderDrill })[st.t](st, chip, ch);
+    $('panel').scrollIntoView({ block: 'nearest' });
+  }
+
+  function renderIntro(ch) {
+    sfx.drum();
+    setStage(scene(ch.art), `Chapter ${S.ch + 1} of ${CHAPTERS.length}`);
+    $('panel').innerHTML = `<div class="kicker">${ch.date} &middot; ${ch.place}</div><h2>${ch.title}</h2>
+      <div class="context"><div class="lbl">What's happening</div><p>${ch.context}</p></div>${contBtn('Begin')}`;
+    bindNext();
+  }
+
+  function renderStory(st, chip) {
+    setStage(scene(st.art || chapter().art), chip);
+    let fxHtml = '';
+    if (st.fx && !S.flags['seen_' + S.ch + '_' + S.step]) {
+      fxHtml = applyFx(st.fx); S.flags['seen_' + S.ch + '_' + S.step] = true;
+      if (st.log) S.log.push(st.log);
+      save(); renderHUD();
+    }
+    $('panel').innerHTML = st.text.map(p => p.startsWith('<p') ? fmt(p) : `<p>${fmt(p)}</p>`).join('') + fxHtml + contBtn();
+    bindNext();
+  }
+
+  function renderChoice(st, chip) {
+    setStage(scene(st.art || chapter().art), chip);
+    $('panel').innerHTML = `<p>${fmt(st.text)}</p><div class="choices">${st.options.map((o, i) => `<button class="btn" data-i="${i}">${o.label}</button>`).join('')}</div>`;
+    $('panel').querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => {
+      const o = st.options[+b.dataset.i];
+      sfx.good();
+      const chips = applyFx(o.fx);
+      if (o.log) S.log.push(o.log);
+      save(); renderHUD();
+      $('panel').innerHTML = `<p>${fmt(st.text)}</p><div class="result"><p><b>${o.label}</b></p><p>${fmt(o.result)}</p>${chips}</div>${contBtn()}`;
+      bindNext();
+    }));
+  }
+
+  function renderQuiz(st, chip) {
+    setStage(scene({ sky: 'day', features: ['tents', 'fire'] }), chip + ' &middot; Camp Knowledge');
+    const order = shuffle(st.a.map((t, i) => ({ t, ok: i === 0 })));
+    const hint = S.stats.wits >= 3;
+    $('panel').innerHTML = `<div class="kicker">History Question</div><p><b>${st.q}</b></p>
+      <div class="choices">${order.map((o, i) => `<button class="btn" data-i="${i}">${o.t}</button>`).join('')}</div>
+      ${hint ? `<div class="row"><button class="btn" id="btn-hint">Use your Wits: rule out a wrong answer</button></div>` : ''}`;
+    const btns = [...$('panel').querySelectorAll('[data-i]')];
+    if (hint) $('btn-hint').addEventListener('click', e => {
+      const wrong = btns.filter((b, i) => !order[i].ok && !b.disabled);
+      const pick = wrong[Math.floor(Math.random() * wrong.length)];
+      pick.disabled = true; pick.style.textDecoration = 'line-through';
+      e.currentTarget.remove(); sfx.click();
+    });
+    btns.forEach((b, i) => b.addEventListener('click', () => {
+      const ok = order[i].ok;
+      btns.forEach((x, j) => { x.disabled = true; x.style.opacity = 1; if (order[j].ok) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      $('btn-hint')?.parentElement.remove();
+      S.quiz.total++;
+      let chips = '';
+      if (ok) { S.quiz.right++; sfx.good(); chips = applyFx({ xp: 15 + S.stats.wits * 2 }); }
+      else { sfx.bad(); chips = applyFx({ xp: 5 }); }
+      save(); renderHUD();
+      $('panel').insertAdjacentHTML('beforeend', `<div class="result"><p><b>${ok ? 'Correct!' : 'Not quite.'}</b> ${st.why}</p>${chips}</div>${contBtn()}`);
+      bindNext();
+    }));
+  }
+
+  function renderCard(st, chip) {
+    sfx.fife();
+    setStage(scene(chapter().art), chip);
+    if (!S.cards.some(c => c.title === st.card.title)) { S.cards.push(st.card); save(); }
+    $('panel').innerHTML = `<div class="kicker">Chapter Complete! New Journal Entry</div>
+      <div class="card-item"><div class="d">${st.card.date}</div><b>${st.card.title}</b><p>${st.card.text}</p></div>
+      ${contBtn(S.ch + 1 < CHAPTERS.length ? 'March On' : 'Finish')}`;
+    bindNext();
+  }
+
+  /* ---------- camp ---------- */
+  function renderCamp(st, chip) {
+    setStage(scene({ sky: 'night', features: ['tents', 'fire', 'woods'] }), chip + ' &middot; In Camp');
+    const tale = CAMPFIRE[S.ch];
+    $('panel').innerHTML = `<div class="kicker">Evening in Camp</div>
+      <p>Before the next campaign you have a little free time. How will you spend it?</p>
+      <div class="choices">
+        <button class="btn" data-c="rest">Rest by the fire &mdash; <i>restore health</i></button>
+        <button class="btn" data-c="letter">Write a letter home &mdash; <i>restore morale</i></button>
+        <button class="btn" data-c="practice">Practice loading your musket &mdash; <i>earn XP</i></button>
+        ${tale ? `<button class="btn" data-c="tale">Listen to stories by the campfire &mdash; <i>new journal entry</i></button>` : ''}
+      </div>`;
+    $('panel').querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => {
+      sfx.click();
+      const c = b.dataset.c;
+      if (c === 'practice') return practiceReload();
+      let html = '';
+      if (c === 'rest') html = `<p>You wrap yourself in a blanket by the crackling fire and sleep soundly for the first time in weeks.</p>` + applyFx({ hp: 60, morale: 10 });
+      if (c === 'letter') {
+        html = `<p class="quote">"Dear family, I am well and in good spirits. We are fighting for something bigger than ourselves. Do not worry for me. Your loving ${esc(S.name)}."</p><p>A week later, a letter comes back. Reading it fills you with courage.</p>` + applyFx({ morale: 60, hp: 15 });
+      }
+      if (c === 'tale') {
+        if (!S.cards.some(x => x.title === tale.title)) S.cards.push(tale);
+        html = `<div class="card-item"><div class="d">${tale.date}</div><b>${tale.title}</b><p>${tale.text}</p></div>` + applyFx({ xp: 15, morale: 10 });
+      }
+      save(); renderHUD();
+      $('panel').innerHTML = `<div class="kicker">Evening in Camp</div>${html}${contBtn()}`;
+      bindNext();
+    }));
+  }
+
+  function practiceReload() {
+    const order = shuffle(RELOAD_STEPS);
+    let idx = 0, mistakes = 0;
+    const draw = () => {
+      $('panel').innerHTML = `<div class="kicker">Loading Practice</div>
+        <p>An old sergeant times you. Click the five loading steps in the right order. (Hint: you need powder in the pan <i>and</i> in the barrel, and the ball goes in last before you cock the hammer.)</p>
+        <div class="pips">${RELOAD_STEPS.map((_, i) => `<i class="${i < idx ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="reload-steps">${order.map(s => `<button class="btn ${RELOAD_STEPS.indexOf(s) < idx ? 'done' : ''}" data-s="${s.id}" ${RELOAD_STEPS.indexOf(s) < idx ? 'disabled' : ''}>${s.label}</button>`).join('')}</div>`;
+      $('panel').querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.s === RELOAD_STEPS[idx].id) {
+          idx++; sfx.click();
+          if (idx >= RELOAD_STEPS.length) {
+            sfx.good();
+            const chips = applyFx({ xp: mistakes === 0 ? 25 : 15 });
+            save(); renderHUD();
+            $('panel').innerHTML = `<div class="kicker">Loading Practice</div>
+              <p>${mistakes === 0 ? '"Perfect! You\'ll be firing three shots a minute in no time," the sergeant says.' : `"Not bad. ${mistakes} slip${mistakes > 1 ? 's' : ''}, though. In battle, every second counts."`}</p>
+              <p>The order is: <b>Bite &rarr; Prime &rarr; Pour &rarr; Ram &rarr; Cock</b>.</p>${chips}${contBtn()}`;
+            bindNext();
+          } else draw();
+        } else {
+          mistakes++; sfx.bad();
+          b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 300);
+          const tip = RELOAD_STEPS[idx].tip;
+          let t = $('panel').querySelector('.tip');
+          if (!t) { $('panel').insertAdjacentHTML('beforeend', '<p class="tip"></p>'); t = $('panel').querySelector('.tip'); }
+          t.innerHTML = `<i>Sergeant: "Wrong! Think about it. ${tip}"</i>`;
+        }
+      }));
+    };
+    draw();
+  }
+
+  /* ---------- drill (Valley Forge) ---------- */
+  function renderDrill(st, chip) {
+    setStage(scene({ sky: 'snow', features: ['huts', 'field'] },
+      [0, 1, 2, 3, 4, 5].map(i => fig(250 + i * 50, 280, 'blue', -1, { skin: SKINS[(i * 2) % 5] })).join('') + fig(160, 280, 'blue', 1, { noMusket: true, scale: 1.1 })), chip + ' &middot; Drill');
+    let round = 0, fails = 0;
+    const lens = [3, 4, 5];
+    let seq = [], pos = 0, accepting = false;
+    const panel = $('panel');
+    const draw = (msg) => {
+      panel.innerHTML = `<div class="kicker">Von Steuben's Drill &middot; Round ${round + 1} of 3</div>
+        <div class="shout" id="shout">${msg || ''}</div>
+        <div class="drill-cmds">${DRILL_CMDS.map((c, i) => `<button class="btn" data-d="${i}" ${accepting ? '' : 'disabled'}>${c}</button>`).join('')}</div>
+        <div class="pips">${seq.map((_, i) => `<i class="${i < pos ? 'on' : ''}"></i>`).join('')}</div>`;
+      panel.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => press(+b.dataset.d, b)));
+    };
+    const play = () => {
+      seq = Array.from({ length: lens[round] }, () => Math.floor(Math.random() * 4));
+      pos = 0; accepting = false; draw('Watch closely...');
+      let i = 0;
+      const tick = () => {
+        if (!document.body.contains(panel) || !$('shout')) return;
+        const btns = panel.querySelectorAll('[data-d]');
+        btns.forEach(b => b.classList.remove('lit'));
+        if (i >= seq.length) { accepting = true; draw('Your turn! Repeat the commands.'); return; }
+        const k = seq[i];
+        setTimeout(() => {
+          if (!$('shout')) return;
+          btns[k].classList.add('lit'); $('shout').textContent = `"${DRILL_CMDS[k]}"`;
+          tone([[392 + k * 98, 0.25]], 'square', 0.06);
+          i++; setTimeout(tick, 650);
+        }, 250);
+      };
+      setTimeout(tick, 700);
+    };
+    const press = (k, b) => {
+      if (!accepting) return;
+      if (k === seq[pos]) {
+        pos++; tone([[392 + k * 98, 0.15]], 'square', 0.06);
+        b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 180);
+        panel.querySelector('.pips').innerHTML = seq.map((_, i) => `<i class="${i < pos ? 'on' : ''}"></i>`).join('');
+        if (pos >= seq.length) {
+          accepting = false; round++;
+          if (round >= lens.length) return finish(true);
+          sfx.good(); draw('"Gut! Good! Again, faster!"');
+          setTimeout(play, 1100);
+        }
+      } else {
+        accepting = false; fails++; sfx.bad();
+        if (fails >= 3) return finish(false);
+        draw('The Baron shouts in German and French! His aide translates: "Wrong! Again!"');
+        setTimeout(play, 1600);
+      }
+    };
+    const finish = (won) => {
+      let chips;
+      if (won) { S.flags.drilled = true; chips = applyFx({ xp: 30, aim: 1, morale: 15 }); S.log.push('Mastered von Steuben\'s drill at Valley Forge.'); }
+      else { S.flags.drilled = true; chips = applyFx({ xp: 15 }); S.log.push('Drilled with von Steuben at Valley Forge (and got shouted at).'); }
+      save(); renderHUD(); sfx.fife();
+      panel.innerHTML = `<div class="kicker">Von Steuben's Drill</div>
+        <p>${won ? 'Your company moves as one! Von Steuben nods with approval. That is high praise from the Baron.' : 'After hours of practice, your company finally gets it right, more or less. The Baron sighs, but he is not giving up on you.'}</p>
+        <p><b>Drilled:</b> In battle, the next correct loading step will now glow, and you'll reload with practiced speed.</p>${chips}${contBtn()}`;
+      bindNext();
+    };
+    panel.innerHTML = `<div class="kicker">Von Steuben's Drill</div>
+      <p>The Baron will shout a series of commands. Watch which ones light up, then click them in the same order. Three rounds, each one longer.</p>
+      <div class="row"><button class="btn primary" id="btn-drill">Fall In!</button></div>`;
+    $('btn-drill').addEventListener('click', () => { sfx.drum(); play(); });
+  }
+
+  /* ============================================================
+     BATTLE
+     ============================================================ */
+  let B = null;
+  function renderBattleStart(st, chip) {
+    const cfg = BATTLES[st.id];
+    sfx.drum();
+    B = {
+      cfg, chip,
+      enemy: { str: cfg.str, max: cfg.str, loaded: cfg.enemyLoaded !== false, range: cfg.range },
+      loaded: !cfg.bayonetOnly,
+      ammo: cfg.ammo ? cfg.ammo + (S.flags.extraPowder ? 2 : 0) : Infinity,
+      turn: 0, cover: false, over: false,
+      water: cfg.heat ? 2 + (S.flags.extraWater ? 2 : 0) : 0,
+      log: [], fx: [], mode: 'act', startHp: S.hp, startMorale: S.morale,
+    };
+    if (cfg.bayonetOnly && S.flags.sapper) B.enemy.range = 2;
+    if (S.hp < S.maxHp * 0.35) S.hp = Math.round(S.maxHp * 0.35);
+    if (S.morale < maxMorale() * 0.35) S.morale = Math.round(maxMorale() * 0.35);
+    B.startHp = S.hp; B.startMorale = S.morale;
+    B.log.unshift(cfg.note);
+    if (cfg.misfire && S.flags.dryPowder) B.log.unshift('Your powder stayed dry on the crossing, so your musket won\'t misfire!');
+    if (S.flags.scouted && st.id === 'saratoga') { B.enemy.str -= 20; B.log.unshift('Thanks to your scouting, Morgan\'s riflemen strike first!'); }
+    pickIntent();
+    renderBattle();
+  }
+
+  function pickIntent() {
+    const e = B.enemy, c = B.cfg;
+    if (!e.loaded) { B.intent = 'reload'; return; }
+    if (c.bayonetOnly && e.range === 1) { B.intent = Math.random() < 0.5 ? 'bayonet' : 'volley'; return; }
+    if (!c.fixedRange && e.range > 1 && (e.range >= 4 || Math.random() < 0.4)) { B.intent = 'advance'; return; }
+    if (e.range === 1 && Math.random() < 0.5) { B.intent = 'bayonet'; return; }
+    B.intent = 'volley';
+  }
+  const INTENTS = {
+    volley: ['danger', 'The enemy line raises their muskets and takes aim at you! <b>Take cover?</b>'],
+    bayonet: ['danger', 'The enemy lowers their bayonets to charge!'],
+    advance: ['warn', 'The enemy is marching closer.'],
+    reload: ['calm', 'The enemy is reloading. <b>Now\'s your chance!</b>'],
+  };
+
+  function hitChance() {
+    const base = [0, 85, 72, 55, 35][B.enemy.range];
+    let p = base + S.stats.aim * 5;
+    if (S.morale < maxMorale() * 0.3) p -= 15;
+    if (S.origin === 'rifleman' && B.enemy.range >= 3) p += 8;
+    return clamp(p, 10, 97);
+  }
+  function chargeChance() {
+    let p = 45 + S.stats.courage * 6 + (B.enemy.range === 1 ? 10 : 0);
+    if (B.enemy.str < B.enemy.max * 0.4) p += 15;
+    if (B.intent === 'reload') p += 10;
+    if (S.morale < maxMorale() * 0.3) p -= 15;
+    return clamp(p, 10, 95);
+  }
+
+  function battleArt() {
+    const c = B.cfg, e = B.enemy;
+    let extra = '';
+    // player line
+    const pl = [[150, 282], [105, 286], [60, 290], [125, 262], [80, 266]];
+    const charge = B.lastAction === 'charge';
+    pl.forEach(([x, y], i) => { if (i > 0) extra += fig(x, y, i % 2 ? 'blue' : (c.id === 'road' ? 'militia' : 'blue'), 1, { skin: SKINS[(i * 2 + 1) % 5], charge }); });
+    extra += fig(200, 284, S.ch === 0 ? 'militia' : 'blue', 1, { skin: S.skin, hl: true, scale: 1.12, charge });
+    // enemy line
+    {
+      const n = c.survive ? 10 : Math.max(1, Math.ceil(10 * e.str / e.max));
+      const x0 = 260 + e.range * 105;
+      for (let i = 0; i < n; i++) {
+        const row = i % 2, col = Math.floor(i / 2);
+        extra += fig(x0 + col * 30 + row * 14, 286 - row * 18, c.look, -1, { scale: .9, charge: B.intent === 'bayonet' });
+      }
+    }
+    // effects
+    B.fx.forEach(f => {
+      if (f.type === 'puff') for (let k = 0; k < 4; k++) extra += `<circle class="puff" style="transform-box:fill-box;transform-origin:center;animation-delay:${k * 0.05}s" cx="${f.x + k * 12 * f.dir}" cy="${f.y - k * 5}" r="16" fill="#eee"/>`;
+      if (f.type === 'flash') extra += `<circle class="flash" cx="${f.x}" cy="${f.y}" r="9" fill="#ffd24a"/>`;
+      if (f.type === 'text') extra += `<text class="float" x="${f.x}" y="${f.y}" font-size="22" fill="${f.color}" text-anchor="middle">${f.text}</text>`;
+    });
+    B.fx = [];
+    return scene(c.art, extra);
+  }
+
+  function addFx(...f) { B.fx.push(...f); }
+  function playerX() { return 220; }
+  function enemyX() { return 260 + B.enemy.range * 105; }
+
+  function renderBattle() {
+    renderHUD();
+    const c = B.cfg, e = B.enemy;
+    setStage(battleArt(), `${B.chip} &middot; ${c.title}`);
+    const [cls, txt] = INTENTS[B.intent];
+    const rangeName = ['', 'Close quarters', 'Close', 'Medium range', 'Long range'][e.range];
+    let top = c.survive
+      ? `<div class="enemy-bar"><span>Hold the line:</span><span>${Math.max(0, c.survive - B.turn)} turn${c.survive - B.turn === 1 ? '' : 's'} left</span></div>`
+      : `<div class="enemy-bar"><span>${c.enemy}</span><div class="track"><div class="fill" style="width:${Math.max(0, e.str / e.max * 100)}%"></div></div></div>`;
+    const meta = [`Range: <b>${rangeName}</b>`,
+      c.bayonetOnly ? 'Musket: <b>unloaded (bayonet only)</b>' : `Musket: <b>${B.loaded ? 'loaded' : 'empty'}</b>`,
+      B.ammo !== Infinity ? `Cartridges: <b>${B.ammo}</b>` : '',
+      c.heat ? `Water: <b>${B.water}</b>` : ''].filter(Boolean).join(' &middot; ');
+    let body = '';
+    if (B.over) {
+      body = B.over === 'win'
+        ? `<div class="result"><p><b>Victory!</b> ${B.winText}</p>${B.winChips}</div>${contBtn()}`
+        : `<div class="result" style="border-color:var(--red)"><p><b>${B.over === 'wounded' ? 'You\'re wounded!' : 'Your line breaks!'}</b> ${B.over === 'wounded' ? 'Your comrades drag you back to safety and a surgeon patches you up.' : 'Your company falls back in confusion.'} Catch your breath and try again.</p></div>
+           <div class="row"><button class="btn red" id="btn-retry">Rejoin the Fight</button></div>`;
+    } else if (B.mode === 'reload') {
+      body = reloadPanel();
+    } else {
+      body = `<div class="intent ${cls}">${txt}</div><div class="actions-grid">${actionButtons()}</div>`;
+    }
+    $('panel').innerHTML = `${top}<div class="meta">${meta}</div><div class="blog">${B.log.slice(0, 3).map(l => `<div>${l}</div>`).join('')}</div>${body}`;
+    if (B.over === 'win') bindNext();
+    else if (B.over) $('btn-retry').addEventListener('click', retryBattle);
+    else if (B.mode === 'reload') bindReload();
+    else $('panel').querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => act(b.dataset.act)));
+  }
+
+  function actionButtons() {
+    const c = B.cfg, e = B.enemy, list = [];
+    const mm = maxMorale();
+    if (!c.bayonetOnly) {
+      list.push(['fire', 'Fire!', `${hitChance()}% to hit`, B.loaded && B.ammo > 0, 'primary']);
+      list.push(['reload', 'Reload', B.ammo <= 0 ? 'No cartridges left' : B.loaded ? 'Already loaded' : 'Perfect = act again', !B.loaded && B.ammo > 0]);
+    } else {
+      list.push(['advance', 'Advance', e.range > 1 ? 'Creep closer' : 'Already close', e.range > 1, 'primary']);
+    }
+    list.push(['charge', 'Bayonet Charge', e.range <= 2 ? `${chargeChance()}% to succeed` : 'Too far away', e.range <= 2, 'red']);
+    list.push(['cover', 'Take Cover', 'Less damage this turn', true]);
+    list.push(['rally', 'Rally Comrades', 'Restore morale', S.morale < mm]);
+    if (c.heat) list.push(['water', 'Drink Water', B.water > 0 ? `+health (${B.water} left)` : 'Canteens empty', B.water > 0]);
+    return list.map(([id, label, sub, ok, cls]) => `<button class="btn ${cls || ''}" data-act="${id}" ${ok ? '' : 'disabled'}>${label}<small>${sub}</small></button>`).join('');
+  }
+
+  function act(a) {
+    if (B.over) return;
+    const c = B.cfg, e = B.enemy;
+    B.lastAction = a;
+    B.cover = false;
+    let free = false;
+    if (a === 'fire') {
+      if (!B.loaded) return;
+      B.loaded = false; B.ammo--;
+      sfx.fire();
+      addFx({ type: 'flash', x: playerX() + 10, y: 214 }, { type: 'puff', x: playerX() + 20, y: 214, dir: 1 });
+      if (c.misfire && !S.flags.dryPowder && Math.random() < 0.3) {
+        B.log.unshift('<i>Click!</i> Your damp powder fizzles. Misfire!');
+      } else if (Math.random() * 100 < hitChance()) {
+        let dmg = Math.round(rand(22, 32));
+        let note = '';
+        if (c.bunker) {
+          if (e.range >= 3) { dmg = Math.round(dmg * 0.4); note = ' Too far! "Hold your fire!" shouts Prescott.'; }
+          else { dmg = Math.round(dmg * 1.6); note = ' You can see the whites of their eyes. A devastating volley!'; }
+        }
+        e.str -= dmg;
+        addFx({ type: 'text', x: enemyX() + 30, y: 200, text: `-${dmg}`, color: '#a8271d' });
+        B.log.unshift(`Your company fires a volley and hits the ${c.enemy.toLowerCase()}! (-${dmg})${note}`);
+      } else {
+        addFx({ type: 'text', x: enemyX() + 30, y: 200, text: 'Miss', color: '#555' });
+        B.log.unshift(c.bunker && e.range >= 3 ? 'Your shot falls short. Too far away! Save your powder.' : 'Your shot goes wide. Miss!');
+      }
+      if (B.ammo <= 0 && B.ammo !== Infinity) B.log.unshift('<b>That was your last cartridge!</b> Only your bayonet is left.');
+    } else if (a === 'reload') {
+      B.mode = 'reload'; B.rIdx = 0; B.rMistakes = 0; B.rOrder = shuffle(RELOAD_STEPS); B.peek = !!c.tutorial;
+      return renderBattle();
+    } else if (a === 'charge') {
+      sfx.volley();
+      if (Math.random() * 100 < chargeChance()) {
+        const dmg = Math.round(rand(30, 42) * (c.bayonetOnly && e.range === 1 ? 1.25 : 1));
+        e.str -= dmg;
+        addFx({ type: 'text', x: enemyX() + 30, y: 200, text: `-${dmg}`, color: '#a8271d' });
+        B.log.unshift(`With a shout, you charge with bayonets lowered and drive them back! (-${dmg})`);
+        S.morale = clamp(S.morale + 8, 0, maxMorale());
+        if (!c.fixedRange && e.range > 1) e.range--;
+      } else {
+        const dmg = Math.round(rand(10, 16));
+        S.hp -= dmg; S.morale -= 8;
+        addFx({ type: 'text', x: playerX(), y: 200, text: `-${dmg}`, color: '#a8271d' });
+        B.log.unshift(`Your charge is thrown back! (-${dmg} health)`);
+      }
+    } else if (a === 'cover') {
+      B.cover = true;
+      S.morale = clamp(S.morale + 5, 0, maxMorale());
+      B.log.unshift(c.permCover ? 'You duck low behind the wall.' : 'You drop behind a fence and some trees.');
+    } else if (a === 'rally') {
+      const gain = 22 + S.stats.courage * 4;
+      S.morale = clamp(S.morale + gain, 0, maxMorale());
+      B.log.unshift(`"Steady, boys! Stand fast!" Your comrades take heart. (+${gain} morale)`);
+      tone([[523, .12], [659, .12], [784, .2]], 'triangle', 0.08);
+    } else if (a === 'water') {
+      B.water--;
+      S.hp = clamp(S.hp + 22, 0, S.maxHp); S.morale = clamp(S.morale + 10, 0, maxMorale());
+      B.log.unshift('A woman carrying a pitcher hurries down the line. You gulp the cool water. (+22 health)');
+    } else if (a === 'advance') {
+      e.range--;
+      B.log.unshift(e.range === 1 ? 'You reach the wall of the redoubt!' : 'You creep forward through the dark and hack through the sharpened logs.');
+      free = Math.random() < 0.35;
+      if (free) B.log.unshift('The defenders haven\'t spotted you yet!');
+    }
+    afterPlayer(free);
+  }
+
+  function afterPlayer(free) {
+    if (checkEnd()) return renderBattle();
+    if (!free) enemyTurn();
+    if (checkEnd()) return renderBattle();
+    if (!free) {
+      B.turn++;
+      if (B.cfg.heat) { S.hp -= 4; B.log.unshift(B.log.shift() + ' <i>The scorching heat saps your strength. (-4)</i>'); }
+      if (checkEnd()) return renderBattle();
+      pickIntent();
+    }
+    renderBattle();
+  }
+
+  function enemyTurn() {
+    const c = B.cfg, e = B.enemy;
+    let mult = 1;
+    if (c.permCover) mult *= 0.6;
+    if (S.flags.thickWalls && c.bunker) mult *= 0.8;
+    if (B.cover) mult *= 0.45;
+    const minus = msg => B.log.unshift(msg);
+    switch (B.intent) {
+      case 'reload': e.loaded = true; minus(`The ${c.enemy.toLowerCase()} ram fresh cartridges into their muskets.`); break;
+      case 'advance': e.range = Math.max(1, e.range - 1); minus(`Drums beating, the ${c.enemy.toLowerCase()} march closer.`); break;
+      case 'volley': {
+        e.loaded = false; sfx.volley();
+        addFx({ type: 'flash', x: enemyX() - 10, y: 214 }, { type: 'puff', x: enemyX() - 20, y: 214, dir: -1 });
+        if (Math.random() < 0.7 - (B.cover ? 0.15 : 0)) {
+          const dmg = Math.max(2, Math.round([0, 28, 21, 15, 10][e.range] * mult * rand(0.8, 1.2)));
+          const ml = Math.max(2, Math.round(dmg * 0.7 - S.stats.courage * 1.5));
+          S.hp -= dmg; S.morale -= ml;
+          addFx({ type: 'text', x: playerX() - 20, y: 196, text: `-${dmg}`, color: '#a8271d' });
+          minus(`The enemy fires a volley! Musket balls whiz past${B.cover ? ', but your cover helps' : ''}. (-${dmg} health, -${ml} morale)`);
+        } else { S.morale -= 2; minus('The enemy volley whistles over your heads!'); }
+        break;
+      }
+      case 'bayonet': {
+        const dmg = Math.round(rand(14, 20) * (B.cover ? 0.7 : 1));
+        S.hp -= dmg; S.morale -= 6;
+        e.loaded = true;
+        addFx({ type: 'text', x: playerX() - 20, y: 196, text: `-${dmg}`, color: '#a8271d' });
+        minus(`The enemy charges with bayonets! (-${dmg} health)`);
+        break;
+      }
+    }
+  }
+
+  function checkEnd() {
+    const c = B.cfg, e = B.enemy;
+    if (S.hp <= 0) { S.hp = 0; B.over = 'wounded'; sfx.bad(); return true; }
+    if (S.morale <= 0) { S.morale = 0; B.over = 'broken'; sfx.bad(); return true; }
+    let won = false;
+    if (c.survive) won = B.turn >= c.survive;
+    else if (e.str <= 0) won = true;
+    else if (e.str < e.max * 0.2 && Math.random() < 0.3) { won = true; B.log.unshift(`The ${c.enemy.toLowerCase()} break and fall back!`); }
+    if (won) {
+      B.over = 'win'; e.str = Math.max(0, e.str);
+      const texts = {
+        road: 'The British column staggers back into Boston, exhausted. The colonists have shown they will fight!',
+        bunker: 'The British attack melts away down the hill!',
+        longisland: 'You held long enough! The rest of the army falls back to safety, and now it\'s your turn to retreat.',
+        trenton: 'The Hessians throw down their weapons and surrender!',
+        saratoga: 'As night falls, the British hold the field, but they have lost hundreds of men and can no longer push south.',
+        monmouth: 'The British attacks fail, and they pull back across the fields.',
+        yorktown: 'You pour over the wall and the defenders surrender. Redoubt No. 10 is yours!',
+      };
+      B.winText = texts[c.id] || 'The enemy falls back!';
+      S.hp = Math.max(S.hp, 15);
+      const bonus = S.hp >= B.startHp * 0.8 ? 10 : 0;
+      B.winChips = applyFx({ xp: 40 + bonus });
+      S.log.push(`Fought at ${c.title}.`);
+      save(); sfx.fife();
+      return true;
+    }
+    return false;
+  }
+
+  function retryBattle() {
+    S.hp = S.maxHp; S.morale = maxMorale(); save();
+    renderBattleStart(chapter().steps[S.step], B.chip);
+  }
+
+  // reload minigame inside battle
+  function reloadPanel() {
+    const drilled = S.flags.drilled;
+    return `<div class="intent warn">Reloading! Click the five steps in order.${drilled ? ' <i>Your drill training guides your hands.</i>' : ''}</div>
+      <div class="pips">${RELOAD_STEPS.map((_, i) => `<i class="${i < B.rIdx ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="reload-steps">${B.rOrder.map(s => {
+        const i = RELOAD_STEPS.indexOf(s);
+        const done = i < B.rIdx, glow = (drilled || B.peek) && i === B.rIdx;
+        return `<button class="btn ${done ? 'done' : ''} ${glow ? 'glow' : ''}" data-s="${s.id}" ${done ? 'disabled' : ''}>${s.label}</button>`;
+      }).join('')}</div>
+      ${B.peek || drilled ? '' : `<div class="row"><button class="btn" id="btn-peek">Show me the order</button></div>`}
+      ${B.peek && !drilled ? `<p class="tip"><i>Order: Bite &rarr; Prime &rarr; Pour &rarr; Ram &rarr; Cock</i></p>` : ''}`;
+  }
+  function bindReload() {
+    $('btn-peek')?.addEventListener('click', () => { B.peek = true; B.rMistakes++; renderBattle(); });
+    $('panel').querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.s === RELOAD_STEPS[B.rIdx].id) {
+        B.rIdx++; sfx.click();
+        if (B.rIdx >= RELOAD_STEPS.length) {
+          B.loaded = true; B.mode = 'act';
+          const quick = B.rMistakes === 0 && (!B.peek || S.flags.drilled || B.cfg.tutorial);
+          if (quick) {
+            B.log.unshift('Quick reload! You\'re loaded and ready to act again.');
+            sfx.good(); B.lastAction = 'reload';
+            renderBattle();
+          } else {
+            B.log.unshift(B.rMistakes ? `You fumble with the cartridge (${B.rMistakes} mistake${B.rMistakes > 1 ? 's' : ''}), but get loaded.` : 'You reload carefully.');
+            B.lastAction = 'reload';
+            afterPlayer(false);
+          }
+        } else renderBattle();
+      } else {
+        B.rMistakes++; sfx.bad();
+        S.morale = Math.max(1, S.morale - 3);
+        b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 300);
+        let t = $('panel').querySelector('.tip2');
+        if (!t) { $('panel').insertAdjacentHTML('beforeend', '<p class="tip2"></p>'); t = $('panel').querySelector('.tip2'); }
+        t.innerHTML = `<i>Not yet! ${RELOAD_STEPS[B.rIdx].tip}</i>`;
+        renderHUD();
+      }
+    }));
+  }
+
+  /* ============================================================
+     ENDING
+     ============================================================ */
+  function renderEnding() {
+    sfx.fife();
+    setStage(scene({ sky: 'dawn', features: ['hills', 'flag', 'troops'] }), 'Treaty of Paris &middot; 1783');
+    const pct = S.quiz.total ? Math.round(S.quiz.right / S.quiz.total * 100) : 0;
+    const honor = pct >= 90 ? 'with highest honors' : pct >= 70 ? 'with honors' : 'with the thanks of a grateful nation';
+    $('panel').innerHTML = `<div class="kicker">The War Is Won</div>
+      <h2>${rankName()} ${esc(S.name)}, Continental Army</h2>
+      <p>After eight long years, you return home to ${ORIGINS[S.origin].from} ${honor}. You were there from the first shots at Lexington to the surrender at Yorktown. The United States of America is free and independent.</p>
+      <div class="big-stats">
+        <div><b>${rankName()}</b>Final rank</div>
+        <div><b>${S.xp}</b>Experience</div>
+        <div><b>${S.quiz.right}/${S.quiz.total}</b>History questions</div>
+        <div><b>${S.cards.length}</b>Journal entries</div>
+      </div>
+      <p><b>Your service record:</b></p>
+      <ul class="record">${S.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+      <div class="row"><button class="btn" id="btn-end-journal">Read Your Journal</button><button class="btn primary" id="btn-again">Start a New Journey</button></div>`;
+    $('btn-end-journal').addEventListener('click', openJournal);
+    $('btn-again').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) {} S = null; $('in-name').value = ''; draft.origin = null; renderCreate(); show('scr-create'); });
+  }
+
+  /* ============================================================
+     MODALS
+     ============================================================ */
+  let modalClosable = true;
+  function openModal(html, closable = true) {
+    modalClosable = closable;
+    $('modal').innerHTML = html + (closable ? `<div class="row"><button class="btn primary" id="btn-close-modal">Close</button></div>` : '');
+    $('modal-bg').classList.add('open');
+    if (closable) $('btn-close-modal').addEventListener('click', closeModal);
+    ($('modal').querySelector('button') || $('modal')).focus();
+  }
+  function closeModal() { $('modal-bg').classList.remove('open'); }
+  $('modal-bg').addEventListener('click', e => { if (e.target === $('modal-bg') && modalClosable) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalClosable) closeModal(); });
+
+  function openJournal() {
+    const all = [];
+    CHAPTERS.forEach((ch, i) => {
+      const main = ch.steps.find(s => s.t === 'card').card;
+      all.push(main);
+      if (CAMPFIRE[i]) all.push(CAMPFIRE[i]);
+    });
+    const have = new Set(S.cards.map(c => c.title));
+    openModal(`<h2>Your Journal</h2><p>${S.cards.length} of ${all.length} entries collected. Finish chapters and listen to campfire stories to fill your journal.</p>
+      ${all.map(c => have.has(c.title)
+        ? `<div class="card-item"><div class="d">${c.date}</div><b>${c.title}</b><p>${c.text}</p></div>`
+        : `<div class="card-item locked">??? &middot; Not yet discovered</div>`).join('')}`);
+  }
+  function openMap() {
+    openModal(`<h2>Campaign Timeline</h2><ul class="timeline">${CHAPTERS.map((ch, i) => {
+      const cls = S.done || i < S.ch ? 'done' : i === S.ch ? 'now' : '';
+      return `<li class="${cls}"><div class="y">${ch.date}</div><b>${ch.title}</b><div>${ch.place}${cls === 'now' ? ' &middot; <i>you are here</i>' : ''}</div></li>`;
+    }).join('')}
+    <li class="${S.done ? 'done' : ''}"><div class="y">September 3, 1783</div><b>Treaty of Paris</b><div>Britain recognizes American independence</div></li></ul>`);
+  }
+  $('btn-journal').addEventListener('click', () => S && openJournal());
+  $('btn-map').addEventListener('click', () => S && openMap());
+
+  /* ============================================================
+     BOOT
+     ============================================================ */
+  syncSound();
+  renderTitle();
+  renderCreate();
+  window.__rev = { get S() { return S; }, get B() { return B; }, CHAPTERS, BATTLES };
+})();
+</script>
+</body>
+</html>

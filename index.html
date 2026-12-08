@@ -415,6 +415,31 @@
     box-shadow: 0 6px 20px rgba(19,184,166,0.4);
   }
   .game-card.theme-cells:hover .game-play { box-shadow: 0 8px 28px rgba(19,184,166,0.65); }
+
+  /* Road to Independence: parchment + Continental blue and red */
+  .game-card.theme-rev {
+    background:
+      linear-gradient(#fdf8ec, #fdf8ec) padding-box,
+      conic-gradient(from var(--spin), #1f3a6b, #b3261e, #c9a227, #1f3a6b) border-box;
+    box-shadow: 0 10px 40px rgba(31,58,107,0.22), 0 0 40px rgba(179,38,30,0.14);
+  }
+  .game-card.theme-rev:hover { box-shadow: 0 18px 50px rgba(31,58,107,0.38), 0 0 60px rgba(179,38,30,0.28); }
+  .game-card.theme-rev .game-screen.cartoon {
+    background-color: #f1e3bf;
+    background-image:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,0.7) 0 30%, rgba(255,255,255,0) 62%),
+      repeating-linear-gradient(0deg, rgba(179,38,30,0.12) 0 10px, transparent 10px 20px),
+      linear-gradient(180deg, #f6ecd2 0%, #e6d3a3 100%);
+    background-size: auto;
+  }
+  .game-card.theme-rev .game-name { background-image: linear-gradient(90deg, #1f3a6b, #b3261e); }
+  .game-card.theme-rev .game-modes span { color: #1f3a6b; background: rgba(31,58,107,0.08); border-color: rgba(31,58,107,0.3); }
+  .game-card.theme-rev .game-play {
+    color: #fff;
+    background: linear-gradient(90deg, #1f3a6b, #b3261e);
+    box-shadow: 0 6px 20px rgba(31,58,107,0.4);
+  }
+  .game-card.theme-rev:hover .game-play { box-shadow: 0 8px 28px rgba(31,58,107,0.65); }
   .game-card + .game-card { margin-top: 18px; }
   .game-emblem.cell-emblem {
     width: 132px;
@@ -857,6 +882,30 @@
         <div class="game-desc">Shrink down with Emmett inside eukaryotic (animal or plant) and prokaryotic cells, meet the organelles, and test what you learned in a quiz.</div>
         <div class="game-modes">
           <span>Science</span><span>Animal Cell</span><span>Plant Cell</span><span>Quiz</span>
+        </div>
+        <span class="game-play">PLAY →</span>
+      </div>
+    <a class="game-card theme-rev" href="/revolution/">
+      <div class="game-screen cartoon" aria-hidden="true">
+        <svg class="game-emblem cell-emblem" viewBox="0 0 120 100">
+          <line x1="22" y1="12" x2="22" y2="96" stroke="#4a3320" stroke-width="4" stroke-linecap="round"/>
+          <g stroke="#2b1640" stroke-width="2.5">
+            <rect x="24" y="14" width="64" height="40" fill="#fff"/>
+            <rect x="24" y="14" width="64" height="6" fill="#b3261e" stroke="none"/><rect x="24" y="26" width="64" height="6" fill="#b3261e" stroke="none"/><rect x="24" y="38" width="64" height="6" fill="#b3261e" stroke="none"/><rect x="24" y="50" width="64" height="4" fill="#b3261e" stroke="none"/>
+            <rect x="24" y="14" width="26" height="22" fill="#1f3a6b"/>
+            <rect x="24" y="14" width="64" height="40" fill="none"/>
+          </g>
+          <circle cx="37" cy="25" r="6" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="1.5 1.4"/>
+          <path d="M52 78 Q80 66 108 78 L98 62 Q80 68 62 62 Z" fill="#1a1a1a" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="96" cy="68" r="4" fill="#fff" stroke="#2b1640" stroke-width="1.5"/>
+          <ellipse cx="80" cy="84" rx="26" ry="6" fill="#e3c98f" stroke="#2b1640" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="game-body">
+        <div class="game-name">ROAD TO INDEPENDENCE</div>
+        <div class="game-desc">Enlist as a young soldier in the American Revolution. Fight from Lexington to Yorktown, make choices, load your musket, drill with von Steuben, and answer history questions to rise through the ranks.</div>
+        <div class="game-modes">
+          <span>Social Studies</span><span>RPG</span><span>1775–1783</span><span>Quiz</span>
         </div>
         <span class="game-play">PLAY →</span>
       </div>
