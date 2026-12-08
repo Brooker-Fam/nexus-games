@@ -364,6 +364,57 @@
   }
   .game-screen.cartoon::before, .game-screen.cartoon::after { display: none; }
   .game-screen.cartoon.catcare { background-color: #ffe3ef; }
+
+  /* ===== per-game themes so the cartoon cards don't look alike ===== */
+  /* Kitty Care: warm pink + peach, paw-print backdrop */
+  .game-card.theme-cat {
+    background:
+      linear-gradient(#fff6f9, #fff6f9) padding-box,
+      conic-gradient(from var(--spin), #ff5fa2, #ffae5c, #ff8fb8, #ff5fa2) border-box;
+    box-shadow: 0 10px 40px rgba(255,95,162,0.22), 0 0 40px rgba(255,174,92,0.16);
+  }
+  .game-card.theme-cat:hover { box-shadow: 0 18px 50px rgba(255,95,162,0.38), 0 0 60px rgba(255,174,92,0.3); }
+  .game-card.theme-cat .game-screen.cartoon {
+    background-color: #ffd9e8;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%23ffffff' fill-opacity='0.7'%3E%3Cellipse cx='14' cy='18' rx='6' ry='5'/%3E%3Ccircle cx='7' cy='10' r='2.4'/%3E%3Ccircle cx='12' cy='7' r='2.4'/%3E%3Ccircle cx='17' cy='7' r='2.4'/%3E%3Ccircle cx='21' cy='10' r='2.4'/%3E%3Cellipse cx='42' cy='46' rx='6' ry='5'/%3E%3Ccircle cx='35' cy='38' r='2.4'/%3E%3Ccircle cx='40' cy='35' r='2.4'/%3E%3Ccircle cx='45' cy='35' r='2.4'/%3E%3Ccircle cx='49' cy='38' r='2.4'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg, #ffe6f0 0%, #ffcfe1 100%);
+    background-size: 56px 56px, 100% 100%;
+  }
+  .game-card.theme-cat .game-name { background-image: linear-gradient(90deg, #ff5fa2, #ff9a3d); }
+  .game-card.theme-cat .game-modes span { color: #e0447f; background: rgba(255,95,162,0.1); border-color: rgba(255,95,162,0.35); }
+  .game-card.theme-cat .game-play {
+    color: #fff;
+    background: linear-gradient(90deg, #ff8fb8, #ff5fa2);
+    box-shadow: 0 6px 20px rgba(255,95,162,0.4);
+  }
+  .game-card.theme-cat:hover .game-play { box-shadow: 0 8px 28px rgba(255,95,162,0.65); }
+
+  /* Exploring Cells: cool teal + green, microscope-slide grid */
+  .game-card.theme-cells {
+    background:
+      linear-gradient(#f3fcfb, #f3fcfb) padding-box,
+      conic-gradient(from var(--spin), #13b8a6, #3b82f6, #7ed957, #13b8a6) border-box;
+    box-shadow: 0 10px 40px rgba(19,184,166,0.22), 0 0 40px rgba(59,130,246,0.14);
+  }
+  .game-card.theme-cells:hover { box-shadow: 0 18px 50px rgba(19,184,166,0.38), 0 0 60px rgba(59,130,246,0.28); }
+  .game-card.theme-cells .game-screen.cartoon {
+    background-color: #c8f3ec;
+    background-image:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,0.85) 0 34%, rgba(255,255,255,0) 62%),
+      repeating-linear-gradient(0deg, rgba(19,140,128,0.18) 0 1px, transparent 1px 22px),
+      repeating-linear-gradient(90deg, rgba(19,140,128,0.18) 0 1px, transparent 1px 22px),
+      linear-gradient(180deg, #d6f7f1 0%, #a9e9df 100%);
+    background-size: auto;
+  }
+  .game-card.theme-cells .game-name { background-image: linear-gradient(90deg, #0f9e8e, #3b82f6); }
+  .game-card.theme-cells .game-modes span { color: #0c8577; background: rgba(19,184,166,0.1); border-color: rgba(19,184,166,0.35); }
+  .game-card.theme-cells .game-play {
+    color: #fff;
+    background: linear-gradient(90deg, #13b8a6, #3b82f6);
+    box-shadow: 0 6px 20px rgba(19,184,166,0.4);
+  }
+  .game-card.theme-cells:hover .game-play { box-shadow: 0 8px 28px rgba(19,184,166,0.65); }
   .game-card + .game-card { margin-top: 18px; }
   .game-emblem.cell-emblem {
     width: 132px;
@@ -756,7 +807,7 @@
         <span class="game-play">PLAY →</span>
       </div>
     </a>
-    <a class="game-card" href="/catcare/">
+    <a class="game-card theme-cat" href="/catcare/">
       <div class="game-screen cartoon catcare" aria-hidden="true">
         <svg class="game-emblem cell-emblem" viewBox="0 0 120 100">
           <path d="M28 42 L30 10 L52 30 Z M92 42 L90 10 L68 30 Z" fill="#ffae5c" stroke="#2b1640" stroke-width="4" stroke-linejoin="round"/>
@@ -784,7 +835,7 @@
   </div>
 
   <div class="tab-panel" id="tab-educational">
-    <a class="game-card" href="/cells/">
+    <a class="game-card theme-cells" href="/cells/">
       <div class="game-screen cartoon" aria-hidden="true">
         <svg class="game-emblem cell-emblem" viewBox="0 0 120 100">
           <path d="M60 8 C92 6 114 26 112 52 C110 80 86 94 58 92 C28 90 6 74 8 48 C10 22 30 9 60 8 Z" fill="#ffe9f2" stroke="#2b1640" stroke-width="10"/>
