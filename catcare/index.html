@@ -101,9 +101,11 @@
   .fur-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 16px; }
   .fur-opt input { position: absolute; opacity: 0; pointer-events: none; }
   .fur-opt span {
-    display: block; width: 46px; height: 46px; border-radius: 50%;
-    border: 3px solid var(--ink); cursor: pointer; box-shadow: 0 4px 0 var(--ink);
+    display: flex; flex-direction: column; align-items: center; width: 78px; padding: 4px 2px 6px;
+    border: 3px solid var(--ink); border-radius: 16px; background: #fff; cursor: pointer; box-shadow: 0 4px 0 var(--ink);
+    font-size: 0.8rem; font-weight: 800;
   }
+  .fur-opt span svg { width: 64px; height: 64px; display: block; }
   .fur-opt input:checked + span { outline: 4px solid var(--coral); outline-offset: 2px; }
   .fur-opt input:focus-visible + span { outline: 4px dashed var(--coral); outline-offset: 2px; }
   .how { margin-top: 18px; font-weight: 600; line-height: 1.4; font-size: 1rem; }
@@ -250,7 +252,7 @@
         <label for="cat-name-input">Name your kitten</label>
         <input type="text" id="cat-name-input" maxlength="16" placeholder="e.g. Mochi" autocomplete="off" required>
         <div style="height:14px"></div>
-        <label id="fur-label">Pick a fur colour</label>
+        <label id="fur-label">Pick your kitten</label>
         <div class="fur-row" role="radiogroup" aria-labelledby="fur-label" id="fur-row"></div>
         <button type="submit" class="btn primary" style="width:100%">ADOPT 🐾</button>
       </form>
@@ -429,8 +431,8 @@
   var busy = null; // 'nap' | 'play' | 'bath'
 
   // ---------- cat drawing ----------
-  function catSVG(mood) {
-    var f = furOf(S.fur);
+  function catSVG(mood, preview) {
+    var f = furOf(preview ? preview.fur : S.fur);
     var eyes, mouth;
     if (mood === 'sleep') {
       eyes = '<path d="M74 92 Q82 98 90 92" stroke="#2b1640" stroke-width="4" fill="none" stroke-linecap="round"/>' +
@@ -452,14 +454,14 @@
       mouth = '<path d="M92 108 Q96 113 100 108 Q104 113 108 108" stroke="#2b1640" stroke-width="3" fill="none" stroke-linecap="round"/>';
     }
     var outfit = '';
-    var w = S.wearing;
+    var w = preview ? '' : S.wearing;
     if (w === 'bow') outfit = '<g transform="translate(124 50) rotate(20)"><path d="M0 0 L-18 -12 L-18 12Z M0 0 L18 -12 L18 12Z" fill="#ff5fa2" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><circle r="6" fill="#ff8fb8" stroke="#2b1640" stroke-width="3"/></g>';
     if (w === 'bell') outfit = '<path d="M68 130 Q100 142 132 130" stroke="#e8334a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="142" r="9" fill="#ffd23f" stroke="#2b1640" stroke-width="3"/><path d="M95 145 h10" stroke="#2b1640" stroke-width="2"/>';
     if (w === 'hat') outfit = '<path d="M84 52 L100 6 L116 52 Z" fill="#7cc8ff" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><path d="M89 38 L111 38 M93 24 L107 24" stroke="#ff8fb8" stroke-width="4"/><circle cx="100" cy="6" r="6" fill="#ffd23f" stroke="#2b1640" stroke-width="3"/>';
     if (w === 'shades') outfit = '<path d="M66 88 h30 v10 q-15 10 -30 0z M104 88 h30 v10 q-15 10 -30 0z" fill="#2b1640"/><path d="M96 90 h8" stroke="#2b1640" stroke-width="4"/><path d="M70 91 l8 0" stroke="#fff" stroke-width="2" opacity="0.7"/>';
     if (w === 'crown') outfit = '<path d="M76 52 L72 22 L88 36 L100 16 L112 36 L128 22 L124 52 Z" fill="#ffd23f" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="40" r="4" fill="#ff5fa2"/><circle cx="86" cy="44" r="3" fill="#7cc8ff"/><circle cx="114" cy="44" r="3" fill="#7cc8ff"/>';
 
-    var dirty = S.stats.clean < 30 ? '<circle cx="66" cy="160" r="6" fill="#8a6a4a" opacity="0.6"/><circle cx="126" cy="170" r="5" fill="#8a6a4a" opacity="0.6"/><circle cx="84" cy="118" r="4" fill="#8a6a4a" opacity="0.5"/>' : '';
+    var dirty = !preview && S.stats.clean < 30 ? '<circle cx="66" cy="160" r="6" fill="#8a6a4a" opacity="0.6"/><circle cx="126" cy="170" r="5" fill="#8a6a4a" opacity="0.6"/><circle cx="84" cy="118" r="4" fill="#8a6a4a" opacity="0.5"/>' : '';
     var blush = mood === 'happy' ? '<ellipse cx="70" cy="106" rx="8" ry="5" fill="#ff8fb8" opacity="0.6"/><ellipse cx="130" cy="106" rx="8" ry="5" fill="#ff8fb8" opacity="0.6"/>' : '';
     var earDroop = mood === 'sad' ? ' transform="rotate(-14 70 60)"' : '';
     var earDroopR = mood === 'sad' ? ' transform="rotate(14 130 60)"' : '';
@@ -987,7 +989,7 @@
       var l = document.createElement('label');
       l.className = 'fur-opt';
       l.title = f.name;
-      l.innerHTML = '<input type="radio" name="fur" value="' + f.id + '"' + (i === 0 ? ' checked' : '') + ' aria-label="' + f.name + '"><span style="background:' + f.fur + '"></span>';
+      l.innerHTML = '<input type="radio" name="fur" value="' + f.id + '"' + (i === 0 ? ' checked' : '') + ' aria-label="' + f.name + '"><span>' + catSVG('happy', { fur: f.id }) + f.name + '</span>';
       row.appendChild(l);
     });
   }
