@@ -28,6 +28,14 @@
     --fur: #ffae5c;
     --fur-dark: #e5802e;
     --belly: #fff1dc;
+    /* seasonal theme (overwritten by applySeason) */
+    --dot: rgba(255,255,255,0.75);
+    --wall: #ffe9b8;
+    --wall-dot: rgba(80,140,220,0.22);
+    --floor: #e9b47f;
+    --skirting: #c98d5a;
+    --rug: #a77bff;
+    --win: linear-gradient(#9fe0ff, #dff5ff);
   }
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body { min-height: 100%; }
@@ -35,7 +43,7 @@
     font-family: 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif;
     color: var(--ink);
     background-color: var(--sky);
-    background-image: radial-gradient(circle, rgba(255,255,255,0.75) 3px, transparent 4px);
+    background-image: radial-gradient(circle, var(--dot) 3px, transparent 4px);
     background-size: 40px 40px;
     overflow-x: hidden;
     padding-bottom: 40px;
@@ -76,6 +84,20 @@
   }
   .tokens.bump { animation: bump 0.4s ease; }
   @keyframes bump { 50% { transform: scale(1.18); } }
+
+  /* ---------- seasonal falling things (snow, petals, leaves…) ---------- */
+  .season-fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .season-fx span { position: absolute; top: -40px; animation: fall linear infinite; opacity: 0.85; }
+  @keyframes fall {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(30px, 55vh) rotate(180deg); }
+    100% { transform: translate(-10px, 110vh) rotate(360deg); }
+  }
+  .topbar, .screen { position: relative; z-index: 1; }
+  .season-tag {
+    display: inline-block; margin-top: 14px; padding: 2px 14px; font-weight: 800; font-size: 1.05rem;
+    background: var(--paper); border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 4px 0 var(--ink);
+  }
 
   .screen { display: none; }
   .screen.active { display: block; }
@@ -122,20 +144,22 @@
 
   .room {
     position: relative; height: 380px; overflow: hidden; user-select: none;
-    background: linear-gradient(#ffe9b8 0 64%, #c98d5a 64% 66%, #e9b47f 66% 100%);
+    background: linear-gradient(var(--wall) 0 64%, var(--skirting) 64% 66%, var(--floor) 66% 100%);
   }
   .room::before { /* wallpaper dots */
     content: ''; position: absolute; left: 0; right: 0; top: 0; height: 64%;
-    background-image: radial-gradient(circle, rgba(80,140,220,0.22) 4px, transparent 5px);
+    background-image: radial-gradient(circle, var(--wall-dot) 4px, transparent 5px);
     background-size: 34px 34px;
   }
   .window {
     position: absolute; left: 7%; top: 9%; width: 120px; height: 96px;
-    background: linear-gradient(#9fe0ff, #dff5ff); border: 5px solid #fff; outline: 4px solid var(--ink); border-radius: 8px;
+    background: var(--win); border: 5px solid #fff; outline: 4px solid var(--ink); border-radius: 8px;
   }
   .window::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 5px; margin-left: -2.5px; background: #fff; }
   .window::after { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 5px; margin-top: -2.5px; background: #fff; }
-  .rug { position: absolute; left: 50%; bottom: 6%; width: 300px; height: 64px; margin-left: -150px; border-radius: 50%; background: var(--purple); border: 4px solid var(--ink); opacity: 0.85; }
+  .rug { position: absolute; left: 50%; bottom: 6%; width: 300px; height: 64px; margin-left: -150px; border-radius: 50%; background: var(--rug); border: 4px solid var(--ink); opacity: 0.85; }
+  .garland { position: absolute; left: 0; right: 0; top: 4px; display: flex; justify-content: space-around; font-size: 22px; line-height: 1; pointer-events: none; }
+  .garland span:nth-child(odd) { transform: translateY(8px); }
   .rug::after { content: ''; position: absolute; inset: 8px 22px; border-radius: 50%; border: 3px dashed rgba(255,255,255,0.7); }
 
   .item { position: absolute; font-size: 54px; line-height: 1; filter: drop-shadow(0 4px 0 rgba(43,22,64,0.25)); transition: transform 0.2s; pointer-events: none; }
@@ -213,6 +237,8 @@
   .shop-tabs button.active { background: var(--accent); }
   .shop-list { display: flex; flex-direction: column; gap: 8px; max-height: 430px; overflow-y: auto; padding-right: 4px; }
   .shop-item { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; }
+  .shop-note { font-size: 0.85rem; font-weight: 700; line-height: 1.25; padding: 6px 10px; border: 3px dashed var(--ink); border-radius: 14px; background: #fff7d6; }
+  .shop-item.seasonal .nm::after { content: ' ' attr(data-tag); font-size: 0.75rem; }
   .shop-item.wished { background: #fff4e0; border-color: var(--coral); }
   .shop-item .em { font-size: 2rem; text-align: center; }
   .shop-item .nm { font-weight: 800; line-height: 1.1; }
@@ -231,6 +257,7 @@
   .reset { display: block; margin: 22px auto 0; background: none; border: none; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; opacity: 0.6; }
 
   @media (prefers-reduced-motion: reduce) {
+    .season-fx { display: none; }
     *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
   }
   @media (max-width: 480px) {
@@ -245,6 +272,8 @@
 </head>
 <body>
 
+<div class="season-fx" id="season-fx" aria-hidden="true"></div>
+
 <div class="topbar">
   <a class="btn" href="/">← Kitty Games</a>
   <div class="tokens" id="tokens" title="Tokens" aria-live="polite">🪙 <span id="token-count">0</span></div>
@@ -254,6 +283,7 @@
 <div class="screen" id="screen-start">
   <div class="start-wrap">
     <div class="big-title"><span class="t1">KITTY</span> <span class="t2">CARE</span></div>
+    <div class="season-tag" id="season-tag"></div>
     <div class="card start-card">
       <form id="adopt-form">
         <label for="cat-name-input">Name your kitten</label>
@@ -268,6 +298,7 @@
         <li>Helping when your cat <b>really needs it</b> earns 🪙 tokens.</li>
         <li>Keep every bar high to earn a <b>Great Care bonus</b>.</li>
         <li>Spend tokens in the shop on food, toys, furniture and gear. New things keep your cat happy for longer!</li>
+        <li>The shop gets <b>new seasonal goodies</b> every season. Grab them before they're gone!</li>
       </ul>
     </div>
   </div>
@@ -283,6 +314,7 @@
       </div>
       <div class="room" id="room">
         <div class="window"></div>
+        <div class="garland" id="garland" aria-hidden="true"></div>
         <div class="rug"></div>
         <div id="items"></div>
         <div class="cat-wrap" id="cat" role="button" tabindex="0" aria-label="Pet your cat"></div>
@@ -344,6 +376,45 @@
   ];
   // rate = points lost per minute while the page is open
 
+  // ---------- seasons ----------
+  // The season comes from today's date (northern hemisphere). It sets the look
+  // of the page and the room, and which seasonal goodies the shop sells.
+  // Add ?season=summer (etc.) to the URL to preview another season.
+  var SEASONS = {
+    winter: { name: 'Winter', icon: '❄️', next: 'spring', fall: ['❄', '❅', '❆'], fallColor: '#ffffff', garland: ['❄️', '🎄', '⭐', '🎁'],
+      theme: { '--sky': '#cfe2f7', '--dot': 'rgba(255,255,255,0.85)', '--accent': '#5ec2ff', '--wall': '#e6f0ff', '--wall-dot': 'rgba(255,255,255,0.95)',
+        '--floor': '#c99a72', '--skirting': '#8f6444', '--rug': '#e8334a',
+        '--win': 'linear-gradient(transparent 70%, #fff 70%), linear-gradient(#7aa7d6, #d6e8fb)' },
+      greet: 'Brrr! Keep cosy this winter.' },
+    spring: { name: 'Spring', icon: '🌸', next: 'summer', fall: ['🌸', '🌸', '🍃'], garland: ['🌷', '🦋', '🌼', '🌸'],
+      theme: { '--sky': '#e3f6dc', '--dot': 'rgba(255,255,255,0.8)', '--accent': '#ff8fc7', '--wall': '#fff0f6', '--wall-dot': 'rgba(255,143,199,0.28)',
+        '--floor': '#e9c08f', '--skirting': '#b88b5c', '--rug': '#8be36b',
+        '--win': 'linear-gradient(transparent 72%, #7fd36b 72%), linear-gradient(#8fd3ff, #e4f6ff)' },
+      greet: 'Flowers are blooming!' },
+    summer: { name: 'Summer', icon: '☀️', next: 'autumn', fall: ['✨', '·', '✨'], fallColor: '#fff6b0', garland: ['☀️', '🌊', '🐚', '🍉'],
+      theme: { '--sky': '#bfeeff', '--dot': 'rgba(255,255,255,0.75)', '--accent': '#ffb400', '--wall': '#fff6cc', '--wall-dot': 'rgba(0,170,200,0.22)',
+        '--floor': '#f1d29a', '--skirting': '#c9a26a', '--rug': '#3ec7c7',
+        '--win': 'radial-gradient(circle at 75% 28%, #ffe14d 0 12px, transparent 13px), linear-gradient(transparent 74%, #3aa0e6 74%), linear-gradient(#3fb8ff, #bfeaff)' },
+      greet: 'Sunny days and ice cream!' },
+    autumn: { name: 'Autumn', icon: '🍂', next: 'winter', fall: ['🍂', '🍁', '🍂'], garland: ['🍁', '🎃', '🍂', '🌰'],
+      theme: { '--sky': '#ffe2c2', '--dot': 'rgba(255,255,255,0.6)', '--accent': '#ff8c2a', '--wall': '#fff0d9', '--wall-dot': 'rgba(200,90,30,0.2)',
+        '--floor': '#c98d5a', '--skirting': '#8f5a32', '--rug': '#b8452a',
+        '--win': 'linear-gradient(transparent 70%, #e07b2a 70%), linear-gradient(#f9b56b, #ffe3b8)' },
+      greet: 'Crunchy leaves and pumpkin pie!' },
+  };
+  function seasonFor(d) {
+    var m = d.getMonth(); // 0 = Jan
+    if (m === 11 || m <= 1) return 'winter';
+    if (m <= 4) return 'spring';
+    if (m <= 7) return 'summer';
+    return 'autumn';
+  }
+  var SEASON = (function() {
+    var q = /[?&]season=(winter|spring|summer|autumn)\b/.exec(location.search);
+    return q ? q[1] : seasonFor(new Date());
+  })();
+  var SEASON_INFO = SEASONS[SEASON];
+
   // Shop catalogue. kind: food (consumable), toy, home, outfit (wearable).
   // slow: multiplies how fast a stat drops (lower is better), while the item is owned.
   var ITEMS = [
@@ -370,11 +441,53 @@
     { id: 'hat',     kind: 'outfit', em: '🥳', name: 'Party Hat',   price: 18, desc: 'Every day is a party' },
     { id: 'shades',  kind: 'outfit', em: '😎', name: 'Cool Shades', price: 22, desc: 'Too cool for the litter box' },
     { id: 'crown',   kind: 'outfit', em: '👑', name: 'Royal Crown', price: 60, desc: 'For the ruler of the house' },
+
+    // ----- seasonal: only sold in their season. Owned ones stay yours, and
+    // decorations come out of storage each year when their season comes back.
+    { id: 'turkey',   season: 'winter', kind: 'food', em: '🍗', name: 'Holiday Turkey',   price: 8,  desc: '+50 food, +15 fun',     give: { food: 50, fun: 15 } },
+    { id: 'cookie',   season: 'winter', kind: 'food', em: '🍪', name: 'Snowflake Cookie', price: 6,  desc: '+25 food, +25 energy',  give: { food: 25, energy: 25 } },
+    { id: 'giftbox',  season: 'winter', kind: 'toy',  em: '🎁', name: 'Gift Box',         price: 12, desc: 'Cats love boxes! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 }, x: 8, y: 94 },
+    { id: 'xmastree', season: 'winter', kind: 'home', em: '🎄', name: 'Holiday Tree',     price: 30, desc: 'So many shiny things! Fun drops slower', slow: { fun: 0.85 }, x: 22, y: 68 },
+    { id: 'stocking', season: 'winter', kind: 'home', em: '🧦', name: 'Cosy Stocking',    price: 16, desc: 'Warm toes: energy drops slower', slow: { energy: 0.9 }, x: 88, y: 30 },
+    { id: 'santa',    season: 'winter', kind: 'outfit', em: '🎅', name: 'Santa Hat',       price: 16, desc: 'Ho ho ho!' },
+    { id: 'antlers',  season: 'winter', kind: 'outfit', em: '🦌', name: 'Reindeer Antlers', price: 20, desc: 'Comes with a shiny red nose' },
+
+    { id: 'strawb',   season: 'spring', kind: 'food', em: '🍓', name: 'Strawberry Treat', price: 6,  desc: '+25 food, +25 fun',     give: { food: 25, fun: 25 } },
+    { id: 'shrimp',   season: 'spring', kind: 'food', em: '🍤', name: 'Spring Shrimp',    price: 7,  desc: '+40 food, +15 energy',  give: { food: 40, energy: 15 } },
+    { id: 'butterfly',season: 'spring', kind: 'toy',  em: '🦋', name: 'Butterfly Toy',    price: 14, desc: 'Flutter flutter! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 }, x: 34, y: 26 },
+    { id: 'tulips',   season: 'spring', kind: 'home', em: '🌷', name: 'Tulip Pot',        price: 18, desc: 'Smells lovely: stays clean longer', slow: { clean: 0.88 }, x: 22, y: 68 },
+    { id: 'rainbow',  season: 'spring', kind: 'home', em: '🌈', name: 'Rainbow Poster',   price: 22, desc: 'Cheerful! Fun drops slower', slow: { fun: 0.88 }, x: 88, y: 30 },
+    { id: 'flowers',  season: 'spring', kind: 'outfit', em: '🌼', name: 'Flower Crown',   price: 16, desc: 'Fresh from the garden' },
+    { id: 'bunny',    season: 'spring', kind: 'outfit', em: '🐰', name: 'Bunny Ears',     price: 18, desc: 'Hop hop!' },
+
+    { id: 'icecream', season: 'summer', kind: 'food', em: '🍦', name: 'Kitty Ice Cream',  price: 6,  desc: '+20 food, +35 fun',     give: { food: 20, fun: 35 } },
+    { id: 'melon',    season: 'summer', kind: 'food', em: '🍉', name: 'Watermelon Bite',  price: 6,  desc: '+25 food, +25 energy',  give: { food: 25, energy: 25 } },
+    { id: 'crab',     season: 'summer', kind: 'toy',  em: '🦀', name: 'Crab Toy',         price: 14, desc: 'Pinchy! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 }, x: 8, y: 94 },
+    { id: 'palm',     season: 'summer', kind: 'home', em: '🌴', name: 'Palm Tree',        price: 28, desc: 'Shady spot: energy drops slower', slow: { energy: 0.85 }, x: 22, y: 68 },
+    { id: 'shells',   season: 'summer', kind: 'home', em: '🐚', name: 'Seashells',        price: 14, desc: 'Listen to the sea. Fun drops slower', slow: { fun: 0.9 }, x: 88, y: 30 },
+    { id: 'strawhat', season: 'summer', kind: 'outfit', em: '👒', name: 'Straw Hat',      price: 16, desc: 'Keeps the sun off' },
+    { id: 'lei',      season: 'summer', kind: 'outfit', em: '🌺', name: 'Flower Lei',     price: 14, desc: 'Aloha!' },
+
+    { id: 'pie',      season: 'autumn', kind: 'food', em: '🥧', name: 'Pumpkin Pie',      price: 7,  desc: '+35 food, +20 energy',  give: { food: 35, energy: 20 } },
+    { id: 'apple',    season: 'autumn', kind: 'food', em: '🍎', name: 'Candy Apple',      price: 6,  desc: '+20 food, +30 fun',     give: { food: 20, fun: 30 } },
+    { id: 'leaves',   season: 'autumn', kind: 'toy',  em: '🍂', name: 'Leaf Pile',        price: 12, desc: 'Crunch crunch! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 }, x: 8, y: 94 },
+    { id: 'pumpkin',  season: 'autumn', kind: 'home', em: '🎃', name: 'Jack-o\'-Lantern', price: 20, desc: 'Spooky glow: fun drops slower', slow: { fun: 0.88 }, x: 22, y: 68 },
+    { id: 'web',      season: 'autumn', kind: 'home', em: '🕸️', name: 'Spooky Web',       price: 14, desc: 'Totally not dusty. Stays clean longer', slow: { clean: 0.9 }, x: 88, y: 30 },
+    { id: 'witch',    season: 'autumn', kind: 'outfit', em: '🧙', name: 'Witch Hat',      price: 18, desc: 'Abra-cat-dabra!' },
+    { id: 'beanie',   season: 'autumn', kind: 'outfit', em: '🧶', name: 'Woolly Beanie',  price: 14, desc: 'Snug for chilly days' },
   ];
   var ITEM_BY_ID = {};
   ITEMS.forEach(function(it) { ITEM_BY_ID[it.id] = it; });
 
+  function inSeason(it) { return !it.season || it.season === SEASON; }
+  // Shown in a regular tab: year-round stock, plus seasonal things you already
+  // own from another season (so you can still wear them).
+  function inKindTab(it, kind) {
+    return it.kind === kind && (!it.season || (it.season !== SEASON && it.kind !== 'food' && S.owned[it.id]));
+  }
+
   var SHOP_TABS = [
+    { id: 'season', label: SEASON_INFO.icon + ' ' + SEASON_INFO.name },
     { id: 'food', label: '🍣 Food' },
     { id: 'toy', label: '🧶 Toys' },
     { id: 'home', label: '🛏️ Home' },
@@ -442,6 +555,40 @@
   var busy = null; // 'nap' | 'play' | 'bath'
 
   // ---------- cat drawing ----------
+  var INK = 'stroke="#2b1640" stroke-width="3"';
+  var OUTFIT_SVG = {
+    bow: '<path d="M62 62 Q100 34 138 62 L136 72 Q100 50 64 72 Z" fill="#2b2b2b" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="56" r="3" fill="#fff"/><path d="M136 66 L156 58 L150 72 Z M136 68 L154 80 L140 82 Z" fill="#2b2b2b" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/>',
+    bell: '<path d="M68 130 Q100 142 132 130" stroke="#e8334a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="142" r="9" fill="#ffd23f" stroke="#2b1640" stroke-width="3"/><path d="M95 145 h10" stroke="#2b1640" stroke-width="2"/>',
+    hat: '<path d="M84 52 L100 6 L116 52 Z" fill="#7cc8ff" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><path d="M89 38 L111 38 M93 24 L107 24" stroke="#ffd23f" stroke-width="4"/><circle cx="100" cy="6" r="6" fill="#ffd23f" stroke="#2b1640" stroke-width="3"/>',
+    shades: '<path d="M66 88 h30 v10 q-15 10 -30 0z M104 88 h30 v10 q-15 10 -30 0z" fill="#2b1640"/><path d="M96 90 h8" stroke="#2b1640" stroke-width="4"/><path d="M70 91 l8 0" stroke="#fff" stroke-width="2" opacity="0.7"/>',
+    crown: '<path d="M76 52 L72 22 L88 36 L100 16 L112 36 L128 22 L124 52 Z" fill="#ffd23f" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="40" r="4" fill="#e8334a"/><circle cx="86" cy="44" r="3" fill="#7cc8ff"/><circle cx="114" cy="44" r="3" fill="#7cc8ff"/>',
+    // winter
+    santa: '<path d="M70 58 Q88 4 142 26 L132 58 Z" fill="#e8334a" ' + INK + ' stroke-linejoin="round"/><circle cx="146" cy="32" r="9" fill="#fff" ' + INK + '/><rect x="62" y="50" width="76" height="14" rx="7" fill="#fff" ' + INK + '/>',
+    antlers: '<g stroke="#2b1640" stroke-width="9" stroke-linecap="round" fill="none"><path d="M80 58 L70 22 M74 38 L58 30 M70 22 L60 10 M70 22 L80 8"/><path d="M120 58 L130 22 M126 38 L142 30 M130 22 L140 10 M130 22 L120 8"/></g>' +
+      '<g stroke="#a06a3c" stroke-width="5" stroke-linecap="round" fill="none"><path d="M80 58 L70 22 M74 38 L58 30 M70 22 L60 10 M70 22 L80 8"/><path d="M120 58 L130 22 M126 38 L142 30 M130 22 L140 10 M130 22 L120 8"/></g>' +
+      '<circle cx="100" cy="104" r="7" fill="#ff2a2a" stroke="#2b1640" stroke-width="2"/><circle cx="98" cy="102" r="2" fill="#fff"/>',
+    // spring
+    flowers: '<path d="M62 66 Q100 42 138 66" stroke="#4caf50" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      [[66, 63, '#ff8fc7'], [82, 54, '#ffd23f'], [100, 50, '#fff'], [118, 54, '#ffd23f'], [134, 63, '#ff8fc7']].map(function(p) {
+        return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8" fill="' + p[2] + '" stroke="#2b1640" stroke-width="2"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="#ff9f43"/>';
+      }).join(''),
+    bunny: '<path d="M64 62 Q100 48 136 62" stroke="#ff8fc7" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="80" cy="24" rx="11" ry="30" transform="rotate(-12 80 24)" fill="#fff" ' + INK + '/><ellipse cx="80" cy="26" rx="5" ry="20" transform="rotate(-12 80 26)" fill="#ffb3d1"/>' +
+      '<ellipse cx="120" cy="24" rx="11" ry="30" transform="rotate(12 120 24)" fill="#fff" ' + INK + '/><ellipse cx="120" cy="26" rx="5" ry="20" transform="rotate(12 120 26)" fill="#ffb3d1"/>',
+    // summer
+    strawhat: '<path d="M74 58 Q74 26 100 26 Q126 26 126 58 Z" fill="#f3d27a" ' + INK + ' stroke-linejoin="round"/><rect x="75" y="44" width="50" height="9" fill="#e8334a"/>' +
+      '<ellipse cx="100" cy="58" rx="62" ry="11" fill="#f3d27a" ' + INK + '/>',
+    lei: [[68, 128], [80, 135], [92, 139], [104, 139], [116, 136], [128, 129]].map(function(p, i) {
+        return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8" fill="' + ['#ff6a9a', '#ffd23f', '#ff9f43'][i % 3] + '" stroke="#2b1640" stroke-width="2"/>';
+      }).join(''),
+    // autumn
+    witch: '<ellipse cx="100" cy="56" rx="58" ry="10" fill="#3a2a55" ' + INK + '/><path d="M74 56 L112 2 L126 56 Z" fill="#3a2a55" ' + INK + ' stroke-linejoin="round"/>' +
+      '<rect x="78" y="42" width="46" height="9" fill="#a77bff"/><rect x="96" y="41" width="11" height="11" fill="none" stroke="#ffd23f" stroke-width="3"/>',
+    beanie: '<path d="M56 68 Q58 20 100 18 Q142 20 144 68 Z" fill="#ff9f43" ' + INK + ' stroke-linejoin="round"/>' +
+      '<rect x="54" y="56" width="92" height="16" rx="8" fill="#e5802e" ' + INK + '/><path d="M66 58 v12 M78 58 v12 M90 58 v12 M102 58 v12 M114 58 v12 M126 58 v12 M138 58 v10" stroke="#c56a20" stroke-width="2"/>' +
+      '<circle cx="100" cy="16" r="10" fill="#fff1dc" ' + INK + '/>',
+  };
+
   function catSVG(mood, preview) {
     var f = furOf(preview ? preview.fur : S.fur);
     var eyes, mouth;
@@ -464,13 +611,8 @@
              '<ellipse cx="118" cy="94" rx="7.5" ry="10" fill="#2b1640"/><circle cx="120.5" cy="90" r="3" fill="#fff"/>';
       mouth = '<path d="M92 108 Q96 113 100 108 Q104 113 108 108" stroke="#2b1640" stroke-width="3" fill="none" stroke-linecap="round"/>';
     }
-    var outfit = '';
     var w = preview ? '' : S.wearing;
-    if (w === 'bow') outfit = '<path d="M62 62 Q100 34 138 62 L136 72 Q100 50 64 72 Z" fill="#2b2b2b" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="56" r="3" fill="#fff"/><path d="M136 66 L156 58 L150 72 Z M136 68 L154 80 L140 82 Z" fill="#2b2b2b" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/>';
-    if (w === 'bell') outfit = '<path d="M68 130 Q100 142 132 130" stroke="#e8334a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="100" cy="142" r="9" fill="#ffd23f" stroke="#2b1640" stroke-width="3"/><path d="M95 145 h10" stroke="#2b1640" stroke-width="2"/>';
-    if (w === 'hat') outfit = '<path d="M84 52 L100 6 L116 52 Z" fill="#7cc8ff" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><path d="M89 38 L111 38 M93 24 L107 24" stroke="#ffd23f" stroke-width="4"/><circle cx="100" cy="6" r="6" fill="#ffd23f" stroke="#2b1640" stroke-width="3"/>';
-    if (w === 'shades') outfit = '<path d="M66 88 h30 v10 q-15 10 -30 0z M104 88 h30 v10 q-15 10 -30 0z" fill="#2b1640"/><path d="M96 90 h8" stroke="#2b1640" stroke-width="4"/><path d="M70 91 l8 0" stroke="#fff" stroke-width="2" opacity="0.7"/>';
-    if (w === 'crown') outfit = '<path d="M76 52 L72 22 L88 36 L100 16 L112 36 L128 22 L124 52 Z" fill="#ffd23f" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="40" r="4" fill="#e8334a"/><circle cx="86" cy="44" r="3" fill="#7cc8ff"/><circle cx="114" cy="44" r="3" fill="#7cc8ff"/>';
+    var outfit = (w && OUTFIT_SVG[w]) || '';
 
     var dirty = !preview && S.stats.clean < 30 ? '<circle cx="66" cy="160" r="6" fill="#8a6a4a" opacity="0.6"/><circle cx="126" cy="170" r="5" fill="#8a6a4a" opacity="0.6"/><circle cx="84" cy="118" r="4" fill="#8a6a4a" opacity="0.5"/>' : '';
     var blush = '';
@@ -515,7 +657,7 @@
     var box = $('items');
     box.innerHTML = '';
     ITEMS.forEach(function(it) {
-      if (!S.owned[it.id] || it.x == null) return;
+      if (!S.owned[it.id] || it.x == null || !inSeason(it)) return;
       var d = document.createElement('div');
       d.className = 'item' + (it.id === newId ? ' new' : '');
       d.textContent = it.em;
@@ -848,7 +990,7 @@
   }
 
   // ---------- shop ----------
-  var shopTab = 'food';
+  var shopTab = 'season';
   function buildShopTabs() {
     var box = $('shop-tabs');
     box.innerHTML = '';
@@ -863,13 +1005,25 @@
   function renderShop() {
     var list = $('shop-list');
     list.innerHTML = '';
-    ITEMS.filter(function(it) { return it.kind === shopTab; }).forEach(function(it) {
+    var shown;
+    if (shopTab === 'season') {
+      shown = ITEMS.filter(function(it) { return it.season === SEASON; });
+      var note = document.createElement('div');
+      note.className = 'shop-note';
+      note.textContent = SEASON_INFO.icon + ' ' + SEASON_INFO.name + ' specials! They leave the shop when ' + SEASONS[SEASON_INFO.next].name.toLowerCase() + ' arrives ' + SEASONS[SEASON_INFO.next].icon + ' (things you buy are yours to keep).';
+      list.appendChild(note);
+    } else {
+      shown = ITEMS.filter(function(it) { return inKindTab(it, shopTab); });
+    }
+    shown.forEach(function(it) {
       var row = document.createElement('div');
       var wished = S.wish && S.wish.id === it.id;
-      row.className = 'shop-item' + (wished ? ' wished' : '');
+      row.className = 'shop-item' + (wished ? ' wished' : '') + (it.season ? ' seasonal' : '');
+
       var desc = it.desc + (wished ? ' · 💭 ' + S.name + ' wants this!' : '');
       row.innerHTML = '<div class="em">' + it.em + '</div><div><div class="nm"></div><div class="ds"></div></div>';
       row.querySelector('.nm').textContent = it.name + (it.kind === 'food' && S.pantry[it.id] ? ' (have ' + S.pantry[it.id] + ')' : '');
+      if (it.season) row.querySelector('.nm').setAttribute('data-tag', SEASONS[it.season].icon);
       row.querySelector('.ds').textContent = desc;
       var b = document.createElement('button');
       b.className = 'btn';
@@ -880,7 +1034,7 @@
           b.classList.add(on ? 'wearing' : 'owned');
           b.onclick = function() { S.wearing = on ? null : it.id; if (!on) { floatText(it.em, 'heart'); bounceCat(); } drawCat(true); renderShop(); save(); };
         } else {
-          b.textContent = 'Owned ✓';
+          b.textContent = inSeason(it) ? 'Owned ✓' : 'Back in ' + SEASONS[it.season].name;
           b.classList.add('owned');
           b.disabled = true;
           b.style.opacity = 1;
@@ -930,7 +1084,7 @@
       return;
     }
     if (now < S.nextWishAt || busy) return;
-    var options = ITEMS.filter(function(it) { return it.kind === 'food' || !S.owned[it.id]; });
+    var options = ITEMS.filter(function(it) { return inSeason(it) && (it.kind === 'food' || !S.owned[it.id]); });
     // prefer things that are affordable-ish so the wish is reachable
     var reach = options.filter(function(it) { return it.price <= S.tokens + 15; });
     var pool = reach.length ? reach : options;
@@ -1085,6 +1239,33 @@
       .then(function() { unsubscribed = true; }, function() {});
   })();
 
+  // ---------- seasonal theme ----------
+  function applySeason() {
+    var root = document.documentElement;
+    Object.keys(SEASON_INFO.theme).forEach(function(k) { root.style.setProperty(k, SEASON_INFO.theme[k]); });
+    document.body.classList.add('season-' + SEASON);
+    $('season-tag').textContent = SEASON_INFO.icon + ' ' + SEASON_INFO.name + ' edition · ' + SEASON_INFO.greet;
+    var g = $('garland');
+    g.innerHTML = '';
+    for (var i = 0; i < 8; i++) {
+      var sp = document.createElement('span');
+      sp.textContent = SEASON_INFO.garland[i % SEASON_INFO.garland.length];
+      g.appendChild(sp);
+    }
+    var fx = $('season-fx');
+    fx.innerHTML = '';
+    for (var j = 0; j < 18; j++) {
+      var f = document.createElement('span');
+      f.textContent = SEASON_INFO.fall[j % SEASON_INFO.fall.length];
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.fontSize = (14 + Math.random() * 16) + 'px';
+      if (SEASON_INFO.fallColor) f.style.color = SEASON_INFO.fallColor;
+      f.style.animationDuration = (9 + Math.random() * 10) + 's';
+      f.style.animationDelay = (-Math.random() * 18) + 's';
+      fx.appendChild(f);
+    }
+  }
+
   // ---------- screens ----------
   function show(id) {
     ['screen-start', 'screen-game'].forEach(function(s) { $(s).classList.toggle('active', s === id); });
@@ -1108,7 +1289,7 @@
     $('cat').setAttribute('aria-label', 'Pet ' + S.name);
     lastCatKey = '';
     buildStats(); buildShopTabs(); renderShop(); drawItems(); renderTokens(); renderStats(); setButtons();
-    say('Click ' + S.name + ' to pet them. Help when a bar gets low to earn 🪙!');
+    say(SEASON_INFO.icon + ' ' + SEASON_INFO.greet + ' Check the shop for ' + SEASON_INFO.name.toLowerCase() + ' goodies!');
     show('screen-game');
     dailyGift();
     loadAlerts();
@@ -1147,6 +1328,7 @@
   });
   window.addEventListener('pagehide', function() { save(); reportAlerts(true); });
 
+  applySeason();
   buildFurPicker();
   S = load();
   if (S) { catchUp(); trackUnhappy(); startGame(); }
