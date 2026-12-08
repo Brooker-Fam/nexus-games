@@ -188,6 +188,11 @@
   .pips i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); background: #fff7e2; }
   .pips i.on { background: var(--blue); }
   .shake { animation: shake .3s; }
+  .rtimer { position: relative; height: 16px; border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; margin: 4px 0 4px; display: flex; }
+  .rtimer .z { height: 100%; }
+  .rtimer .z.q { background: #cfe8c4; } .rtimer .z.s { background: #f3e2a6; } .rtimer .z.l { background: #efc2b8; flex: 1; }
+  .rtimer .hand { position: absolute; top: -2px; bottom: -2px; width: 3px; background: var(--ink); left: 0; }
+  .rtimer-label { font-size: .85rem; margin-bottom: 8px; }
   @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
   /* drill */
@@ -391,7 +396,7 @@
         ] },
         { t: 'story', art: { sky: 'day', features: ['walls', 'woods'] }, text: [
           'Now the British must march 18 miles back to Boston. Thousands of militia from nearby towns line the road. They fire from behind stone walls, trees, and houses.',
-          '<b>Your first battle.</b> In battle, <b>Fire</b> when your musket is loaded, then <b>Reload</b> by doing the five loading steps in the right order. Do them perfectly and you can act again right away! Watch what the enemy is about to do, and <b>Take Cover</b> when they aim at you.'
+          '<b>Your first battle.</b> In battle, <b>Fire</b> when your musket is loaded, then <b>Reload</b> by doing the five loading steps in the right order. Load <b>fast</b> and you can act again right away, but load slowly and you\'re left exposed to enemy fire! Watch what the enemy is about to do, and <b>Take Cover</b> when they aim at you.'
         ] },
         { t: 'battle', id: 'road' },
         { t: 'quiz', q: 'What were "minutemen"?', a: ['Militia ready to fight at a minute\'s notice', 'British officers', 'Clockmakers who built muskets', 'Messengers on horseback'], why: 'Minutemen were specially chosen militia members who trained to be ready to fight on very short notice.' },
@@ -1198,7 +1203,7 @@
       save(); renderHUD(); sfx.fife();
       panel.innerHTML = `<div class="kicker">Von Steuben's Drill</div>
         <p>${won ? 'Your company moves as one! Von Steuben nods with approval. That is high praise from the Baron.' : 'After hours of practice, your company finally gets it right, more or less. The Baron sighs, but he is not giving up on you.'}</p>
-        <p><b>Drilled:</b> In battle, the next correct loading step will now glow, and you'll reload with practiced speed.</p>${chips}${contBtn()}`;
+        <p><b>Drilled:</b> In battle, the next correct loading step will now glow, and you'll reload with practiced speed (you get extra time to count as a quick reload).</p>${chips}${contBtn()}`;
       bindNext();
     };
     panel.innerHTML = `<div class="kicker">Von Steuben's Drill</div>
@@ -1332,7 +1337,7 @@
     const mm = maxMorale();
     if (!c.bayonetOnly) {
       list.push(['fire', 'Fire!', `${hitChance()}% to hit`, B.loaded && B.ammo > 0, 'primary']);
-      list.push(['reload', 'Reload', B.ammo <= 0 ? 'No cartridges left' : B.loaded ? 'Already loaded' : 'Perfect = act again', !B.loaded && B.ammo > 0]);
+      list.push(['reload', 'Reload', B.ammo <= 0 ? 'No cartridges left' : B.loaded ? 'Already loaded' : 'Be quick = act again', !B.loaded && B.ammo > 0]);
     } else {
       list.push(['advance', 'Advance', e.range > 1 ? 'Creep closer' : 'Already close', e.range > 1, 'primary']);
     }
@@ -1373,6 +1378,7 @@
       if (B.ammo <= 0 && B.ammo !== Infinity) B.log.unshift('<b>That was your last cartridge!</b> Only your bayonet is left.');
     } else if (a === 'reload') {
       B.mode = 'reload'; B.rIdx = 0; B.rMistakes = 0; B.rOrder = shuffle(RELOAD_STEPS); B.peek = !!c.tutorial;
+      B.rStart = performance.now(); B.rPenalty = 0;
       return renderBattle();
     } else if (a === 'charge') {
       sfx.volley();
@@ -1414,6 +1420,7 @@
   function afterPlayer(free) {
     if (checkEnd()) return renderBattle();
     if (!free) enemyTurn();
+    B.exposed = false;
     if (checkEnd()) return renderBattle();
     if (!free) {
       B.turn++;
@@ -1430,6 +1437,7 @@
     if (c.permCover) mult *= 0.6;
     if (S.flags.thickWalls && c.bunker) mult *= 0.8;
     if (B.cover) mult *= 0.5;
+    if (B.exposed) mult *= 1.35;
     const minus = msg => B.log.unshift(msg);
     switch (B.intent) {
       case 'reload': e.loaded = true; minus(`The ${c.enemy.toLowerCase()} ram fresh cartridges into their muskets.`); break;
@@ -1438,7 +1446,7 @@
       case 'volley2': {
         e.loaded = false; sfx.volley();
         addFx({ type: 'flash', x: enemyX() - 10, y: 214 }, { type: 'puff', x: enemyX() - 20, y: 214, dir: -1 });
-        if (Math.random() < 0.78 - (B.cover ? 0.12 : 0)) {
+        if (Math.random() < 0.78 - (B.cover ? 0.12 : 0) + (B.exposed ? 0.12 : 0)) {
           const dmg = Math.max(2, Math.round([0, 32, 25, 18, 12][e.range] * mult * rand(0.8, 1.2)));
           const ml = Math.max(2, Math.round(dmg * 0.85 - S.stats.courage * 1.5));
           S.hp -= dmg; S.morale -= ml;
@@ -1448,7 +1456,7 @@
         break;
       }
       case 'bayonet': {
-        const dmg = Math.round(rand(16, 22) * (B.cover ? 0.7 : 1));
+        const dmg = Math.round(rand(16, 22) * (B.cover ? 0.7 : 1) * (B.exposed ? 1.3 : 1));
         S.hp -= dmg; S.morale -= 6;
         e.loaded = true;
         addFx({ type: 'text', x: playerX() - 20, y: 196, text: `-${dmg}`, color: '#a8271d' });
@@ -1493,45 +1501,77 @@
     renderBattleStart(chapter().steps[S.step], B.chip);
   }
 
-  // reload minigame inside battle
+  // reload minigame inside battle: how long you take decides what happens.
+  //   Quick  -> you're loaded and act again before the enemy moves.
+  //   Steady -> you're loaded, and the enemy takes its turn.
+  //   Slow   -> you're loaded, but fumbling left you exposed: the enemy's attack hits harder.
+  // Mistakes and peeking at the order add seconds to your time.
+  const RELOAD_MISTAKE_SEC = 1.5, RELOAD_PEEK_SEC = 4;
+  function reloadLimits() {
+    if (B.cfg.tutorial) return { quick: 20, steady: 40 };
+    const quick = S.flags.drilled ? 7 : 6;
+    return { quick, steady: quick * 2 };
+  }
+  function reloadElapsed() { return (performance.now() - B.rStart) / 1000 + B.rPenalty; }
+  function reloadZone(t) { const L = reloadLimits(); return t <= L.quick ? 'quick' : t <= L.steady ? 'steady' : 'slow'; }
+  const ZONE_TEXT = { quick: 'Quick: act again', steady: 'Steady: enemy moves', slow: 'Too slow: you\'re exposed!' };
+  let reloadTick = null;
+  function updateReloadTimer() {
+    const hand = $('rtimer-hand'), lab = $('rtimer-label');
+    if (B.mode !== 'reload' || !hand || B.over) { clearInterval(reloadTick); reloadTick = null; return; }
+    const L = reloadLimits(), span = L.steady * 1.5, t = reloadElapsed();
+    hand.style.left = `calc(${Math.min(100, t / span * 100)}% - 1px)`;
+    lab.innerHTML = `<b>${t.toFixed(1)}s</b> &middot; ${ZONE_TEXT[reloadZone(t)]}`;
+  }
   function reloadPanel() {
     const drilled = S.flags.drilled;
-    return `<div class="intent warn">Reloading! Click the five steps in order.${drilled ? ' <i>Your drill training guides your hands.</i>' : ''}</div>
+    const L = reloadLimits(), span = L.steady * 1.5;
+    const threat = { volley: 'The enemy is taking aim at you. A slow reload will hurt!', volley2: 'The rear rank is taking aim at you. A slow reload will hurt!', bayonet: 'The enemy is about to charge with bayonets!', advance: 'The enemy is marching closer.', reload: 'The enemy is reloading too. Beat them to it!' }[B.intent];
+    return `<div class="intent warn">Reloading! Click the five steps in order, <b>fast</b>. The quicker you load, the better.${drilled ? ' <i>Your drill training guides your hands.</i>' : ''}</div>
+      <div class="rtimer"><div class="z q" style="width:${L.quick / span * 100}%"></div><div class="z s" style="width:${(L.steady - L.quick) / span * 100}%"></div><div class="z l"></div><div class="hand" id="rtimer-hand"></div></div>
+      <div class="rtimer-label" id="rtimer-label"></div>
+      <p class="tip" style="margin:0 0 6px"><i>Meanwhile: ${threat}</i></p>
       <div class="pips">${RELOAD_STEPS.map((_, i) => `<i class="${i < B.rIdx ? 'on' : ''}"></i>`).join('')}</div>
       <div class="reload-steps">${B.rOrder.map(s => {
         const i = RELOAD_STEPS.indexOf(s);
         const done = i < B.rIdx, glow = (drilled || B.peek) && i === B.rIdx;
         return `<button class="btn ${done ? 'done' : ''} ${glow ? 'glow' : ''}" data-s="${s.id}" ${done ? 'disabled' : ''}>${s.label}</button>`;
       }).join('')}</div>
-      ${B.peek || drilled ? '' : `<div class="row"><button class="btn" id="btn-peek">Show me the order</button></div>`}
+      ${B.peek || drilled ? '' : `<div class="row"><button class="btn" id="btn-peek">Show me the order <small>+${RELOAD_PEEK_SEC}s</small></button></div>`}
       ${B.peek && !drilled ? `<p class="tip"><i>Order: Bite &rarr; Prime &rarr; Pour &rarr; Ram &rarr; Cock</i></p>` : ''}`;
   }
   function bindReload() {
-    $('btn-peek')?.addEventListener('click', () => { B.peek = true; B.rMistakes++; renderBattle(); });
+    updateReloadTimer();
+    if (!reloadTick) reloadTick = setInterval(updateReloadTimer, 100);
+    $('btn-peek')?.addEventListener('click', () => { B.peek = true; B.rMistakes++; B.rPenalty += RELOAD_PEEK_SEC; renderBattle(); });
     $('panel').querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.s === RELOAD_STEPS[B.rIdx].id) {
         B.rIdx++; sfx.click();
         if (B.rIdx >= RELOAD_STEPS.length) {
-          B.loaded = true; B.mode = 'act';
-          const quick = B.rMistakes === 0 && (!B.peek || S.flags.drilled || B.cfg.tutorial);
-          if (quick) {
-            B.log.unshift('Quick reload! You\'re loaded and ready to act again.');
-            sfx.good(); B.lastAction = 'reload';
+          const t = reloadElapsed(), zone = reloadZone(t), secs = `${t.toFixed(1)}s`;
+          B.loaded = true; B.mode = 'act'; B.lastAction = 'reload';
+          if (zone === 'quick') {
+            B.log.unshift(`Quick reload! (${secs}) You're loaded and ready to act again.`);
+            sfx.good();
             renderBattle();
+          } else if (zone === 'steady') {
+            B.log.unshift(B.rMistakes ? `You fumble with the cartridge (${B.rMistakes} mistake${B.rMistakes > 1 ? 's' : ''}) but get loaded. (${secs})` : `You reload steadily. (${secs})`);
+            afterPlayer(false);
           } else {
-            B.log.unshift(B.rMistakes ? `You fumble with the cartridge (${B.rMistakes} mistake${B.rMistakes > 1 ? 's' : ''}), but get loaded.` : 'You reload carefully.');
-            B.lastAction = 'reload';
+            B.exposed = true;
+            S.morale = Math.max(1, S.morale - 5);
+            B.log.unshift(`Too slow! (${secs}) You finally get loaded, but you were standing exposed the whole time. (-5 morale)`);
             afterPlayer(false);
           }
         } else renderBattle();
       } else {
-        B.rMistakes++; sfx.bad();
+        B.rMistakes++; B.rPenalty += RELOAD_MISTAKE_SEC; sfx.bad();
         S.morale = Math.max(1, S.morale - 3);
         b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 300);
         let t = $('panel').querySelector('.tip2');
         if (!t) { $('panel').insertAdjacentHTML('beforeend', '<p class="tip2"></p>'); t = $('panel').querySelector('.tip2'); }
-        t.innerHTML = `<i>Not yet! ${RELOAD_STEPS[B.rIdx].tip}</i>`;
-        renderHUD();
+        t.innerHTML = `<i>Not yet! ${RELOAD_STEPS[B.rIdx].tip} (+${RELOAD_MISTAKE_SEC}s)</i>`;
+        renderHUD(); updateReloadTimer();
       }
     }));
   }
