@@ -162,7 +162,14 @@
   .garland span:nth-child(odd) { transform: translateY(8px); }
   .rug::after { content: ''; position: absolute; inset: 8px 22px; border-radius: 50%; border: 3px dashed rgba(255,255,255,0.7); }
 
-  .item { position: absolute; font-size: 54px; line-height: 1; filter: drop-shadow(0 4px 0 rgba(43,22,64,0.25)); transition: transform 0.2s; pointer-events: none; }
+  /* Things in the room stand on the floor: a back row along the wall, a front row near you. */
+  .item { position: absolute; width: 60px; margin-left: -30px; text-align: center; font-size: 54px; line-height: 1; transform-origin: 50% 100%; pointer-events: none; }
+  .item::after { /* shadow on the floor under each thing */
+    content: ''; position: absolute; left: 8px; right: 8px; bottom: -4px; height: 10px; z-index: -1;
+    border-radius: 50%; background: rgba(43,22,64,0.22);
+  }
+  .item.back { bottom: 30%; font-size: 46px; }
+  .item.front { bottom: 3%; }
   .item.new { animation: pop-in 0.6s ease; }
   @keyframes pop-in { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
@@ -217,6 +224,47 @@
   .food-menu { display: none; flex-wrap: wrap; gap: 8px; padding: 0 14px 14px; background: #fff; }
   .food-menu.open { display: flex; }
   .food-menu .btn { padding: 4px 12px; font-size: 0.9rem; }
+
+  /* ---------- tabs ---------- */
+  .tabs { max-width: 980px; margin: 0 auto; padding: 14px 16px 0; display: flex; gap: 10px; flex-wrap: wrap; }
+  .tabs button {
+    flex: 1 1 0; min-width: 0; font: inherit; font-weight: 800; font-size: 1.05rem; padding: 8px 10px;
+    background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tabs button:hover { background: #fff7d6; }
+  .tabs button[aria-selected=true] { background: var(--accent); transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+  .tabs button:focus-visible { outline: 4px solid var(--coral); outline-offset: 3px; }
+  @media (max-width: 480px) {
+    .tabs button { font-size: 0.92rem; padding: 6px 4px; }
+    .tabs .wide { display: none; }
+    .item { font-size: 40px; width: 44px; margin-left: -22px; }
+    .item.back { font-size: 34px; }
+  }
+
+  /* Home: look around the room. Shop: buy things. Care: look after the cat. */
+  #screen-game[data-tab=home] .actions,
+  #screen-game[data-tab=home] .food-menu,
+  #screen-game[data-tab=home] .shop,
+  #screen-game[data-tab=shop] .room-card,
+  #screen-game[data-tab=shop] .stats,
+  #screen-game[data-tab=shop] .alerts,
+  #screen-game[data-tab=shop] .home-list,
+  #screen-game[data-tab=care] .shop,
+  #screen-game[data-tab=care] .home-list,
+  #screen-game[data-tab=care] .alerts { display: none !important; }
+  #screen-game[data-tab=shop] .game { grid-template-columns: 1fr; }
+  #screen-game[data-tab=shop] .shop-list { max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  #screen-game[data-tab=shop] .shop-note { grid-column: 1 / -1; }
+  .shop-msg { font-weight: 700; margin-bottom: 10px; padding: 6px 10px; border-radius: 14px; background: #fff7d6; }
+  .shop-msg:empty { display: none; }
+  .home-list h2 { font-size: 1.3rem; line-height: 1; margin-bottom: 10px; }
+  .home-group { font-weight: 800; font-size: 0.9rem; margin: 8px 0 4px; }
+  .home-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .home-chips span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 6px; border: 3px solid var(--ink); border-radius: 999px; background: #fff; font-weight: 700; font-size: 0.85rem; }
+  .home-chips span b { font-size: 1.3rem; line-height: 1.2; }
+  .home-list .empty { font-weight: 600; line-height: 1.3; }
+  .home-list .btn { margin-top: 12px; width: 100%; }
 
   .msg { min-height: 1.6em; padding: 8px 16px; font-weight: 700; background: #fff7d6; border-top: 4px solid var(--ink); }
 
@@ -305,7 +353,12 @@
 </div>
 
 <!-- ===== game screen ===== -->
-<div class="screen" id="screen-game">
+<div class="screen" id="screen-game" data-tab="home">
+  <nav class="tabs" role="tablist" aria-label="Kitty Care">
+    <button role="tab" id="tab-home" data-tab="home" aria-selected="true">🏠 Home</button>
+    <button role="tab" id="tab-shop" data-tab="shop" aria-selected="false">🛒 Shop</button>
+    <button role="tab" id="tab-care" aria-label="Play with your cat" data-tab="care" aria-selected="false">🐾 Play<span class="wide"> with <span id="tab-cat-name">Mochi</span></span></button>
+  </nav>
   <div class="game">
     <div class="card room-card">
       <div class="room-head">
@@ -340,12 +393,14 @@
           <div class="bar"><div id="bonus-fill" style="width:0%"></div></div>
         </div>
       </div>
+      <div class="card home-list" id="home-list"></div>
       <div class="card alerts" id="alerts-card" hidden>
         <h2>📧 Cat emails</h2>
         <div id="alerts-body"></div>
       </div>
       <div class="card shop">
         <h2>Shop</h2>
+        <div class="shop-msg" id="shop-msg" role="status" aria-live="polite"></div>
         <div class="shop-tabs" id="shop-tabs"></div>
         <div class="shop-list" id="shop-list"></div>
       </div>
@@ -423,18 +478,18 @@
     { id: 'salmon',  kind: 'food', em: '🍣', name: 'Salmon Treat',  price: 7,  desc: '+30 food, +25 fun',    give: { food: 30, fun: 25 } },
     { id: 'cake',    kind: 'food', em: '🧁', name: 'Kitty Cupcake', price: 12, desc: '+40 to every bar',    give: { food: 40, fun: 40, clean: 40, energy: 40 } },
 
-    { id: 'yarn',    kind: 'toy',  em: '🧶', name: 'Ball of Yarn',  price: 10, desc: 'Fun drops slower. +1 fun per catch', slow: { fun: 0.9 },  x: 70, y: 84 },
-    { id: 'mouse',   kind: 'toy',  em: '🐭', name: 'Toy Mouse',     price: 14, desc: 'Fun drops slower. +1 fun per catch', slow: { fun: 0.9 },  x: 22, y: 86 },
-    { id: 'feather', kind: 'toy',  em: '🪶', name: 'Feather Wand',  price: 20, desc: 'Laser moves slower in play',          slow: { fun: 0.9 },  x: 82, y: 70 },
-    { id: 'ball',    kind: 'toy',  em: '⚽', name: 'Bouncy Ball',   price: 16, desc: 'Fun drops slower. +1 fun per catch', slow: { fun: 0.9 },  x: 36, y: 90 },
+    { id: 'yarn',    kind: 'toy',  em: '🧶', name: 'Ball of Yarn',  price: 10, desc: 'Fun drops slower. +1 fun per catch', slow: { fun: 0.9 } },
+    { id: 'mouse',   kind: 'toy',  em: '🐭', name: 'Toy Mouse',     price: 14, desc: 'Fun drops slower. +1 fun per catch', slow: { fun: 0.9 } },
+    { id: 'feather', kind: 'toy',  em: '🪶', name: 'Feather Wand',  price: 20, desc: 'Laser moves slower in play',          slow: { fun: 0.9 } },
+    { id: 'ball',    kind: 'toy',  em: '⚽', name: 'Bouncy Ball',   price: 16, desc: 'Fun drops slower. +1 fun per catch', slow: { fun: 0.9 } },
 
-    { id: 'bed',     kind: 'home', em: '🛏️', name: 'Cozy Bed',      price: 25, desc: 'Naps give +20 energy. Energy drops slower', slow: { energy: 0.8 }, x: 12, y: 70 },
-    { id: 'bowl',    kind: 'home', em: '🥣', name: 'Fancy Bowl',    price: 20, desc: 'Food drops slower',          slow: { food: 0.8 },   x: 60, y: 90 },
-    { id: 'tub',     kind: 'home', em: '🧼', name: 'Bubble Soap',   price: 18, desc: 'Baths give +15. Stays clean longer', slow: { clean: 0.8 }, x: 92, y: 88 },
-    { id: 'plant',   kind: 'home', em: '🪴', name: 'Cat Grass',     price: 12, desc: 'Fun drops slower',           slow: { fun: 0.92 },   x: 30, y: 52 },
-    { id: 'fish',    kind: 'home', em: '🐠', name: 'Fish Tank',     price: 35, desc: 'Something to watch! Fun drops slower', slow: { fun: 0.85 }, x: 72, y: 40 },
-    { id: 'tree',    kind: 'home', em: '🌳', name: 'Cat Tree',      price: 45, desc: 'Fun and energy drop slower', slow: { fun: 0.85, energy: 0.9 }, x: 90, y: 56 },
-    { id: 'lamp',    kind: 'home', em: '🪔', name: 'Sun Lamp',      price: 30, desc: 'Warm and cosy: energy drops slower', slow: { energy: 0.85 }, x: 50, y: 30 },
+    { id: 'bed',     kind: 'home', em: '🛏️', name: 'Cozy Bed',      price: 25, desc: 'Naps give +20 energy. Energy drops slower', slow: { energy: 0.8 } },
+    { id: 'bowl',    kind: 'home', em: '🥣', name: 'Fancy Bowl',    price: 20, desc: 'Food drops slower',          slow: { food: 0.8 } },
+    { id: 'tub',     kind: 'home', em: '🧼', name: 'Bubble Soap',   price: 18, desc: 'Baths give +15. Stays clean longer', slow: { clean: 0.8 } },
+    { id: 'plant',   kind: 'home', em: '🪴', name: 'Cat Grass',     price: 12, desc: 'Fun drops slower',           slow: { fun: 0.92 } },
+    { id: 'fish',    kind: 'home', em: '🐠', name: 'Fish Tank',     price: 35, desc: 'Something to watch! Fun drops slower', slow: { fun: 0.85 } },
+    { id: 'tree',    kind: 'home', em: '🌳', name: 'Cat Tree',      price: 45, desc: 'Fun and energy drop slower', slow: { fun: 0.85, energy: 0.9 } },
+    { id: 'lamp',    kind: 'home', em: '🪔', name: 'Sun Lamp',      price: 30, desc: 'Warm and cosy: energy drops slower', slow: { energy: 0.85 } },
 
     { id: 'bow',     kind: 'outfit', em: '🏴‍☠️', name: 'Pirate Bandana', price: 10, desc: 'Arr! Wearing gear keeps fun up' },
     { id: 'bell',    kind: 'outfit', em: '🔔', name: 'Bell Collar', price: 14, desc: 'Jingle jingle' },
@@ -446,33 +501,33 @@
     // decorations come out of storage each year when their season comes back.
     { id: 'turkey',   season: 'winter', kind: 'food', em: '🍗', name: 'Holiday Turkey',   price: 8,  desc: '+50 food, +15 fun',     give: { food: 50, fun: 15 } },
     { id: 'cookie',   season: 'winter', kind: 'food', em: '🍪', name: 'Snowflake Cookie', price: 6,  desc: '+25 food, +25 energy',  give: { food: 25, energy: 25 } },
-    { id: 'giftbox',  season: 'winter', kind: 'toy',  em: '🎁', name: 'Gift Box',         price: 12, desc: 'Cats love boxes! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 }, x: 8, y: 94 },
-    { id: 'xmastree', season: 'winter', kind: 'home', em: '🎄', name: 'Holiday Tree',     price: 30, desc: 'So many shiny things! Fun drops slower', slow: { fun: 0.85 }, x: 22, y: 68 },
-    { id: 'stocking', season: 'winter', kind: 'home', em: '🧦', name: 'Cosy Stocking',    price: 16, desc: 'Warm toes: energy drops slower', slow: { energy: 0.9 }, x: 88, y: 30 },
+    { id: 'giftbox',  season: 'winter', kind: 'toy',  em: '🎁', name: 'Gift Box',         price: 12, desc: 'Cats love boxes! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 } },
+    { id: 'xmastree', season: 'winter', kind: 'home', em: '🎄', name: 'Holiday Tree',     price: 30, desc: 'So many shiny things! Fun drops slower', slow: { fun: 0.85 } },
+    { id: 'stocking', season: 'winter', kind: 'home', em: '🧦', name: 'Cosy Stocking',    price: 16, desc: 'Warm toes: energy drops slower', slow: { energy: 0.9 } },
     { id: 'santa',    season: 'winter', kind: 'outfit', em: '🎅', name: 'Santa Hat',       price: 16, desc: 'Ho ho ho!' },
     { id: 'antlers',  season: 'winter', kind: 'outfit', em: '🦌', name: 'Reindeer Antlers', price: 20, desc: 'Comes with a shiny red nose' },
 
     { id: 'strawb',   season: 'spring', kind: 'food', em: '🍓', name: 'Strawberry Treat', price: 6,  desc: '+25 food, +25 fun',     give: { food: 25, fun: 25 } },
     { id: 'shrimp',   season: 'spring', kind: 'food', em: '🍤', name: 'Spring Shrimp',    price: 7,  desc: '+40 food, +15 energy',  give: { food: 40, energy: 15 } },
-    { id: 'butterfly',season: 'spring', kind: 'toy',  em: '🦋', name: 'Butterfly Toy',    price: 14, desc: 'Flutter flutter! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 }, x: 34, y: 26 },
-    { id: 'tulips',   season: 'spring', kind: 'home', em: '🌷', name: 'Tulip Pot',        price: 18, desc: 'Smells lovely: stays clean longer', slow: { clean: 0.88 }, x: 22, y: 68 },
-    { id: 'rainbow',  season: 'spring', kind: 'home', em: '🌈', name: 'Rainbow Poster',   price: 22, desc: 'Cheerful! Fun drops slower', slow: { fun: 0.88 }, x: 88, y: 30 },
+    { id: 'butterfly',season: 'spring', kind: 'toy',  em: '🦋', name: 'Butterfly Toy',    price: 14, desc: 'Flutter flutter! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 } },
+    { id: 'tulips',   season: 'spring', kind: 'home', em: '🌷', name: 'Tulip Pot',        price: 18, desc: 'Smells lovely: stays clean longer', slow: { clean: 0.88 } },
+    { id: 'rainbow',  season: 'spring', kind: 'home', em: '🌈', name: 'Rainbow Poster',   price: 22, desc: 'Cheerful! Fun drops slower', slow: { fun: 0.88 } },
     { id: 'flowers',  season: 'spring', kind: 'outfit', em: '🌼', name: 'Flower Crown',   price: 16, desc: 'Fresh from the garden' },
     { id: 'bunny',    season: 'spring', kind: 'outfit', em: '🐰', name: 'Bunny Ears',     price: 18, desc: 'Hop hop!' },
 
     { id: 'icecream', season: 'summer', kind: 'food', em: '🍦', name: 'Kitty Ice Cream',  price: 6,  desc: '+20 food, +35 fun',     give: { food: 20, fun: 35 } },
     { id: 'melon',    season: 'summer', kind: 'food', em: '🍉', name: 'Watermelon Bite',  price: 6,  desc: '+25 food, +25 energy',  give: { food: 25, energy: 25 } },
-    { id: 'crab',     season: 'summer', kind: 'toy',  em: '🦀', name: 'Crab Toy',         price: 14, desc: 'Pinchy! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 }, x: 8, y: 94 },
-    { id: 'palm',     season: 'summer', kind: 'home', em: '🌴', name: 'Palm Tree',        price: 28, desc: 'Shady spot: energy drops slower', slow: { energy: 0.85 }, x: 22, y: 68 },
-    { id: 'shells',   season: 'summer', kind: 'home', em: '🐚', name: 'Seashells',        price: 14, desc: 'Listen to the sea. Fun drops slower', slow: { fun: 0.9 }, x: 88, y: 30 },
+    { id: 'crab',     season: 'summer', kind: 'toy',  em: '🦀', name: 'Crab Toy',         price: 14, desc: 'Pinchy! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 } },
+    { id: 'palm',     season: 'summer', kind: 'home', em: '🌴', name: 'Palm Tree',        price: 28, desc: 'Shady spot: energy drops slower', slow: { energy: 0.85 } },
+    { id: 'shells',   season: 'summer', kind: 'home', em: '🐚', name: 'Seashells',        price: 14, desc: 'Listen to the sea. Fun drops slower', slow: { fun: 0.9 } },
     { id: 'strawhat', season: 'summer', kind: 'outfit', em: '👒', name: 'Straw Hat',      price: 16, desc: 'Keeps the sun off' },
     { id: 'lei',      season: 'summer', kind: 'outfit', em: '🌺', name: 'Flower Lei',     price: 14, desc: 'Aloha!' },
 
     { id: 'pie',      season: 'autumn', kind: 'food', em: '🥧', name: 'Pumpkin Pie',      price: 7,  desc: '+35 food, +20 energy',  give: { food: 35, energy: 20 } },
     { id: 'apple',    season: 'autumn', kind: 'food', em: '🍎', name: 'Candy Apple',      price: 6,  desc: '+20 food, +30 fun',     give: { food: 20, fun: 30 } },
-    { id: 'leaves',   season: 'autumn', kind: 'toy',  em: '🍂', name: 'Leaf Pile',        price: 12, desc: 'Crunch crunch! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 }, x: 8, y: 94 },
-    { id: 'pumpkin',  season: 'autumn', kind: 'home', em: '🎃', name: 'Jack-o\'-Lantern', price: 20, desc: 'Spooky glow: fun drops slower', slow: { fun: 0.88 }, x: 22, y: 68 },
-    { id: 'web',      season: 'autumn', kind: 'home', em: '🕸️', name: 'Spooky Web',       price: 14, desc: 'Totally not dusty. Stays clean longer', slow: { clean: 0.9 }, x: 88, y: 30 },
+    { id: 'leaves',   season: 'autumn', kind: 'toy',  em: '🍂', name: 'Leaf Pile',        price: 12, desc: 'Crunch crunch! Fun drops slower. +1 fun per catch', slow: { fun: 0.9 } },
+    { id: 'pumpkin',  season: 'autumn', kind: 'home', em: '🎃', name: 'Jack-o\'-Lantern', price: 20, desc: 'Spooky glow: fun drops slower', slow: { fun: 0.88 } },
+    { id: 'web',      season: 'autumn', kind: 'home', em: '🕸️', name: 'Spooky Web',       price: 14, desc: 'Totally not dusty. Stays clean longer', slow: { clean: 0.9 } },
     { id: 'witch',    season: 'autumn', kind: 'outfit', em: '🧙', name: 'Witch Hat',      price: 18, desc: 'Abra-cat-dabra!' },
     { id: 'beanie',   season: 'autumn', kind: 'outfit', em: '🧶', name: 'Woolly Beanie',  price: 14, desc: 'Snug for chilly days' },
   ];
@@ -653,18 +708,94 @@
     el.classList.toggle('sad', mood === 'sad');
   }
 
+  // Furniture and toys always stand on the floor, never hang in the air.
+  // Furniture lines up along the wall (back row); toys sit near you (front
+  // row). Both rows leave the middle free for the cat. Spare furniture moves
+  // to the front row once the back row is full.
+  var BACK_SLOTS = [6, 17, 28, 72, 83, 94, 39, 61];
+  var FRONT_SLOTS = [8, 22, 78, 92, 36, 64, 50];
+  function placedItems() {
+    return ITEMS.filter(function(it) { return (it.kind === 'home' || it.kind === 'toy') && S.owned[it.id] && inSeason(it); });
+  }
   function drawItems(newId) {
     var box = $('items');
     box.innerHTML = '';
-    ITEMS.forEach(function(it) {
-      if (!S.owned[it.id] || it.x == null || !inSeason(it)) return;
+    var homes = placedItems().filter(function(it) { return it.kind === 'home'; });
+    var toys = placedItems().filter(function(it) { return it.kind === 'toy'; });
+    var back = homes.slice(0, BACK_SLOTS.length);
+    var front = toys.concat(homes.slice(BACK_SLOTS.length));
+    function put(it, row, x) {
       var d = document.createElement('div');
-      d.className = 'item' + (it.id === newId ? ' new' : '');
+      d.className = 'item ' + row + (it.id === newId ? ' new' : '');
       d.textContent = it.em;
-      d.style.left = 'calc(' + it.x + '% - 27px)';
-      d.style.top = 'calc(' + it.y + '% - 50px)';
+      d.title = it.name;
+      d.style.left = x + '%';
       box.appendChild(d);
+    }
+    back.forEach(function(it, i) { put(it, 'back', BACK_SLOTS[i]); });
+    front.slice(0, FRONT_SLOTS.length).forEach(function(it, i) { put(it, 'front', FRONT_SLOTS[i]); });
+    renderHome();
+  }
+
+  // ---------- home tab: what the cat owns ----------
+  function renderHome() {
+    var box = $('home-list');
+    box.innerHTML = '';
+    var h = document.createElement('h2');
+    h.textContent = '🏠 ' + S.name + '\'s home';
+    box.appendChild(h);
+    var groups = [
+      { label: '🛏️ Furniture', items: ITEMS.filter(function(it) { return it.kind === 'home' && S.owned[it.id]; }) },
+      { label: '🧶 Toys', items: ITEMS.filter(function(it) { return it.kind === 'toy' && S.owned[it.id]; }) },
+      { label: '🧢 Gear', items: ITEMS.filter(function(it) { return it.kind === 'outfit' && S.owned[it.id]; }) },
+      { label: '🍣 Pantry', items: ITEMS.filter(function(it) { return it.kind === 'food' && S.pantry[it.id] > 0; }) },
+    ];
+    var any = false;
+    groups.forEach(function(g) {
+      if (!g.items.length) return;
+      any = true;
+      var l = document.createElement('div');
+      l.className = 'home-group'; l.textContent = g.label;
+      var chips = document.createElement('div');
+      chips.className = 'home-chips';
+      g.items.forEach(function(it) {
+        var c = document.createElement('span');
+        var b = document.createElement('b'); b.textContent = it.em;
+        c.appendChild(b);
+        var extra = '';
+        if (it.kind === 'food') extra = ' ×' + S.pantry[it.id];
+        else if (it.kind === 'outfit' && S.wearing === it.id) extra = ' (wearing)';
+        else if (!inSeason(it)) extra = ' (stored till ' + SEASONS[it.season].name.toLowerCase() + ')';
+        c.appendChild(document.createTextNode(it.name + extra));
+        chips.appendChild(c);
+      });
+      box.appendChild(l); box.appendChild(chips);
     });
+    if (!any) {
+      var p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = 'Just a rug and a window so far. Buy furniture and toys in the shop to fill up ' + S.name + '\'s home!';
+      box.appendChild(p);
+    }
+    var go = document.createElement('button');
+    go.className = 'btn primary';
+    go.textContent = any ? '🐾 Play with ' + S.name : '🛒 Go to the shop';
+    go.onclick = function() { setTab(any ? 'care' : 'shop'); };
+    box.appendChild(go);
+  }
+
+  // ---------- tabs ----------
+  var tab = 'home';
+  function setTab(t) {
+    if (t === tab) return;
+    if (play) endPlay();
+    closeFood();
+    tab = t;
+    $('screen-game').setAttribute('data-tab', t);
+    ['home', 'shop', 'care'].forEach(function(id) { $('tab-' + id).setAttribute('aria-selected', String(id === t)); });
+    if (t === 'shop') renderShop();
+    if (t === 'home') renderHome();
+    lastCatKey = ''; drawCat();
   }
 
   // ---------- UI: stats ----------
@@ -754,7 +885,7 @@
     room.appendChild(d);
     setTimeout(function() { d.remove(); }, 1400);
   }
-  function say(text) { $('msg').textContent = text; }
+  function say(text) { $('msg').textContent = text; $('shop-msg').textContent = tab === 'shop' ? text : ''; }
   function bounceCat(cls) {
     var c = $('cat');
     c.classList.remove('bounce', 'pounce'); void c.offsetWidth; c.classList.add(cls || 'bounce');
@@ -802,7 +933,7 @@
     if (r) earn(r, 'Yum! ' + S.name + ' loved the ' + name.toLowerCase() + '. You earned ' + r + ' token' + (r > 1 ? 's' : '') + ' for feeding at the right time!');
     else say(S.name + ' munched the ' + name.toLowerCase() + '. (Feed when hungry to earn tokens.)');
     closeFood();
-    renderFoodMenu(); renderShop(); renderStats(); save();
+    renderFoodMenu(); renderShop(); renderHome(); renderStats(); save();
   }
 
   function openFood() {
@@ -976,6 +1107,7 @@
   // ---------- petting ----------
   var lastPet = 0;
   function pet() {
+    if (tab !== 'care') { setTab('care'); say('Click ' + S.name + ' to pet, or pick something to do below.'); return; }
     if (busy === 'nap') { say('Shh, ' + S.name + ' is sleeping.'); return; }
     if (busy) return;
     var now = Date.now();
@@ -1032,7 +1164,7 @@
           var on = S.wearing === it.id;
           b.textContent = on ? 'Take off' : 'Wear';
           b.classList.add(on ? 'wearing' : 'owned');
-          b.onclick = function() { S.wearing = on ? null : it.id; if (!on) { floatText(it.em, 'heart'); bounceCat(); } drawCat(true); renderShop(); save(); };
+          b.onclick = function() { S.wearing = on ? null : it.id; if (!on) { floatText(it.em, 'heart'); bounceCat(); } drawCat(true); renderShop(); renderHome(); save(); };
         } else {
           b.textContent = inSeason(it) ? 'Owned ✓' : 'Back in ' + SEASONS[it.season].name;
           b.classList.add('owned');
@@ -1056,7 +1188,7 @@
     var wasWish = S.wish && S.wish.id === it.id;
     if (it.kind === 'food') {
       S.pantry[it.id] = (S.pantry[it.id] || 0) + 1;
-      say('Bought ' + it.name + '! Use it from the Feed button.');
+      say('Bought ' + it.name + '! Feed it to ' + S.name + ' in the Play with ' + S.name + ' tab.');
     } else {
       S.owned[it.id] = true;
       // Something new! A happiness boost.
@@ -1074,7 +1206,7 @@
       S.tokens += 3; renderTokens(true);
       say('That\'s exactly what ' + S.name + ' wanted! 🌟 Awesome! (+3 bonus tokens)');
     }
-    renderShop(); renderFoodMenu(); renderStats(); save();
+    renderShop(); renderFoodMenu(); renderHome(); renderStats(); save();
   }
 
   // ---------- wishes ----------
@@ -1286,10 +1418,12 @@
   function startGame() {
     $('cat-name').textContent = S.name;
     $('stat-name').textContent = S.name;
+    $('tab-cat-name').textContent = S.name;
     $('cat').setAttribute('aria-label', 'Pet ' + S.name);
     lastCatKey = '';
     buildStats(); buildShopTabs(); renderShop(); drawItems(); renderTokens(); renderStats(); setButtons();
     say(SEASON_INFO.icon + ' ' + SEASON_INFO.greet + ' Check the shop for ' + SEASON_INFO.name.toLowerCase() + ' goodies!');
+    setTab('home');
     show('screen-game');
     dailyGift();
     loadAlerts();
@@ -1305,6 +1439,7 @@
     startGame();
   });
 
+  ['home', 'shop', 'care'].forEach(function(id) { $('tab-' + id).onclick = function() { setTab(id); }; });
   $('act-feed').onclick = openFood;
   $('act-play').onclick = startPlay;
   $('act-bath').onclick = bath;
