@@ -221,6 +221,13 @@
   .shop-item .btn.owned { background: var(--green); }
   .shop-item .btn.wearing { background: var(--accent); }
 
+  .alerts h2 { font-size: 1.1rem; line-height: 1.1; margin-bottom: 6px; }
+  .alerts p { font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
+  .alerts label { display: flex; gap: 8px; align-items: flex-start; font-weight: 700; line-height: 1.3; cursor: pointer; }
+  .alerts input[type=checkbox] { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--coral); }
+  .alerts a { color: inherit; font-weight: 800; }
+  .alerts .note { margin-top: 6px; font-size: 0.85rem; color: rgba(43,22,64,0.7); }
+
   .reset { display: block; margin: 22px auto 0; background: none; border: none; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; opacity: 0.6; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -300,6 +307,10 @@
           <div id="bonus-label">Great Care bonus</div>
           <div class="bar"><div id="bonus-fill" style="width:0%"></div></div>
         </div>
+      </div>
+      <div class="card alerts" id="alerts-card" hidden>
+        <h2>📧 Cat emails</h2>
+        <div id="alerts-body"></div>
       </div>
       <div class="card shop">
         <h2>Shop</h2>
@@ -964,8 +975,10 @@
       }
     }
     maybeWish(now);
+    trackUnhappy();
     renderStats();
     if (++saveCounter % 5 === 0) save();
+    if (alerts.enabled && now - lastAlertReport > 5 * 60 * 1000) { save(); reportAlerts(false); }
   }
 
   function dailyGift() {
@@ -976,6 +989,101 @@
     if (!first) { earn(5, 'Welcome back! Here\'s a daily gift of 5 tokens. 🎁'); }
     save();
   }
+
+  // ---------- unhappy-cat emails ----------
+  // Signed-in players can ask for an email when their cat isn't happy (below
+  // UNHAPPY_BELOW, the "Grumpy" mood). The game lives in this page, so while
+  // alerts are on it reports the cat's bars to the server whenever the page is
+  // hidden or closed (and every few minutes while open). The server works out
+  // when the cat turns unhappy while you're away and emails you then.
+  var UNHAPPY_BELOW = 50;
+  var ALERTS_API = '/api/auth/catcare/alerts/';
+  var alerts = { email: null, enabled: false };
+  var lastAlertReport = 0;
+
+  function alertReport() {
+    var rates = {}, stats = {};
+    STATS.forEach(function(s) { stats[s.id] = S.stats[s.id]; rates[s.id] = s.rate * decayMult(s.id); });
+    return { catName: S.name, stats: stats, rates: rates, savedAt: S.saved || Date.now(), unhappySince: S.unhappySince || null };
+  }
+  function postAlerts(path, body, beacon) {
+    var json = JSON.stringify(body);
+    if (beacon && navigator.sendBeacon && navigator.sendBeacon(ALERTS_API + path, new Blob([json], { type: 'application/json' }))) return Promise.resolve(null);
+    return fetch(ALERTS_API + path, {
+      method: 'POST', credentials: 'same-origin', keepalive: !!beacon,
+      headers: { 'Content-Type': 'application/json' }, body: json,
+    }).then(function(r) { return r.ok ? r.json() : Promise.reject(r.status); });
+  }
+  function reportAlerts(beacon) {
+    if (!S || !alerts.enabled) return;
+    save();
+    lastAlertReport = Date.now();
+    postAlerts('update', alertReport(), beacon).then(function(d) {
+      if (d && !d.enabled) { alerts.enabled = false; renderAlerts(); }
+    }).catch(function() {});
+  }
+  function trackUnhappy() {
+    if (happiness() < UNHAPPY_BELOW) { if (!S.unhappySince) S.unhappySince = Date.now(); }
+    else S.unhappySince = null;
+  }
+  function renderAlerts(note) {
+    var card = $('alerts-card'), body = $('alerts-body');
+    if (!S) return;
+    card.hidden = false;
+    body.textContent = '';
+    if (!alerts.email) {
+      var p = document.createElement('p');
+      p.innerHTML = '<a href="/">Sign in on Kitty Games</a> to get an email when <span></span> isn\'t happy.';
+      p.querySelector('span').textContent = S.name;
+      body.appendChild(p);
+    } else {
+      var l = document.createElement('label');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.id = 'alerts-toggle'; cb.checked = alerts.enabled;
+      var t = document.createElement('span');
+      t.textContent = 'Email ' + alerts.email + ' when ' + S.name + ' isn\'t happy';
+      l.appendChild(cb); l.appendChild(t);
+      body.appendChild(l);
+      cb.onchange = function() { setAlerts(cb.checked); };
+    }
+    if (note) {
+      var n = document.createElement('p');
+      n.className = 'note'; n.textContent = note;
+      body.appendChild(n);
+    }
+  }
+  function setAlerts(on) {
+    save();
+    var req = on ? Object.assign({ enabled: true }, alertReport()) : { enabled: false };
+    postAlerts('update', req).then(function(d) {
+      alerts.enabled = !!(d && d.enabled);
+      lastAlertReport = Date.now();
+      renderAlerts(alerts.enabled ? 'We\'ll email you if ' + S.name + ' is unhappy for a while. At most once a day.' : 'Emails are off.');
+    }).catch(function() {
+      renderAlerts('Couldn\'t save that. Try again in a moment.');
+    });
+  }
+  function loadAlerts() {
+    unsubscribing
+      .then(function() { return fetch(ALERTS_API + 'status', { credentials: 'same-origin' }); })
+      .then(function(r) { return r.ok ? r.json() : { email: null, enabled: false }; })
+      .catch(function() { return { email: null, enabled: false }; })
+      .then(function(d) {
+        alerts = { email: d.email || null, enabled: !!d.enabled };
+        renderAlerts(unsubscribed && !alerts.enabled ? 'Emails are off. You can turn them back on here any time.' : '');
+        unsubscribed = false;
+        reportAlerts(false);
+      });
+  }
+  // Opened from the "turn them off" link in an email. Runs before loadAlerts.
+  var unsubscribed = false;
+  var unsubscribing = (function() {
+    var m = /[?&]unsubscribe=([^&]+)/.exec(location.search);
+    if (!m) return Promise.resolve();
+    history.replaceState(null, '', location.pathname);
+    return postAlerts('unsubscribe', { token: decodeURIComponent(m[1]) })
+      .then(function() { unsubscribed = true; }, function() {});
+  })();
 
   // ---------- screens ----------
   function show(id) {
@@ -1003,6 +1111,7 @@
     say('Click ' + S.name + ' to pet them. Help when a bar gets low to earn 🪙!');
     show('screen-game');
     dailyGift();
+    loadAlerts();
   }
 
   $('adopt-form').addEventListener('submit', function(e) {
@@ -1023,6 +1132,8 @@
   $('cat').addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pet(); } });
   $('reset-btn').onclick = function() {
     if (!confirm('Start over? Your cat, tokens and items will be gone.')) return;
+    if (alerts.enabled) { postAlerts('update', { enabled: false }).catch(function() {}); alerts.enabled = false; }
+    $('alerts-card').hidden = true;
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
     if (play) endPlay();
     S = null; busy = null;
@@ -1031,14 +1142,14 @@
   };
   document.addEventListener('visibilitychange', function() {
     if (!S) return;
-    if (document.hidden) save();
-    else { catchUp(); lastTick = Date.now(); renderStats(); }
+    if (document.hidden) { save(); reportAlerts(true); }
+    else { catchUp(); trackUnhappy(); lastTick = Date.now(); renderStats(); save(); reportAlerts(false); }
   });
-  window.addEventListener('pagehide', save);
+  window.addEventListener('pagehide', function() { save(); reportAlerts(true); });
 
   buildFurPicker();
   S = load();
-  if (S) { catchUp(); startGame(); }
+  if (S) { catchUp(); trackUnhappy(); startGame(); }
   else show('screen-start');
   setInterval(tick, 1000);
 })();
