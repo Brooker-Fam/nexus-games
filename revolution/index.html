@@ -638,37 +638,37 @@
   const BATTLES = {
     road: {
       title: 'The Road to Boston', art: { sky: 'day', features: ['walls', 'woods'] },
-      enemy: 'British column', look: 'red', str: 80, range: 3, fixedRange: true, permCover: true, enemyLoaded: false, tutorial: true,
+      enemy: 'British column', look: 'red', str: 90, range: 3, fixedRange: true, permCover: true, enemyLoaded: false, tutorial: true,
       note: 'You fire from behind a stone wall: their volleys do less damage.'
     },
     bunker: {
       title: "Breed's Hill", art: { sky: 'day', features: ['redoubt', 'fleet'] },
-      enemy: 'British grenadiers', look: 'red', str: 110, range: 4, permCover: true, ammo: 6, bunker: true,
+      enemy: 'British grenadiers', look: 'red', str: 125, range: 4, permCover: true, ammo: 6, bunker: true,
       note: "Powder is short! Wait until they are close: you'll hit far harder."
     },
     longisland: {
       title: 'Rear Guard on Long Island', art: { sky: 'day', features: ['hills', 'woods'] },
-      enemy: 'British & Hessian columns', look: 'red', str: 999, range: 4, survive: 6,
+      enemy: 'British & Hessian columns', look: 'red', str: 999, range: 4, survive: 7,
       note: "You can't stop the whole army. Survive while the others escape!"
     },
     trenton: {
       title: 'Surprise at Trenton', art: { sky: 'snow', features: ['town', 'snowfall'] },
-      enemy: 'Hessian grenadiers', look: 'hessian', str: 90, range: 2, enemyLoaded: false, misfire: true,
+      enemy: 'Hessian grenadiers', look: 'hessian', str: 105, range: 2, enemyLoaded: false, misfire: true,
       note: 'Wet powder may misfire. Bayonet charges work in any weather.'
     },
     saratoga: {
       title: "Freeman's Farm", art: { sky: 'autumn', features: ['field', 'woods'] },
-      enemy: "Burgoyne's regulars", look: 'red', str: 150, range: 4,
+      enemy: "Burgoyne's regulars", look: 'red', str: 175, range: 4,
       note: 'A long, hard fight. Watch your morale.'
     },
     monmouth: {
       title: 'Monmouth Court House', art: { sky: 'summer', features: ['field', 'hills'] },
-      enemy: 'British Guards', look: 'red', str: 130, range: 3, heat: true,
+      enemy: 'British Guards', look: 'red', str: 150, range: 3, heat: true,
       note: 'The heat drains your health each turn. Drink water to recover.'
     },
     yorktown: {
       title: 'Redoubt No. 10', art: { sky: 'night', features: ['redoubt'] },
-      enemy: 'Redoubt defenders', look: 'red', str: 90, range: 3, bayonetOnly: true, night: true,
+      enemy: 'Redoubt defenders', look: 'red', str: 105, range: 3, bayonetOnly: true, night: true,
       note: 'Muskets unloaded: advance and use the bayonet!'
     },
   };
@@ -1236,7 +1236,7 @@
 
   function pickIntent() {
     const e = B.enemy, c = B.cfg;
-    if (!e.loaded) { B.intent = 'reload'; return; }
+    if (!e.loaded) { B.intent = (e.range <= 3 && !c.bayonetOnly && Math.random() < 0.35) ? 'volley2' : 'reload'; return; }
     if (c.bayonetOnly && e.range === 1) { B.intent = Math.random() < 0.5 ? 'bayonet' : 'volley'; return; }
     if (!c.fixedRange && e.range > 1 && (e.range >= 4 || Math.random() < 0.4)) { B.intent = 'advance'; return; }
     if (e.range === 1 && Math.random() < 0.5) { B.intent = 'bayonet'; return; }
@@ -1244,14 +1244,15 @@
   }
   const INTENTS = {
     volley: ['danger', 'The enemy line raises their muskets and takes aim at you! <b>Take cover?</b>'],
+    volley2: ['danger', 'While the front rank reloads, the <b>rear rank</b> steps up and takes aim! <b>Take cover?</b>'],
     bayonet: ['danger', 'The enemy lowers their bayonets to charge!'],
     advance: ['warn', 'The enemy is marching closer.'],
     reload: ['calm', 'The enemy is reloading. <b>Now\'s your chance!</b>'],
   };
 
   function hitChance() {
-    const base = [0, 85, 72, 55, 35][B.enemy.range];
-    let p = base + S.stats.aim * 5;
+    const base = [0, 80, 66, 50, 30][B.enemy.range];
+    let p = base + S.stats.aim * 4;
     if (S.morale < maxMorale() * 0.3) p -= 15;
     if (S.origin === 'rifleman' && B.enemy.range >= 3) p += 8;
     return clamp(p, 10, 97);
@@ -1383,7 +1384,7 @@
         S.morale = clamp(S.morale + 8, 0, maxMorale());
         if (!c.fixedRange && e.range > 1) e.range--;
       } else {
-        const dmg = Math.round(rand(10, 16));
+        const dmg = Math.round(rand(14, 20));
         S.hp -= dmg; S.morale -= 8;
         addFx({ type: 'text', x: playerX(), y: 200, text: `-${dmg}`, color: '#a8271d' });
         B.log.unshift(`Your charge is thrown back! (-${dmg} health)`);
@@ -1428,17 +1429,18 @@
     let mult = 1;
     if (c.permCover) mult *= 0.6;
     if (S.flags.thickWalls && c.bunker) mult *= 0.8;
-    if (B.cover) mult *= 0.45;
+    if (B.cover) mult *= 0.5;
     const minus = msg => B.log.unshift(msg);
     switch (B.intent) {
       case 'reload': e.loaded = true; minus(`The ${c.enemy.toLowerCase()} ram fresh cartridges into their muskets.`); break;
       case 'advance': e.range = Math.max(1, e.range - 1); minus(`Drums beating, the ${c.enemy.toLowerCase()} march closer.`); break;
-      case 'volley': {
+      case 'volley':
+      case 'volley2': {
         e.loaded = false; sfx.volley();
         addFx({ type: 'flash', x: enemyX() - 10, y: 214 }, { type: 'puff', x: enemyX() - 20, y: 214, dir: -1 });
-        if (Math.random() < 0.7 - (B.cover ? 0.15 : 0)) {
-          const dmg = Math.max(2, Math.round([0, 28, 21, 15, 10][e.range] * mult * rand(0.8, 1.2)));
-          const ml = Math.max(2, Math.round(dmg * 0.7 - S.stats.courage * 1.5));
+        if (Math.random() < 0.78 - (B.cover ? 0.12 : 0)) {
+          const dmg = Math.max(2, Math.round([0, 32, 25, 18, 12][e.range] * mult * rand(0.8, 1.2)));
+          const ml = Math.max(2, Math.round(dmg * 0.85 - S.stats.courage * 1.5));
           S.hp -= dmg; S.morale -= ml;
           addFx({ type: 'text', x: playerX() - 20, y: 196, text: `-${dmg}`, color: '#a8271d' });
           minus(`The enemy fires a volley! Musket balls whiz past${B.cover ? ', but your cover helps' : ''}. (-${dmg} health, -${ml} morale)`);
@@ -1446,7 +1448,7 @@
         break;
       }
       case 'bayonet': {
-        const dmg = Math.round(rand(14, 20) * (B.cover ? 0.7 : 1));
+        const dmg = Math.round(rand(16, 22) * (B.cover ? 0.7 : 1));
         S.hp -= dmg; S.morale -= 6;
         e.loaded = true;
         addFx({ type: 'text', x: playerX() - 20, y: 196, text: `-${dmg}`, color: '#a8271d' });
