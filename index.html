@@ -363,6 +363,8 @@
     background-size: 26px 26px;
   }
   .game-screen.cartoon::before, .game-screen.cartoon::after { display: none; }
+  .game-screen.cartoon.catcare { background-color: #ffe3ef; }
+  .game-card + .game-card { margin-top: 18px; }
   .game-emblem.cell-emblem {
     width: 132px;
     height: 110px;
@@ -750,6 +752,31 @@
         <div class="game-desc">Tower defense, real-time strategy, camera-tracked taekwondo, and an illustrated story mode — all in one arcade.</div>
         <div class="game-modes">
           <span>Tower Defense</span><span>RTS</span><span>Taekwondo</span><span>Story</span>
+        </div>
+        <span class="game-play">PLAY →</span>
+      </div>
+    </a>
+    <a class="game-card" href="/catcare/">
+      <div class="game-screen cartoon catcare" aria-hidden="true">
+        <svg class="game-emblem cell-emblem" viewBox="0 0 120 100">
+          <path d="M28 42 L30 10 L52 30 Z M92 42 L90 10 L68 30 Z" fill="#ffae5c" stroke="#2b1640" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M34 34 L35 20 L46 30 Z M86 34 L85 20 L74 30 Z" fill="#ff8fb8"/>
+          <ellipse cx="60" cy="54" rx="38" ry="32" fill="#ffae5c" stroke="#2b1640" stroke-width="4"/>
+          <path d="M50 24 Q53 32 52 36 M60 22 V34 M70 24 Q67 32 68 36" stroke="#e5802e" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="60" cy="66" rx="14" ry="9" fill="#fff1dc"/>
+          <path d="M40 54 Q47 45 54 54 M66 54 Q73 45 80 54" stroke="#2b1640" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="36" cy="64" rx="6" ry="4" fill="#ff8fb8" opacity="0.7"/><ellipse cx="84" cy="64" rx="6" ry="4" fill="#ff8fb8" opacity="0.7"/>
+          <path d="M56 60 L64 60 L60 65 Z" fill="#ff5fa2" stroke="#2b1640" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M53 68 Q56 72 60 68 Q64 72 67 68" stroke="#2b1640" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M98 20 c-4 -8 -14 -4 -10 4 l10 10 l10 -10 c4 -8 -6 -12 -10 -4z" fill="#ff5fa2" stroke="#2b1640" stroke-width="2.5"/>
+          <circle cx="16" cy="84" r="10" fill="#ffd23f" stroke="#2b1640" stroke-width="3"/><text x="16" y="89" font-size="12" font-weight="800" text-anchor="middle" fill="#2b1640">T</text>
+        </svg>
+      </div>
+      <div class="game-body">
+        <div class="game-name">KITTY CARE</div>
+        <div class="game-desc">Adopt a kitten and look after it. Feed, play, bathe and nap at the right time to earn tokens, then spend them on toys, food, furniture and outfits.</div>
+        <div class="game-modes">
+          <span>Pet Care</span><span>Shop</span><span>Laser Play</span>
         </div>
         <span class="game-play">PLAY →</span>
       </div>
