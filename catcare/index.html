@@ -187,7 +187,7 @@
   .shop-item.living { background: #eafbe3; }
 
   /* Things in the room stand on the floor: a back row along the wall, a front row near you. */
-  .item { --s: 1; position: absolute; width: calc(60px * var(--s)); margin-left: calc(-30px * var(--s)); text-align: center; font-size: calc(54px * var(--s)); line-height: 1; transform-origin: 50% 100%; pointer-events: none; }
+  .item { --s: 1; --hw: 30px; position: absolute; width: calc(var(--hw) * 2 * var(--s)); margin-left: calc(var(--hw) * -1 * var(--s)); text-align: center; font-size: calc(54px * var(--s)); line-height: 1; transform-origin: 50% 100%; pointer-events: none; }
   .item::after { /* shadow on the floor under each thing */
     content: ''; position: absolute; left: 8px; right: 8px; bottom: -4px; height: 10px; z-index: -1;
     border-radius: 50%; background: rgba(43,22,64,0.22);
@@ -262,7 +262,7 @@
   @media (max-width: 480px) {
     .tabs button { font-size: 0.92rem; padding: 6px 4px; }
     .tabs .wide { display: none; }
-    .item { font-size: calc(40px * var(--s)); width: calc(44px * var(--s)); margin-left: calc(-22px * var(--s)); }
+    .item { --hw: 22px; font-size: calc(40px * var(--s)); }
     .item.back { font-size: calc(34px * var(--s)); }
   }
 
@@ -775,7 +775,8 @@
       d.className = 'item ' + row + (it.id === newId ? ' new' : '');
       d.textContent = it.em;
       d.title = it.name;
-      d.style.left = x + '%';
+      // keep big things fully inside the room, even at the edges
+      d.style.left = 'clamp(calc(var(--hw) * var(--s)), ' + x + '%, calc(100% - var(--hw) * var(--s)))';
       if (it.size) d.style.setProperty('--s', it.size); // big things big, little things little
       box.appendChild(d);
     }
