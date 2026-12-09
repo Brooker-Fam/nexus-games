@@ -186,6 +186,14 @@
   .trail .walker.hop { animation: hop .45s ease; }
   @keyframes hop { 0%,100% { transform: translate(-50%, 0); } 40% { transform: translate(-50%, -16px); } }
 
+  .story {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px; padding: 8px 14px;
+    background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink);
+    font-weight: 700; font-size: 1rem; line-height: 1.3;
+  }
+  .story .ph { font-size: 1.6rem; flex: none; }
+  .map-story { margin: -4px 0 14px; }
   .q-card { text-align: center; }
   .q-kind { display: inline-block; font-weight: 800; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; background: var(--accent-soft); color: var(--accent); border: 2px solid var(--accent); border-radius: 999px; padding: 1px 12px; margin-bottom: 8px; }
   .q-text { font-size: clamp(1.3rem, 3.4vw, 2rem); font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
@@ -273,6 +281,14 @@
       <path d="M3 18 Q3 4 22 4 Q41 4 41 18 Z" fill="#d48b3c" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
       <rect x="18" y="14" width="8" height="10" rx="2" fill="#ffd23f" stroke="#22183a" stroke-width="2.5"/>
     </symbol>
+    <symbol id="charger" viewBox="0 0 44 40">
+      <circle cx="22" cy="20" r="18" fill="#fff3a6" opacity=".8"/>
+      <path d="M22 30 Q22 38 12 38" fill="none" stroke="#22183a" stroke-width="3" stroke-linecap="round"/>
+      <rect x="13" y="10" width="18" height="20" rx="4" fill="#fff" stroke="#22183a" stroke-width="3"/>
+      <rect x="16" y="3" width="4" height="8" rx="1" fill="#c9c9d6" stroke="#22183a" stroke-width="2"/>
+      <rect x="24" y="3" width="4" height="8" rx="1" fill="#c9c9d6" stroke="#22183a" stroke-width="2"/>
+      <path d="M24 13 L18 21 L22 21 L20 27 L26 19 L22 19 Z" fill="#ffd23f" stroke="#22183a" stroke-width="1.5" stroke-linejoin="round"/>
+    </symbol>
   </defs>
 </svg>
 
@@ -302,14 +318,19 @@
       </button>
       <button class="subject math" data-subject="math">
         <svg class="icon" viewBox="0 0 96 96" aria-hidden="true">
-          <path d="M6 86 L38 22 L56 54 L66 40 L90 86 Z" fill="#ffd6a8" stroke="#22183a" stroke-width="4" stroke-linejoin="round"/>
-          <path d="M30 38 L38 22 L46 36 Z" fill="#fff" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
-          <text x="40" y="76" text-anchor="middle" font-size="22" font-weight="800" fill="#ff8a1f" font-family="Baloo 2, sans-serif" stroke="#22183a" stroke-width="1">+</text>
-          <text x="66" y="78" text-anchor="middle" font-size="20" font-weight="800" fill="#3a5bd9" font-family="Baloo 2, sans-serif" stroke="#22183a" stroke-width="1">×</text>
+          <path d="M14 70 L26 30 L38 70 Z" fill="#4f9e4a" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="23" y="70" width="6" height="12" fill="#7a4a24" stroke="#22183a" stroke-width="2"/>
+          <path d="M60 64 L74 22 L88 64 Z" fill="#3d8a3a" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="71" y="64" width="6" height="14" fill="#7a4a24" stroke="#22183a" stroke-width="2"/>
+          <rect x="36" y="34" width="26" height="46" rx="5" fill="#3b3550" stroke="#22183a" stroke-width="4"/>
+          <rect x="40" y="40" width="18" height="32" rx="2" fill="#1a1527"/>
+          <rect x="43" y="52" width="10" height="7" rx="1" fill="none" stroke="#ff5d5d" stroke-width="2"/>
+          <rect x="53" y="54" width="2" height="3" fill="#ff5d5d"/>
+          <rect x="44.5" y="53.5" width="2" height="4" fill="#ff5d5d"/>
         </svg>
         <span class="big">Math</span>
-        <span class="where">Number Mountain</span>
-        <span class="what">Adding, subtracting, multiplying, dividing and word problems</span>
+        <span class="where">Lost in the Woods</span>
+        <span class="what">Matt's phone died on a hike! Solve math to find the legendary charger in the abandoned village</span>
         <span class="stars-total" data-total="math"></span>
       </button>
     </div>
@@ -328,6 +349,7 @@
     <h2 id="map-title"></h2>
     <span class="hint" id="map-hint"></span>
   </div>
+  <div class="story map-story" id="map-story" hidden></div>
   <div class="map" id="map">
     <svg class="bg" id="map-bg" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"></svg>
   </div>
@@ -339,10 +361,11 @@
     <h2 id="play-title"></h2>
     <div class="hearts" id="hearts" aria-label="Hearts left"></div>
   </div>
+  <div class="story" id="play-story" hidden></div>
   <div class="trail" aria-hidden="true">
     <div class="road"></div>
     <div class="fill" id="trail-fill"></div>
-    <svg class="chest" viewBox="0 0 44 40"><use href="#chest"/></svg>
+    <svg class="chest" id="goal" viewBox="0 0 44 40"><use href="#chest"/></svg>
     <svg class="walker" id="walker" viewBox="0 0 100 120"><use href="#matt"/></svg>
   </div>
   <div class="card q-card">
@@ -404,34 +427,38 @@
   const NAMES = ['Matt', 'Ava', 'Leo', 'Mia', 'Sam', 'Zoe', 'Ben', 'Lily'];
   const MATH_LEVELS = [
     {
-      name: 'Adding Meadow', kind: 'Addition',
+      name: 'Dead Phone Trailhead', kind: 'Addition',
+      story: 'Uh oh! Matt\'s phone just died in the middle of the woods. An old trail sign has numbers carved into it. Add them up to pick the right path!',
       gen(d) {
         const max = [10, 50, 500][d];
         const a = rand(d ? 5 : 1, max), b = rand(d ? 5 : 1, max);
-        const e = pick(OBJECTS);
+        const e = pick(['🌲', '🍄', '🌰', '🍂', '🪨', '🐿️']);
         return { text: `${a} + ${b} = ?`, visual: d === 0 ? dots(a, e) + ' + ' + dots(b, e) : '', answer: String(a + b), choices: numberChoices(a + b, d ? 10 : 1) };
       }
     },
     {
-      name: 'Subtraction Stream', kind: 'Subtraction',
+      name: 'Crooked Creek', kind: 'Subtraction',
+      story: 'A rushing creek blocks the trail! Some stepping stones have washed away. Subtract to find the safe way across.',
       gen(d) {
         const max = [10, 60, 900][d];
         let a = rand(d ? 10 : 2, max), b = rand(1, a - 1);
-        return { text: `${a} − ${b} = ?`, answer: String(a - b), choices: numberChoices(a - b, d ? 10 : 1) };
+        return { text: `${a} − ${b} = ?`, sub: d === 0 ? `${a} stepping stones, ${b} washed away` : '', answer: String(a - b), choices: numberChoices(a - b, d ? 10 : 1) };
       }
     },
     {
-      name: 'Times-Table Trail', kind: 'Multiplication',
+      name: 'Owl Hollow', kind: 'Multiplication',
+      story: 'A wise old owl hoots: "Whooo wants to find the charger? Multiply my riddles and follow the footprints!"',
       gen(d) {
         const [ma, mb] = [[5, 5], [10, 10], [12, 25]][d];
         const a = rand(2, ma), b = rand(2, mb);
-        const e = pick(OBJECTS);
+        const e = pick(['🐾', '🌲', '🍄', '🌰']);
         const visual = d === 0 ? Array.from({ length: a }, () => '<span>' + dots(b, e) + '</span>').join('') : '';
         return { text: `${a} × ${b} = ?`, sub: d === 0 ? `${a} groups of ${b}` : '', visual, answer: String(a * b), choices: numberChoices(a * b, a) };
       }
     },
     {
-      name: 'Dividing Desert', kind: 'Division',
+      name: 'Foggy Fork', kind: 'Division',
+      story: 'Thick fog rolls in and the trail splits! A torn old map says the village is that way... divide to read the directions.',
       gen(d) {
         const [ma, mb] = [[5, 5], [10, 10], [12, 20]][d];
         const b = rand(2, ma), q = rand(2, mb), a = b * q;
@@ -439,21 +466,22 @@
       }
     },
     {
-      name: 'Puzzle Peak', kind: 'Word Problem',
+      name: 'Abandoned Village', kind: 'Word Problem',
+      story: 'Matt made it to the creepy abandoned village! Somewhere here is the LEGENDARY PHONE CHARGER. Solve the riddles to find it!',
       gen(d) {
         const n = pick(NAMES);
         const types = [
           () => { const a = rand(2, [9, 40, 300][d]), b = rand(2, [9, 40, 300][d]);
-            return { text: `${n} has ${a} marbles and finds ${b} more. How many marbles now?`, ans: a + b, spread: 10 }; },
+            return { text: `Matt finds ${a} old keys in the village well and ${b} more under a doormat. How many keys does he have now?`, ans: a + b, spread: 10 }; },
           () => { const a = rand([6, 20, 120][d], [15, 80, 900][d]), b = rand(1, a - 2);
-            return { text: `${n} baked ${a} cookies and gave away ${b}. How many are left?`, ans: a - b, spread: 10 }; },
+            return { text: `The old general store has ${a} dusty boxes. Matt already checked ${b} of them. How many boxes are left to search?`, ans: a - b, spread: 10 }; },
           () => { const a = rand(2, [4, 8, 12][d]), b = rand(2, [5, 10, 15][d]);
-            return { text: `There are ${a} bags with ${b} apples in each bag. How many apples in all?`, ans: a * b, spread: b }; },
+            return { text: `There are ${a} empty houses with ${b} windows on each one. How many windows can Matt peek through?`, ans: a * b, spread: b }; },
           () => { const b = rand(2, [4, 8, 12][d]), q = rand(2, [5, 10, 15][d]);
-            return { text: `${n} shares ${b * q} stickers equally with ${b} friends. How many does each friend get?`, ans: q, spread: 2 }; },
+            return { text: `Matt and ${n} split ${b * q} trail-mix nuggets equally into ${b} piles. How many nuggets are in each pile?`, ans: q, spread: 2 }; },
         ];
         if (d === 2) types.push(() => { const p = rand(2, 9), c = rand(3, 8), m = rand(p * c + 1, p * c + 30);
-          return { text: `${n} buys ${c} pencils for $${p} each and pays with $${m}. How much change?`, ans: m - p * c, spread: p }; });
+          return { text: `A rusty vending machine sells flashlight batteries for $${p} each. Matt buys ${c} and pays with $${m}. How much change does he get?`, ans: m - p * c, spread: p }; });
         const t = pick(d === 0 ? types.slice(0, 3) : types)();
         return { text: t.text, answer: String(t.ans), choices: numberChoices(t.ans, t.spread), small: true };
       }
@@ -543,7 +571,8 @@
 
   const SUBJECTS = {
     english: { title: 'Word Woods', levels: ENG_LEVELS, cheer: ['Wordtastic!', 'You got it!', 'Super reader!', 'Awesome!', 'Nailed it!'] },
-    math: { title: 'Number Mountain', levels: MATH_LEVELS, cheer: ['Math magic!', 'Correct!', 'Number ninja!', 'Great job!', 'Nailed it!'] }
+    math: { title: 'Lost in the Woods', levels: MATH_LEVELS, cheer: ['Clue found!', 'Correct!', 'Right path!', 'Trail master!', 'Nailed it!'],
+      intro: "Matt was hiking in the woods when his phone died! Legend says there's a magic phone charger hidden in an abandoned village deep in the forest. Solve math problems to find the way!" }
   };
 
   /* ============================================================
@@ -615,10 +644,25 @@
       const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
       d += ` Q${(x0 + x1) / 2 + (i % 2 ? 8 : -8)} ${(y0 + y1) / 2 + (i % 2 ? 6 : -6)} ${x1} ${y1}`;
     }
+    const pine = (x, y, s, c) => `<rect x="${x - .6 * s}" y="${y}" width="${1.2 * s}" height="${3 * s}" fill="#7a4a24"/>` +
+      `<path d="M${x - 4 * s} ${y + .5 * s} L${x} ${y - 9 * s} L${x + 4 * s} ${y + .5 * s} Z" fill="${c}" stroke="#22183a" stroke-width=".5" stroke-linejoin="round"/>`;
+    const shack = (x, y) => `<path d="M${x - 6} ${y} L${x - 6} ${y - 7} L${x} ${y - 12} L${x + 6} ${y - 7} L${x + 6} ${y} Z" fill="#a88a6a" stroke="#22183a" stroke-width=".5"/>` +
+      `<path d="M${x - 7} ${y - 6.5} L${x} ${y - 12.5} L${x + 7} ${y - 6.5}" fill="none" stroke="#5a3c22" stroke-width="1.4"/>` +
+      `<rect x="${x - 1.6}" y="${y - 4.5}" width="3.2" height="4.5" fill="#3b3550"/>` +
+      `<path d="M${x - 4.6} ${y - 6} h2.4 v2 h-2.4 Z M${x + 2.2} ${y - 6} h2.4 v2 h-2.4 Z" fill="#3b3550"/>` +
+      `<path d="M${x + 2} ${y - 10} l2 1.5 M${x - 4} ${y - 2} l1.5 -1" stroke="#22183a" stroke-width=".4"/>`;
+    const last = pts[pts.length - 1];
+    const village = tall
+      ? shack(last[0] + 26, last[1] + 6) + shack(last[0] + 50, last[1] + 12) + shack(last[0] + 74, last[1] + 4)
+      : shack(last[0] - 40, last[1] + 2) + shack(last[0] - 58, last[1] + 10) + shack(last[0] + 2, last[1] + 28);
     const scenery = isMath
-      ? '<path d="M0 90 L30 30 L52 62 L80 14 L112 58 L134 26 L160 70 L160 90 Z" fill="#ffd6a8" stroke="#22183a" stroke-width=".6"/>' +
-        '<path d="M73 27 L80 14 L87 26 Z M127 37 L134 26 L140 36 Z" fill="#fff"/>' +
-        '<circle cx="146" cy="12" r="6" fill="#ffd23f" stroke="#22183a" stroke-width=".6"/>'
+      ? '<rect x="0" y="0" width="160" height="90" fill="#cfe9bf"/>' +
+        '<path d="M-5 40 Q30 50 50 34 T100 54 T170 46" fill="none" stroke="#22183a" stroke-width="5.2"/>' +
+        '<path d="M-5 40 Q30 50 50 34 T100 54 T170 46" fill="none" stroke="#7cc6ff" stroke-width="4"/>' +
+        [[6, 22, 1.1], [20, 12, .9], [44, 20, 1], [62, 88, 1.1], [86, 18, .8], [108, 86, 1], [118, 30, 1], [148, 64, 1.1],
+         [140, 88, 1], [6, 66, 1], [96, 70, .9], [30, 70, .8], [154, 36, .8], [74, 60, .8]]
+          .map(([x, y, sz], i) => pine(x, y, sz, i % 2 ? '#3d8a3a' : '#4f9e4a')).join('') +
+        village
       : '<rect x="0" y="0" width="160" height="90" fill="#e6dcff"/>' +
         [[8, 30], [24, 14], [120, 52], [140, 78], [100, 10], [60, 86], [150, 40], [40, 60]].map(([x, y]) =>
           `<rect x="${x - .8}" y="${y}" width="1.6" height="6" fill="#7a4a24"/><circle cx="${x}" cy="${y}" r="5" fill="#8fd16f" stroke="#22183a" stroke-width=".5"/>`).join('');
@@ -649,7 +693,11 @@
     m.style.top = (P[current][1] + (tall ? 3 : 6)) + '%';
     map.appendChild(m);
     const allDone = S.levels.every((_, i) => starsFor(subject, i) > 0);
-    $('map-hint').textContent = allDone ? 'You finished every stop! Go for 3 stars everywhere!' : 'Tap a glowing stop to start!';
+    $('map-hint').textContent = allDone
+      ? (isMath ? 'You found the legendary charger! Go for 3 stars everywhere!' : 'You finished every stop! Go for 3 stars everywhere!')
+      : 'Tap a glowing stop to start!';
+    $('map-story').hidden = !S.intro;
+    $('map-story').innerHTML = S.intro ? `<span class="ph">📵</span><span>${esc(S.intro)}</span>` : '';
     show('scr-map');
   }
 
@@ -661,6 +709,10 @@
     const lvl = SUBJECTS[subject].levels[i];
     run = { level: i, n: 0, hearts: HEARTS, mistakes: 0, used: new Set(), seen: new Set(), q: null, locked: false };
     $('play-title').textContent = `${i + 1}. ${lvl.name}`;
+    $('play-story').hidden = !lvl.story;
+    $('play-story').innerHTML = lvl.story ? `<span class="ph">${i === 4 ? '🏚️' : '📵'}</span><span>${esc(lvl.story)}</span>` : '';
+    const goal = subject === 'math' ? (i === SUBJECTS[subject].levels.length - 1 ? 'charger' : 'chest') : 'chest';
+    $('goal').innerHTML = `<use href="#${goal}"/>`;
     show('scr-play');
     nextQuestion();
   }
@@ -744,14 +796,23 @@
     const won = run.hearts > 0;
     const stars = !won ? 0 : run.mistakes === 0 ? 3 : run.mistakes === 1 ? 2 : 1;
     const lvl = SUBJECTS[subject].levels[run.level];
-    if (stars > starsFor(subject, run.level)) { save.stars[starKey(subject, run.level)] = stars; persist(); }
-    $('res-title').textContent = won ? `${lvl.name} cleared!` : 'Out of hearts!';
-    $('res-stars').textContent = won ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '💔';
     const isLast = run.level === SUBJECTS[subject].levels.length - 1;
-    $('res-text').textContent = won
-      ? (stars === 3 ? 'Perfect! Matt found the treasure without a single slip!' : `Matt reached the treasure with ${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}.`) +
-        (isLast ? ` You conquered all of ${SUBJECTS[subject].title}!` : ' The next stop is open!')
-      : "Don't worry, every explorer trips sometimes. Give it another go!";
+    if (stars > starsFor(subject, run.level)) { save.stars[starKey(subject, run.level)] = stars; persist(); }
+    $('res-title').textContent = won ? (subject === 'math' && isLast ? 'Charger found!' : `${lvl.name} cleared!`) : 'Out of hearts!';
+    $('res-stars').textContent = won ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '💔';
+    const mis = `${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}`;
+    if (subject === 'math') {
+      $('res-text').textContent = won
+        ? (isLast
+          ? (stars === 3 ? 'Perfect! ' : '') + 'Matt found the LEGENDARY PHONE CHARGER in the abandoned village! 🔌 Phone charged to 100%! 🔋' + (stars === 3 ? '' : ` (${mis})`)
+          : (stars === 3 ? 'Perfect! Matt found the next clue without a single slip!' : `Matt found the next clue with ${mis}.`) + ' The trail continues toward the village!')
+        : "Matt got turned around in the woods. Don't worry, try again and find the way!";
+    } else {
+      $('res-text').textContent = won
+        ? (stars === 3 ? 'Perfect! Matt found the treasure without a single slip!' : `Matt reached the treasure with ${mis}.`) +
+          (isLast ? ` You conquered all of ${SUBJECTS[subject].title}!` : ' The next stop is open!')
+        : "Don't worry, every explorer trips sometimes. Give it another go!";
+    }
     if (won) { beep([523, 659, 784, 1047], 0.12); confetti(); }
     show('scr-result');
   }
