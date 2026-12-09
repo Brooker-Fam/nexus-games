@@ -440,6 +440,27 @@
     box-shadow: 0 6px 20px rgba(31,58,107,0.4);
   }
   .game-card.theme-rev:hover .game-play { box-shadow: 0 8px 28px rgba(31,58,107,0.65); }
+  /* Matt's Adventures: purple (English) + orange (Math), sky and grass */
+  .game-card.theme-matt {
+    background:
+      linear-gradient(#fbf8ff, #fbf8ff) padding-box,
+      conic-gradient(from var(--spin), #7c4dff, #ff8a1f, #2fb380, #7c4dff) border-box;
+    box-shadow: 0 10px 40px rgba(124,77,255,0.22), 0 0 40px rgba(255,138,31,0.14);
+  }
+  .game-card.theme-matt:hover { box-shadow: 0 18px 50px rgba(124,77,255,0.38), 0 0 60px rgba(255,138,31,0.28); }
+  .game-card.theme-matt .game-screen.cartoon {
+    background-color: #bfe6ff;
+    background-image: linear-gradient(180deg, #a9dcff 0%, #d6f0ff 62%, #a8e58a 62%, #8fd16f 100%);
+    background-size: auto;
+  }
+  .game-card.theme-matt .game-name { background-image: linear-gradient(90deg, #7c4dff, #ff8a1f); }
+  .game-card.theme-matt .game-modes span { color: #6a3fe0; background: rgba(124,77,255,0.08); border-color: rgba(124,77,255,0.3); }
+  .game-card.theme-matt .game-play {
+    color: #fff;
+    background: linear-gradient(90deg, #7c4dff, #ff8a1f);
+    box-shadow: 0 6px 20px rgba(124,77,255,0.4);
+  }
+  .game-card.theme-matt:hover .game-play { box-shadow: 0 8px 28px rgba(124,77,255,0.65); }
   .game-card + .game-card { margin-top: 18px; }
   .game-emblem.cell-emblem {
     width: 132px;
@@ -885,6 +906,7 @@
         </div>
         <span class="game-play">PLAY →</span>
       </div>
+    </a>
     <a class="game-card theme-rev" href="/revolution/">
       <div class="game-screen cartoon" aria-hidden="true">
         <svg class="game-emblem cell-emblem" viewBox="0 0 120 100">
@@ -906,6 +928,32 @@
         <div class="game-desc">Enlist as a young soldier in the American Revolution. Fight from Lexington to Yorktown, make choices, load your musket, drill with von Steuben, and answer history questions to rise through the ranks.</div>
         <div class="game-modes">
           <span>Social Studies</span><span>RPG</span><span>1775–1783</span><span>Quiz</span>
+        </div>
+        <span class="game-play">PLAY →</span>
+      </div>
+    </a>
+    <a class="game-card theme-matt" href="/matt/">
+      <div class="game-screen cartoon" aria-hidden="true">
+        <svg class="game-emblem cell-emblem" viewBox="0 0 120 100">
+          <path d="M6 70 Q20 54 34 60 L34 92 Q20 86 6 96 Z" fill="#fff" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/>
+          <text x="20" y="84" text-anchor="middle" font-size="16" font-weight="800" fill="#7c4dff" font-family="Baloo 2, sans-serif">A</text>
+          <circle cx="102" cy="74" r="15" fill="#ffd6a8" stroke="#2b1640" stroke-width="3"/>
+          <text x="102" y="81" text-anchor="middle" font-size="20" font-weight="800" fill="#ff8a1f" font-family="Baloo 2, sans-serif">+</text>
+          <rect x="49" y="72" width="9" height="18" rx="3" fill="#3a5bd9" stroke="#2b1640" stroke-width="2.5"/>
+          <rect x="62" y="72" width="9" height="18" rx="3" fill="#3a5bd9" stroke="#2b1640" stroke-width="2.5"/>
+          <rect x="44" y="46" width="32" height="30" rx="10" fill="#2fb380" stroke="#2b1640" stroke-width="3"/>
+          <circle cx="60" cy="30" r="19" fill="#f2c59b" stroke="#2b1640" stroke-width="3"/>
+          <path d="M41 22 Q43 6 60 6 Q77 6 79 22 Z" fill="#ff5d5d" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M76 20 Q89 18 94 23 Q84 25 76 24 Z" fill="#ff5d5d" stroke="#2b1640" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse cx="53" cy="31" rx="2.8" ry="3.4" fill="#2b1640"/><ellipse cx="67" cy="31" rx="2.8" ry="3.4" fill="#2b1640"/>
+          <path d="M54 39 Q60 45 66 39" fill="none" stroke="#2b1640" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="game-body">
+        <div class="game-name">MATT'S ADVENTURES</div>
+        <div class="game-desc">Pick English or Math and explore with Matt! Travel through Word Woods or climb Number Mountain, answering questions to earn stars and unlock new stops.</div>
+        <div class="game-modes">
+          <span>English</span><span>Math</span><span>Easy–Hard</span><span>Stars</span>
         </div>
         <span class="game-play">PLAY →</span>
       </div>

@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<!-- Matt's Adventures - Kitty Games educational game (English and Math) -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matt's Adventures · Kitty Games</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script>
+  if(location.protocol!=='file:'){
+    const l=document.createElement('link');
+    l.rel='stylesheet';
+    l.href='https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap';
+    document.head.appendChild(l);
+  }
+</script>
+<style>
+  :root {
+    --ink: #22183a;
+    --paper: #fffdf5;
+    --yellow: #ffd23f;
+    --green: #6fd36b;
+    --red: #ff5d5d;
+    --eng: #7c4dff;
+    --eng-soft: #efe7ff;
+    --math: #ff8a1f;
+    --math-soft: #fff0df;
+    --accent: #7c4dff;
+    --accent-soft: #efe7ff;
+  }
+  body.subj-math { --accent: var(--math); --accent-soft: var(--math-soft); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  [hidden] { display: none !important; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'Baloo 2', 'Comic Sans MS', system-ui, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, #9fdcff 0%, #cdeeff 55%, #b8ec9a 55%, #9bdc7c 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; color: inherit; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 8px 18px;
+    font-size: 1rem; font-weight: 800; letter-spacing: 0.02em;
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 0 5px 0 var(--ink);
+    cursor: pointer; text-decoration: none; color: var(--ink);
+    transition: transform .08s, box-shadow .08s, background .15s;
+    user-select: none;
+  }
+  .btn:hover:not(:disabled) { background: #fff7d6; }
+  .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.primary { background: var(--yellow); }
+  .btn:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    max-width: 1000px; margin: 0 auto; padding: 14px 16px 0;
+  }
+  .topbar .btn { padding: 6px 14px; font-size: 0.9rem; }
+
+  .screen { display: none; max-width: 1000px; margin: 0 auto; padding: 16px 16px 48px; }
+  .screen.active { display: block; }
+
+  .card {
+    background: var(--paper);
+    border: 4px solid var(--ink);
+    border-radius: 26px;
+    box-shadow: 0 8px 0 var(--ink);
+    padding: 22px;
+  }
+
+  /* ---------- title ---------- */
+  .title { text-align: center; }
+  .title h1 {
+    font-size: clamp(2.3rem, 7vw, 4rem); line-height: 1; font-weight: 800;
+    color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
+    text-shadow: 0 6px 0 var(--ink);
+    margin: 6px 0 4px;
+  }
+  .title .sub { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
+  .matt-hero { width: 150px; height: 170px; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  .speech {
+    display: inline-block; position: relative;
+    background: #fff; border: 3px solid var(--ink); border-radius: 18px;
+    padding: 8px 16px; font-weight: 700; font-size: 1.1rem; margin: 6px 0 18px;
+  }
+
+  .pick {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px;
+    max-width: 780px; margin: 0 auto;
+  }
+  .subject {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 22px 16px 20px;
+    border: 4px solid var(--ink); border-radius: 26px;
+    box-shadow: 0 8px 0 var(--ink);
+    cursor: pointer; text-align: center;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .subject:hover { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 12px 0 var(--ink); }
+  .subject:active { transform: translateY(4px); box-shadow: 0 4px 0 var(--ink); }
+  .subject:focus-visible { outline: 5px solid #fff; outline-offset: 3px; }
+  .subject.english { background: linear-gradient(180deg, #f3ecff, #d9c7ff); }
+  .subject.math { background: linear-gradient(180deg, #fff4e3, #ffd6a8); }
+  .subject .big { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+  .subject.english .big { color: var(--eng); }
+  .subject.math .big { color: var(--math); }
+  .subject .where { font-weight: 800; font-size: 1.05rem; }
+  .subject .what { font-size: .95rem; font-weight: 500; opacity: .85; }
+  .subject .icon { width: 96px; height: 96px; }
+  .subject .stars-total { font-weight: 800; font-size: .95rem; margin-top: 4px; }
+
+  .diff { margin: 26px auto 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .diff-label { font-weight: 800; }
+  .seg { display: inline-flex; border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: #fff; }
+  .seg button { border: 0; background: transparent; padding: 7px 16px; font-weight: 800; font-size: .95rem; cursor: pointer; }
+  .seg button + button { border-left: 3px solid var(--ink); }
+  .seg button.on { background: var(--yellow); }
+  .seg button:focus-visible { outline: 3px solid var(--eng); outline-offset: -4px; }
+
+  /* ---------- map ---------- */
+  .map-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .map-head h2 { font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--accent); -webkit-text-stroke: 1px var(--ink); }
+  .map-head .hint { font-weight: 700; }
+  .map {
+    position: relative;
+    border: 4px solid var(--ink); border-radius: 26px; box-shadow: 0 8px 0 var(--ink);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: var(--accent-soft);
+  }
+  .map svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stop {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    border: 0; background: none; cursor: pointer;
+  }
+  .stop .dot {
+    width: clamp(46px, 7vw, 68px); height: clamp(46px, 7vw, 68px);
+    border-radius: 50%; border: 4px solid var(--ink); background: #fff;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+    box-shadow: 0 5px 0 var(--ink);
+    transition: transform .12s;
+  }
+  .stop:hover:not(:disabled) .dot { transform: scale(1.08); }
+  .stop.done .dot { background: var(--green); }
+  .stop.open .dot { background: var(--yellow); animation: pulse 1.4s ease-in-out infinite; }
+  .stop:disabled { cursor: not-allowed; }
+  .stop:disabled .dot { background: #d8d4e2; color: #8a84a0; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 5px 0 var(--ink), 0 0 0 0 rgba(255,210,63,.8); } 50% { box-shadow: 0 5px 0 var(--ink), 0 0 0 12px rgba(255,210,63,0); } }
+  .stop .lbl {
+    background: #fff; border: 2px solid var(--ink); border-radius: 10px;
+    padding: 0 8px; font-weight: 800; font-size: clamp(.68rem, 1.5vw, .9rem); white-space: nowrap;
+  }
+  .stop .st { font-size: clamp(.7rem, 1.5vw, .95rem); letter-spacing: 1px; line-height: 1; height: 1em; }
+  .map-matt {
+    position: absolute; width: clamp(44px, 7vw, 70px); height: auto;
+    transform: translate(-50%, -100%);
+    transition: left .6s ease, top .6s ease;
+    pointer-events: none; z-index: 2;
+  }
+
+  /* ---------- play ---------- */
+  .play-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .play-head h2 { font-size: 1.6rem; font-weight: 800; color: var(--accent); -webkit-text-stroke: 1px var(--ink); line-height: 1.1; }
+  .hearts { font-size: 1.6rem; letter-spacing: 2px; }
+  .trail {
+    position: relative; height: 74px; margin-bottom: 16px;
+    border: 4px solid var(--ink); border-radius: 20px; background: var(--accent-soft);
+    box-shadow: 0 5px 0 var(--ink); overflow: hidden;
+  }
+  .trail .road { position: absolute; left: 30px; right: 54px; bottom: 16px; height: 10px; border-radius: 6px; background: repeating-linear-gradient(90deg, #c9b38a 0 18px, #e3d1ac 18px 30px); border: 2px solid var(--ink); }
+  .trail .fill { position: absolute; left: 30px; bottom: 16px; height: 10px; border-radius: 6px; background: var(--accent); border: 2px solid var(--ink); width: 0; transition: width .5s ease; }
+  .trail .chest { position: absolute; right: 8px; bottom: 8px; width: 44px; height: 40px; }
+  .trail .walker { position: absolute; bottom: 20px; width: 42px; transform: translateX(-50%); transition: left .5s ease; }
+  .trail .walker.hop { animation: hop .45s ease; }
+  @keyframes hop { 0%,100% { transform: translate(-50%, 0); } 40% { transform: translate(-50%, -16px); } }
+
+  .q-card { text-align: center; }
+  .q-kind { display: inline-block; font-weight: 800; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; background: var(--accent-soft); color: var(--accent); border: 2px solid var(--accent); border-radius: 999px; padding: 1px 12px; margin-bottom: 8px; }
+  .q-text { font-size: clamp(1.3rem, 3.4vw, 2rem); font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
+  .q-text .blank { display: inline-block; min-width: 2.4em; border-bottom: 4px solid var(--ink); }
+  .q-text mark { background: #ffe680; border-radius: 6px; padding: 0 4px; }
+  .q-sub { font-size: 1.05rem; font-weight: 600; opacity: .8; margin-bottom: 14px; }
+  .q-visual { margin: 4px auto 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; max-width: 520px; font-size: 1.6rem; }
+  .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 640px; margin: 10px auto 0; }
+  .choice {
+    position: relative;
+    padding: 14px 10px; min-height: 66px;
+    font-size: clamp(1.1rem, 2.8vw, 1.5rem); font-weight: 800;
+    background: #fff; border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink);
+    cursor: pointer; transition: transform .08s, box-shadow .08s, background .15s;
+  }
+  .choice:hover:not(:disabled) { background: var(--accent-soft); }
+  .choice:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+  .choice .k { position: absolute; top: 4px; left: 10px; font-size: .75rem; opacity: .5; }
+  .choice.right { background: var(--green) !important; }
+  .choice.wrong { background: var(--red) !important; color: #fff; animation: shake .35s; }
+  .choice:disabled { cursor: default; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .feedback { min-height: 2.2em; margin-top: 14px; font-size: 1.15rem; font-weight: 800; }
+  .feedback.good { color: #1f8a2b; }
+  .feedback.bad { color: #c42b2b; }
+  .next-row { margin-top: 6px; }
+
+  /* ---------- result ---------- */
+  .result { text-align: center; max-width: 560px; margin: 20px auto 0; }
+  .result h2 { font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
+  .result .big-stars { font-size: 3.2rem; letter-spacing: 6px; margin: 8px 0; }
+  .result p { font-size: 1.15rem; font-weight: 600; margin-bottom: 14px; }
+  .result .acts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .confetti { position: fixed; top: -20px; width: 12px; height: 18px; border-radius: 3px; pointer-events: none; z-index: 50; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+  @media (max-width: 620px) {
+    .pick { grid-template-columns: 1fr; }
+    .choices { grid-template-columns: 1fr; }
+    .map { aspect-ratio: 4 / 5; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .matt-hero, .stop.open .dot, .walker.hop { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="matt" viewBox="0 0 100 120">
+      <!-- legs -->
+      <rect x="36" y="88" width="11" height="22" rx="4" fill="#3a5bd9" stroke="#22183a" stroke-width="3"/>
+      <rect x="53" y="88" width="11" height="22" rx="4" fill="#3a5bd9" stroke="#22183a" stroke-width="3"/>
+      <ellipse cx="40" cy="112" rx="9" ry="5" fill="#ff5d5d" stroke="#22183a" stroke-width="3"/>
+      <ellipse cx="60" cy="112" rx="9" ry="5" fill="#ff5d5d" stroke="#22183a" stroke-width="3"/>
+      <!-- backpack -->
+      <rect x="22" y="60" width="16" height="26" rx="5" fill="#ffd23f" stroke="#22183a" stroke-width="3"/>
+      <!-- body -->
+      <rect x="30" y="58" width="40" height="34" rx="12" fill="#2fb380" stroke="#22183a" stroke-width="3"/>
+      <rect x="44" y="58" width="12" height="34" fill="#fff" opacity=".35"/>
+      <!-- arms -->
+      <path d="M31 66 Q20 74 22 84" fill="none" stroke="#22183a" stroke-width="9" stroke-linecap="round"/>
+      <path d="M31 66 Q20 74 22 84" fill="none" stroke="#f2c59b" stroke-width="5" stroke-linecap="round"/>
+      <path d="M69 66 Q82 60 84 50" fill="none" stroke="#22183a" stroke-width="9" stroke-linecap="round"/>
+      <path d="M69 66 Q82 60 84 50" fill="none" stroke="#f2c59b" stroke-width="5" stroke-linecap="round"/>
+      <!-- head -->
+      <circle cx="50" cy="36" r="24" fill="#f2c59b" stroke="#22183a" stroke-width="3"/>
+      <!-- hair -->
+      <path d="M27 32 Q28 12 50 11 Q72 12 73 30 Q64 22 54 24 Q46 18 38 24 Q32 24 27 32 Z" fill="#7a4a24" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
+      <!-- cap -->
+      <path d="M26 26 Q28 6 50 6 Q72 6 74 26 Z" fill="#ff5d5d" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M70 24 Q86 22 92 28 Q80 30 70 28 Z" fill="#ff5d5d" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="50" cy="10" r="3" fill="#ffd23f" stroke="#22183a" stroke-width="2"/>
+      <!-- face -->
+      <ellipse cx="42" cy="38" rx="3.4" ry="4.2" fill="#22183a"/>
+      <ellipse cx="58" cy="38" rx="3.4" ry="4.2" fill="#22183a"/>
+      <circle cx="43.2" cy="36.6" r="1.2" fill="#fff"/><circle cx="59.2" cy="36.6" r="1.2" fill="#fff"/>
+      <circle cx="36" cy="46" r="3.5" fill="#ff9db3" opacity=".7"/><circle cx="64" cy="46" r="3.5" fill="#ff9db3" opacity=".7"/>
+      <path d="M43 47 Q50 54 57 47" fill="none" stroke="#22183a" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="chest" viewBox="0 0 44 40">
+      <rect x="3" y="16" width="38" height="21" rx="3" fill="#b8742e" stroke="#22183a" stroke-width="3"/>
+      <path d="M3 18 Q3 4 22 4 Q41 4 41 18 Z" fill="#d48b3c" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="18" y="14" width="8" height="10" rx="2" fill="#ffd23f" stroke="#22183a" stroke-width="2.5"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <a class="btn" href="/">&larr; Kitty Games</a>
+  <button class="btn" id="btn-home" hidden>&#8962; Choose Subject</button>
+</header>
+
+<!-- ===== Title / subject picker ===== -->
+<section class="screen active" id="scr-title">
+  <div class="title">
+    <svg class="matt-hero" viewBox="0 0 100 120" aria-hidden="true"><use href="#matt"/></svg>
+    <h1>Matt's Adventures</h1>
+    <div class="speech">Hi, I'm Matt! Where should we explore today?</div>
+    <div class="pick">
+      <button class="subject english" data-subject="english">
+        <svg class="icon" viewBox="0 0 96 96" aria-hidden="true">
+          <path d="M8 22 Q28 14 48 22 L48 82 Q28 74 8 82 Z" fill="#fff" stroke="#22183a" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M88 22 Q68 14 48 22 L48 82 Q68 74 88 82 Z" fill="#fff" stroke="#22183a" stroke-width="4" stroke-linejoin="round"/>
+          <text x="28" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="#7c4dff" font-family="Baloo 2, sans-serif">A</text>
+          <text x="68" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="#ff5d5d" font-family="Baloo 2, sans-serif">b</text>
+        </svg>
+        <span class="big">English</span>
+        <span class="where">Word Woods</span>
+        <span class="what">Spelling, synonyms, opposites, parts of speech and punctuation</span>
+        <span class="stars-total" data-total="english"></span>
+      </button>
+      <button class="subject math" data-subject="math">
+        <svg class="icon" viewBox="0 0 96 96" aria-hidden="true">
+          <path d="M6 86 L38 22 L56 54 L66 40 L90 86 Z" fill="#ffd6a8" stroke="#22183a" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M30 38 L38 22 L46 36 Z" fill="#fff" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
+          <text x="40" y="76" text-anchor="middle" font-size="22" font-weight="800" fill="#ff8a1f" font-family="Baloo 2, sans-serif" stroke="#22183a" stroke-width="1">+</text>
+          <text x="66" y="78" text-anchor="middle" font-size="20" font-weight="800" fill="#3a5bd9" font-family="Baloo 2, sans-serif" stroke="#22183a" stroke-width="1">×</text>
+        </svg>
+        <span class="big">Math</span>
+        <span class="where">Number Mountain</span>
+        <span class="what">Adding, subtracting, multiplying, dividing and word problems</span>
+        <span class="stars-total" data-total="math"></span>
+      </button>
+    </div>
+    <div class="diff">
+      <span class="diff-label">How tricky?</span>
+      <div class="seg" role="group" aria-label="Difficulty">
+        <button data-diff="0">Easy</button><button data-diff="1">Medium</button><button data-diff="2">Hard</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Map ===== -->
+<section class="screen" id="scr-map">
+  <div class="map-head">
+    <h2 id="map-title"></h2>
+    <span class="hint" id="map-hint"></span>
+  </div>
+  <div class="map" id="map">
+    <svg class="bg" id="map-bg" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </div>
+</section>
+
+<!-- ===== Play ===== -->
+<section class="screen" id="scr-play">
+  <div class="play-head">
+    <h2 id="play-title"></h2>
+    <div class="hearts" id="hearts" aria-label="Hearts left"></div>
+  </div>
+  <div class="trail" aria-hidden="true">
+    <div class="road"></div>
+    <div class="fill" id="trail-fill"></div>
+    <svg class="chest" viewBox="0 0 44 40"><use href="#chest"/></svg>
+    <svg class="walker" id="walker" viewBox="0 0 100 120"><use href="#matt"/></svg>
+  </div>
+  <div class="card q-card">
+    <div class="q-kind" id="q-kind"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-visual" id="q-visual" aria-hidden="true"></div>
+    <div class="q-sub" id="q-sub"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+    <div class="next-row"><button class="btn primary" id="btn-next" hidden>Next &rarr;</button></div>
+  </div>
+</section>
+
+<!-- ===== Result ===== -->
+<section class="screen" id="scr-result">
+  <div class="card result">
+    <svg viewBox="0 0 100 120" width="110" height="130" aria-hidden="true"><use href="#matt"/></svg>
+    <h2 id="res-title"></h2>
+    <div class="big-stars" id="res-stars"></div>
+    <p id="res-text"></p>
+    <div class="acts">
+      <button class="btn" id="btn-retry">Play Again</button>
+      <button class="btn primary" id="btn-map">Back to Map</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const QUESTIONS_PER_LEVEL = 8;
+  const HEARTS = 3;
+
+  /* ============================================================
+     MATH: generated questions
+     ============================================================ */
+  // Wrong answers close to the right one, all different and not negative.
+  function numberChoices(ans, spread) {
+    const set = new Set([ans]);
+    const offsets = shuffle([1, -1, 2, -2, 10, -10, spread, -spread, 3, -3, 5, -5]);
+    for (const o of offsets) {
+      if (set.size >= 4) break;
+      const v = ans + o;
+      if (v >= 0 && v !== ans) set.add(v);
+    }
+    let k = 1;
+    while (set.size < 4) set.add(ans + 10 + k++);
+    return shuffle([...set]).map(String);
+  }
+  const OBJECTS = ['🍎', '⭐', '🐟', '🎈', '🍪', '🌸'];
+  function dots(n, emoji) { return n <= 12 ? Array.from({ length: n }, () => emoji).join('') : ''; }
+
+  const NAMES = ['Matt', 'Ava', 'Leo', 'Mia', 'Sam', 'Zoe', 'Ben', 'Lily'];
+  const MATH_LEVELS = [
+    {
+      name: 'Adding Meadow', kind: 'Addition',
+      gen(d) {
+        const max = [10, 50, 500][d];
+        const a = rand(d ? 5 : 1, max), b = rand(d ? 5 : 1, max);
+        const e = pick(OBJECTS);
+        return { text: `${a} + ${b} = ?`, visual: d === 0 ? dots(a, e) + ' + ' + dots(b, e) : '', answer: String(a + b), choices: numberChoices(a + b, d ? 10 : 1) };
+      }
+    },
+    {
+      name: 'Subtraction Stream', kind: 'Subtraction',
+      gen(d) {
+        const max = [10, 60, 900][d];
+        let a = rand(d ? 10 : 2, max), b = rand(1, a - 1);
+        return { text: `${a} − ${b} = ?`, answer: String(a - b), choices: numberChoices(a - b, d ? 10 : 1) };
+      }
+    },
+    {
+      name: 'Times-Table Trail', kind: 'Multiplication',
+      gen(d) {
+        const [ma, mb] = [[5, 5], [10, 10], [12, 25]][d];
+        const a = rand(2, ma), b = rand(2, mb);
+        const e = pick(OBJECTS);
+        const visual = d === 0 ? Array.from({ length: a }, () => '<span>' + dots(b, e) + '</span>').join('') : '';
+        return { text: `${a} × ${b} = ?`, sub: d === 0 ? `${a} groups of ${b}` : '', visual, answer: String(a * b), choices: numberChoices(a * b, a) };
+      }
+    },
+    {
+      name: 'Dividing Desert', kind: 'Division',
+      gen(d) {
+        const [ma, mb] = [[5, 5], [10, 10], [12, 20]][d];
+        const b = rand(2, ma), q = rand(2, mb), a = b * q;
+        return { text: `${a} ÷ ${b} = ?`, sub: d === 0 ? `Share ${a} into ${b} equal groups` : '', answer: String(q), choices: numberChoices(q, 2) };
+      }
+    },
+    {
+      name: 'Puzzle Peak', kind: 'Word Problem',
+      gen(d) {
+        const n = pick(NAMES);
+        const types = [
+          () => { const a = rand(2, [9, 40, 300][d]), b = rand(2, [9, 40, 300][d]);
+            return { text: `${n} has ${a} marbles and finds ${b} more. How many marbles now?`, ans: a + b, spread: 10 }; },
+          () => { const a = rand([6, 20, 120][d], [15, 80, 900][d]), b = rand(1, a - 2);
+            return { text: `${n} baked ${a} cookies and gave away ${b}. How many are left?`, ans: a - b, spread: 10 }; },
+          () => { const a = rand(2, [4, 8, 12][d]), b = rand(2, [5, 10, 15][d]);
+            return { text: `There are ${a} bags with ${b} apples in each bag. How many apples in all?`, ans: a * b, spread: b }; },
+          () => { const b = rand(2, [4, 8, 12][d]), q = rand(2, [5, 10, 15][d]);
+            return { text: `${n} shares ${b * q} stickers equally with ${b} friends. How many does each friend get?`, ans: q, spread: 2 }; },
+        ];
+        if (d === 2) types.push(() => { const p = rand(2, 9), c = rand(3, 8), m = rand(p * c + 1, p * c + 30);
+          return { text: `${n} buys ${c} pencils for $${p} each and pays with $${m}. How much change?`, ans: m - p * c, spread: p }; });
+        const t = pick(d === 0 ? types.slice(0, 3) : types)();
+        return { text: t.text, answer: String(t.ans), choices: numberChoices(t.ans, t.spread), small: true };
+      }
+    }
+  ];
+
+  /* ============================================================
+     ENGLISH: word banks, sorted easy / medium / hard
+     ============================================================ */
+  const SPELL = [
+    [['because', 'becuase', 'becaus', 'beacuse'], ['friend', 'freind', 'frend', 'friennd'], ['school', 'skool', 'scool', 'shcool'], ['said', 'sed', 'siad', 'saed'], ['house', 'hous', 'howse', 'huose'], ['happy', 'hapy', 'happey', 'hapey'], ['little', 'littel', 'litle', 'lidle'], ['water', 'watter', 'wather', 'wauter'], ['people', 'peple', 'poeple', 'peeple'], ['there', 'thare', 'ther', 'theer'], ['night', 'nite', 'nigth', 'niht'], ['color', 'coler', 'culor', 'colur']],
+    [['beautiful', 'beautifull', 'beutiful', 'butiful'], ['different', 'diffrent', 'diferent', 'differant'], ['answer', 'anser', 'answr', 'ansewr'], ['believe', 'beleive', 'belive', 'beleve'], ['favorite', 'favrite', 'faverite', 'favorit'], ['library', 'libary', 'liberry', 'librery'], ['surprise', 'suprise', 'surprize', 'serprise'], ['February', 'Febuary', 'Februery', 'Febrary'], ['tomorrow', 'tommorow', 'tomorow', 'tommorrow'], ['through', 'thru', 'throgh', 'thorugh'], ['island', 'iland', 'ilsand', 'islind'], ['animal', 'animle', 'aminal', 'anamal']],
+    [['necessary', 'neccessary', 'necesary', 'neccesary'], ['separate', 'seperate', 'separete', 'seprate'], ['definitely', 'definately', 'defenitely', 'definitly'], ['environment', 'enviroment', 'environmint', 'envirnment'], ['restaurant', 'restaraunt', 'resturant', 'restarant'], ['rhythm', 'rythm', 'rhythem', 'rhytm'], ['government', 'goverment', 'governmint', 'govermint'], ['occasion', 'ocassion', 'occassion', 'ocasion'], ['receive', 'recieve', 'receeve', 'resieve'], ['weird', 'wierd', 'weerd', 'wiered'], ['calendar', 'calender', 'calandar', 'calindar'], ['embarrass', 'embarass', 'embaress', 'embarras']]
+  ];
+  const SYN = [
+    [['big', 'large', ['tiny', 'slow', 'wet']], ['happy', 'glad', ['sad', 'angry', 'tired']], ['fast', 'quick', ['slow', 'heavy', 'quiet']], ['small', 'little', ['huge', 'loud', 'tall']], ['shout', 'yell', ['whisper', 'sleep', 'sit']], ['begin', 'start', ['finish', 'stop', 'lose']], ['smart', 'clever', ['silly', 'lazy', 'mean']], ['jump', 'leap', ['crawl', 'sit', 'drop']], ['cold', 'chilly', ['hot', 'warm', 'dry']], ['look', 'see', ['hear', 'eat', 'run']]],
+    [['brave', 'courageous', ['afraid', 'careless', 'gentle']], ['tired', 'sleepy', ['awake', 'eager', 'noisy']], ['angry', 'furious', ['calm', 'pleased', 'shy']], ['gift', 'present', ['secret', 'letter', 'prize']], ['scared', 'frightened', ['bold', 'excited', 'bored']], ['easy', 'simple', ['hard', 'strange', 'long']], ['quiet', 'silent', ['loud', 'busy', 'bright']], ['strange', 'odd', ['normal', 'pretty', 'nice']], ['choose', 'select', ['refuse', 'forget', 'build']], ['huge', 'enormous', ['narrow', 'tiny', 'empty']]],
+    [['ancient', 'antique', ['modern', 'fragile', 'rare']], ['generous', 'giving', ['selfish', 'wealthy', 'polite']], ['curious', 'inquisitive', ['indifferent', 'nervous', 'cheerful']], ['abundant', 'plentiful', ['scarce', 'hidden', 'heavy']], ['fragile', 'delicate', ['sturdy', 'precious', 'ancient']], ['conceal', 'hide', ['reveal', 'protect', 'destroy']], ['exhausted', 'drained', ['energetic', 'relaxed', 'confused']], ['vanish', 'disappear', ['appear', 'escape', 'linger']], ['cautious', 'careful', ['reckless', 'anxious', 'clumsy']], ['peculiar', 'unusual', ['ordinary', 'charming', 'gloomy']]]
+  ];
+  const ANT = [
+    [['hot', 'cold', ['warm', 'sunny', 'red']], ['up', 'down', ['over', 'high', 'top']], ['day', 'night', ['morning', 'sun', 'week']], ['open', 'closed', ['wide', 'door', 'empty']], ['happy', 'sad', ['glad', 'funny', 'kind']], ['big', 'small', ['large', 'round', 'long']], ['wet', 'dry', ['rainy', 'damp', 'cool']], ['fast', 'slow', ['quick', 'far', 'soft']], ['in', 'out', ['inside', 'into', 'on']], ['full', 'empty', ['heavy', 'whole', 'stuffed']]],
+    [['ancient', 'modern', ['old', 'broken', 'famous']], ['brave', 'cowardly', ['bold', 'strong', 'proud']], ['rough', 'smooth', ['bumpy', 'hard', 'dirty']], ['arrive', 'leave', ['come', 'enter', 'stay']], ['remember', 'forget', ['recall', 'learn', 'think']], ['noisy', 'quiet', ['loud', 'busy', 'bright']], ['shallow', 'deep', ['thin', 'low', 'wet']], ['polite', 'rude', ['kind', 'nice', 'shy']], ['victory', 'defeat', ['win', 'trophy', 'game']], ['generous', 'selfish', ['giving', 'rich', 'friendly']]],
+    [['abundant', 'scarce', ['plentiful', 'heavy', 'hidden']], ['expand', 'contract', ['grow', 'stretch', 'explode']], ['optimistic', 'pessimistic', ['hopeful', 'cheerful', 'realistic']], ['permanent', 'temporary', ['lasting', 'solid', 'endless']], ['conceal', 'reveal', ['hide', 'cover', 'protect']], ['transparent', 'opaque', ['clear', 'shiny', 'glassy']], ['reluctant', 'eager', ['unwilling', 'slow', 'nervous']], ['humble', 'arrogant', ['modest', 'gentle', 'poor']], ['ascend', 'descend', ['climb', 'rise', 'soar']], ['frequent', 'rare', ['common', 'regular', 'often']]]
+  ];
+  // [sentence with *target* word, part of speech]
+  const POS = [
+    [['The *dog* barked loudly.', 'noun'], ['Mia *runs* to school.', 'verb'], ['I have a *red* hat.', 'adjective'], ['The *cat* is sleeping.', 'noun'], ['We *jumped* into the pool.', 'verb'], ['That is a *tall* tree.', 'adjective'], ['Ben *ate* an apple.', 'verb'], ['The *happy* baby smiled.', 'adjective'], ['My *ball* is blue.', 'noun'], ['Birds *sing* in the morning.', 'verb']],
+    [['The turtle walked *slowly* home.', 'adverb'], ['The *bright* stars twinkled.', 'adjective'], ['Our *teacher* read a story.', 'noun'], ['Leo *whispered* a secret.', 'verb'], ['She sang *beautifully* at the show.', 'adverb'], ['The *library* opens at nine.', 'noun'], ['A *gentle* breeze blew.', 'adjective'], ['The puppy *chewed* my shoe.', 'verb'], ['He finished his homework *quickly*.', 'adverb'], ['The *muddy* boots stayed outside.', 'adjective']],
+    [['*She* gave the book to Sam.', 'pronoun'], ['The cat hid *under* the bed.', 'preposition'], ['I wanted to go, *but* it rained.', 'conjunction'], ['The *courage* of the firefighter amazed us.', 'noun'], ['They *rarely* eat dessert.', 'adverb'], ['We walked *across* the bridge.', 'preposition'], ['Zoe and *I* built a fort.', 'pronoun'], ['The storm was loud, *so* we stayed in.', 'conjunction'], ['The *curious* fox sniffed the air.', 'adjective'], ['Lily *had been practicing* for weeks.', 'verb']]
+  ];
+  const POS_SETS = [['noun', 'verb', 'adjective'], ['noun', 'verb', 'adjective', 'adverb'], ['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition', 'conjunction']];
+  // [sentence with ___, correct, wrong options]
+  const PUNC = [
+    [['Where is my backpack___', '?', ['.', '!', ',']], ['I love pizza___', '.', ['?', ',', ';']], ['Watch out for the bee___', '!', ['?', ',', ';']], ['___ dog is very fluffy.', 'My', ['my', 'MY', 'mY']], ['We went to the park on ___.', 'Monday', ['monday', 'MONDAY', 'mOnday']], ['___ and I played tag.', 'Sam', ['sam', 'SAM', 'sAm']], ['Can you help me___', '?', ['.', ',', ';']], ['The sun is shining___', '.', ['?', ',', ';']], ['I have two ___.', 'cats', ['cat', "cat's", 'cates']], ['She ___ a good friend.', 'is', ['are', 'am', 'be']]],
+    [['I bought apples___ bananas, and grapes.', ',', ['.', '?', '!']], ["___ going to the zoo today!", "We're", ['Were', 'Wear', 'Where']], ['The ___ tail is wagging.', "dog's", ['dogs', "dogs'", 'doges']], ['___ book is this?', 'Whose', ["Who's", 'Whos', 'Who']], ['They left ___ coats at school.', 'their', ['there', "they're", 'thier']], ['It ___ raining yesterday.', 'was', ['were', 'is', 'be']], ['Mia and Leo ___ playing chess.', 'are', ['is', 'am', 'was']], ["Dear Grandma___", ',', ['.', '?', ';']], ['I ___ my homework already.', 'finished', ['finish', 'finishing', 'finishes']], ['There are three ___ in the pond.', 'geese', ['gooses', 'goose', 'geeses']]],
+    [["The ___ toys were all over the floor.", "children's", ["childrens'", 'childrens', "children'"]], ['I was tired___ however, I kept going.', ';', [',', ':', '!']], ['You will need three things___ a pen, paper, and glue.', ':', [';', ',', '!']], ["___ been to Paris twice.", "She's", ['Shes', 'She', "Shes'"]], ['Neither the coach nor the players ___ ready.', 'were', ['was', 'is', 'be']], ['The team ___ its first game.', 'won', ['win', 'wons', 'winned']], ["___ my sister or I will bring snacks.", 'Either', ['Neither', 'Both', 'Whether']], ['The effect of the rain ___ that the game was cancelled.', 'was', ['were', 'are', 'have']], ['If I ___ you, I would study.', 'were', ['was', 'am', 'be']], ['Each of the students ___ a pencil.', 'has', ['have', 'are', 'having']]]
+  ];
+
+  function fromBank(bank, d, used) {
+    // mostly this difficulty, sometimes one step easier for variety
+    const tier = d > 0 && Math.random() < 0.25 ? d - 1 : d;
+    const pool = bank[tier].filter((x) => !used.has(x));
+    const item = pool.length ? pick(pool) : pick(bank[tier]);
+    used.add(item);
+    return item;
+  }
+  const ENG_LEVELS = [
+    {
+      name: 'Spelling Swamp', kind: 'Spelling',
+      gen(d, used) {
+        const w = fromBank(SPELL, d, used);
+        return { text: 'Which word is spelled correctly?', answer: w[0], choices: shuffle([...new Set(w)]) };
+      }
+    },
+    {
+      name: 'Synonym Grove', kind: 'Synonyms',
+      gen(d, used) {
+        const [w, ans, wrong] = fromBank(SYN, d, used);
+        return { html: `Which word means the <b>same</b> as <mark>${esc(w)}</mark>?`, answer: ans, choices: shuffle([ans, ...wrong]) };
+      }
+    },
+    {
+      name: 'Opposite Orchard', kind: 'Antonyms',
+      gen(d, used) {
+        const [w, ans, wrong] = fromBank(ANT, d, used);
+        return { html: `Which word is the <b>opposite</b> of <mark>${esc(w)}</mark>?`, answer: ans, choices: shuffle([ans, ...wrong]) };
+      }
+    },
+    {
+      name: 'Word-Type Waterfall', kind: 'Parts of Speech',
+      gen(d, used) {
+        const [s, ans] = fromBank(POS, d, used);
+        const html = esc(s).replace(/\*([^*]+)\*/, '<mark>$1</mark>');
+        const others = shuffle(POS_SETS[d].filter((p) => p !== ans)).slice(0, 3);
+        return { html: `What part of speech is the highlighted word?<br>“${html}”`, answer: ans, choices: shuffle([ans, ...others]), small: true };
+      }
+    },
+    {
+      name: 'Grammar Castle', kind: 'Punctuation & Grammar',
+      gen(d, used) {
+        const [s, ans, wrong] = fromBank(PUNC, d, used);
+        const html = esc(s).replace('___', '<span class="blank">&nbsp;</span>');
+        return { html: `Fill in the blank:<br>${html}`, answer: ans, choices: shuffle([ans, ...wrong]), small: true };
+      }
+    }
+  ];
+
+  const SUBJECTS = {
+    english: { title: 'Word Woods', levels: ENG_LEVELS, cheer: ['Wordtastic!', 'You got it!', 'Super reader!', 'Awesome!', 'Nailed it!'] },
+    math: { title: 'Number Mountain', levels: MATH_LEVELS, cheer: ['Math magic!', 'Correct!', 'Number ninja!', 'Great job!', 'Nailed it!'] }
+  };
+
+  /* ============================================================
+     SAVE
+     ============================================================ */
+  const KEY = 'kg-matt';
+  let save = { diff: 0, stars: {} };
+  try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+  const starKey = (subj, i) => `${subj}-${save.diff}-${i}`;
+  const starsFor = (subj, i) => save.stars[starKey(subj, i)] || 0;
+
+  /* ============================================================
+     SOUND (tiny beeps, no files)
+     ============================================================ */
+  let actx = null;
+  function beep(freqs, dur = 0.12) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      freqs.forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        const t = actx.currentTime + i * dur;
+        g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+      });
+    } catch (e) {}
+  }
+
+  /* ============================================================
+     SCREENS
+     ============================================================ */
+  let subject = null;
+  function show(id) {
+    document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+    $('btn-home').hidden = id === 'scr-title';
+    window.scrollTo(0, 0);
+  }
+
+  function renderTitle() {
+    document.body.className = '';
+    document.querySelectorAll('[data-diff]').forEach((b) => b.classList.toggle('on', +b.dataset.diff === save.diff));
+    for (const subj of Object.keys(SUBJECTS)) {
+      let total = 0;
+      SUBJECTS[subj].levels.forEach((_, i) => { total += starsFor(subj, i); });
+      document.querySelector(`[data-total="${subj}"]`).textContent = `⭐ ${total} / ${SUBJECTS[subj].levels.length * 3}`;
+    }
+    show('scr-title');
+  }
+
+  // map stop positions in % (wide layout and tall phone layout)
+  const POS_WIDE = [[10, 78], [30, 46], [50, 70], [70, 38], [88, 20]];
+  const POS_TALL = [[22, 88], [72, 72], [28, 54], [74, 36], [36, 14]];
+
+  function renderMap() {
+    const S = SUBJECTS[subject];
+    document.body.className = 'subj-' + subject;
+    $('map-title').textContent = S.title;
+    const map = $('map');
+    map.querySelectorAll('.stop, .map-matt').forEach((n) => n.remove());
+    const tall = window.matchMedia('(max-width: 620px)').matches;
+    const P = tall ? POS_TALL : POS_WIDE;
+
+    // background scenery + dashed path
+    const isMath = subject === 'math';
+    const pts = P.map(([x, y]) => [x * 1.6, y * 0.9]);
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      d += ` Q${(x0 + x1) / 2 + (i % 2 ? 8 : -8)} ${(y0 + y1) / 2 + (i % 2 ? 6 : -6)} ${x1} ${y1}`;
+    }
+    const scenery = isMath
+      ? '<path d="M0 90 L30 30 L52 62 L80 14 L112 58 L134 26 L160 70 L160 90 Z" fill="#ffd6a8" stroke="#22183a" stroke-width=".6"/>' +
+        '<path d="M73 27 L80 14 L87 26 Z M127 37 L134 26 L140 36 Z" fill="#fff"/>' +
+        '<circle cx="146" cy="12" r="6" fill="#ffd23f" stroke="#22183a" stroke-width=".6"/>'
+      : '<rect x="0" y="0" width="160" height="90" fill="#e6dcff"/>' +
+        [[8, 30], [24, 14], [120, 52], [140, 78], [100, 10], [60, 86], [150, 40], [40, 60]].map(([x, y]) =>
+          `<rect x="${x - .8}" y="${y}" width="1.6" height="6" fill="#7a4a24"/><circle cx="${x}" cy="${y}" r="5" fill="#8fd16f" stroke="#22183a" stroke-width=".5"/>`).join('');
+    $('map-bg').innerHTML = scenery +
+      `<path d="${d}" fill="none" stroke="#22183a" stroke-width="3.2" stroke-linecap="round"/>` +
+      `<path d="${d}" fill="none" stroke="#f3e2b8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/>`;
+    $('map-bg').setAttribute('preserveAspectRatio', 'none');
+
+    let current = 0;
+    S.levels.forEach((lvl, i) => {
+      const st = starsFor(subject, i);
+      const unlocked = i === 0 || starsFor(subject, i - 1) > 0;
+      if (unlocked) current = i;
+      const b = document.createElement('button');
+      b.className = 'stop' + (st ? ' done' : unlocked ? ' open' : '');
+      b.style.left = P[i][0] + '%'; b.style.top = P[i][1] + '%';
+      b.disabled = !unlocked;
+      b.setAttribute('aria-label', `${lvl.name}${unlocked ? '' : ' (locked)'}${st ? `, ${st} stars` : ''}`);
+      b.innerHTML = `<span class="st">${st ? '⭐'.repeat(st) : ''}</span><span class="dot">${unlocked ? i + 1 : '🔒'}</span><span class="lbl">${esc(lvl.name)}</span>`;
+      b.addEventListener('click', () => startLevel(i));
+      map.appendChild(b);
+    });
+    const m = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    m.setAttribute('class', 'map-matt'); m.setAttribute('viewBox', '0 0 100 120');
+    m.innerHTML = '<use href="#matt"/>';
+    // stand just left of the current stop so he never pokes off the map
+    m.style.left = (P[current][0] - (tall ? 15 : 6.5)) + '%';
+    m.style.top = (P[current][1] + (tall ? 3 : 6)) + '%';
+    map.appendChild(m);
+    const allDone = S.levels.every((_, i) => starsFor(subject, i) > 0);
+    $('map-hint').textContent = allDone ? 'You finished every stop! Go for 3 stars everywhere!' : 'Tap a glowing stop to start!';
+    show('scr-map');
+  }
+
+  /* ============================================================
+     PLAY
+     ============================================================ */
+  let run = null;
+  function startLevel(i) {
+    const lvl = SUBJECTS[subject].levels[i];
+    run = { level: i, n: 0, hearts: HEARTS, mistakes: 0, used: new Set(), seen: new Set(), q: null, locked: false };
+    $('play-title').textContent = `${i + 1}. ${lvl.name}`;
+    show('scr-play');
+    nextQuestion();
+  }
+
+  function newQuestion() {
+    const lvl = SUBJECTS[subject].levels[run.level];
+    for (let tries = 0; tries < 20; tries++) {
+      const q = lvl.gen(save.diff, run.used);
+      const sig = (q.text || q.html) + '|' + q.answer;
+      if (!run.seen.has(sig)) { run.seen.add(sig); q.kind = lvl.kind; return q; }
+    }
+    return Object.assign(lvl.gen(save.diff, run.used), { kind: lvl.kind });
+  }
+
+  function drawProgress(hop) {
+    const pct = run.n / QUESTIONS_PER_LEVEL;
+    $('trail-fill').style.width = `calc((100% - 84px) * ${pct})`;
+    const w = $('walker');
+    w.style.left = `calc(30px + (100% - 84px) * ${pct})`;
+    if (hop) { w.classList.remove('hop'); void w.offsetWidth; w.classList.add('hop'); }
+    $('hearts').textContent = '❤️'.repeat(run.hearts) + '🤍'.repeat(HEARTS - run.hearts);
+  }
+
+  function nextQuestion() {
+    run.q = newQuestion();
+    run.locked = false;
+    const q = run.q;
+    $('q-kind').textContent = `${q.kind} · ${run.n + 1} of ${QUESTIONS_PER_LEVEL}`;
+    const t = $('q-text');
+    if (q.html) t.innerHTML = q.html; else t.textContent = q.text;
+    t.style.fontSize = q.small ? 'clamp(1.1rem, 2.8vw, 1.5rem)' : '';
+    $('q-visual').innerHTML = q.visual || '';
+    $('q-sub').textContent = q.sub || '';
+    const box = $('choices');
+    box.innerHTML = '';
+    q.choices.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.className = 'choice';
+      b.innerHTML = `<span class="k">${i + 1}</span>${esc(c)}`;
+      b.dataset.val = c;
+      b.addEventListener('click', () => answer(b));
+      box.appendChild(b);
+    });
+    $('feedback').textContent = ''; $('feedback').className = 'feedback';
+    $('btn-next').hidden = true;
+    drawProgress(false);
+    const first = box.querySelector('button');
+    if (first && !matchMedia('(hover: none)').matches) first.focus({ preventScroll: true });
+  }
+
+  function answer(btn) {
+    if (run.locked) return;
+    const q = run.q, fb = $('feedback');
+    if (btn.dataset.val === q.answer) {
+      run.locked = true;
+      btn.classList.add('right');
+      document.querySelectorAll('.choice').forEach((b) => { b.disabled = true; });
+      run.n++;
+      fb.textContent = pick(SUBJECTS[subject].cheer); fb.className = 'feedback good';
+      beep([660, 880]);
+      drawProgress(true);
+      if (run.n >= QUESTIONS_PER_LEVEL) setTimeout(finish, 700);
+      else { $('btn-next').hidden = false; $('btn-next').focus({ preventScroll: true }); }
+    } else {
+      btn.classList.add('wrong'); btn.disabled = true;
+      run.mistakes++; run.hearts--;
+      beep([220, 160], 0.15);
+      drawProgress(false);
+      if (run.hearts <= 0) {
+        run.locked = true;
+        document.querySelectorAll('.choice').forEach((b) => { b.disabled = true; if (b.dataset.val === q.answer) b.classList.add('right'); });
+        fb.textContent = `The answer was “${q.answer}”.`; fb.className = 'feedback bad';
+        setTimeout(finish, 1500);
+      } else {
+        fb.textContent = 'Not quite. Try again!'; fb.className = 'feedback bad';
+      }
+    }
+  }
+
+  function finish() {
+    const won = run.hearts > 0;
+    const stars = !won ? 0 : run.mistakes === 0 ? 3 : run.mistakes === 1 ? 2 : 1;
+    const lvl = SUBJECTS[subject].levels[run.level];
+    if (stars > starsFor(subject, run.level)) { save.stars[starKey(subject, run.level)] = stars; persist(); }
+    $('res-title').textContent = won ? `${lvl.name} cleared!` : 'Out of hearts!';
+    $('res-stars').textContent = won ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '💔';
+    const isLast = run.level === SUBJECTS[subject].levels.length - 1;
+    $('res-text').textContent = won
+      ? (stars === 3 ? 'Perfect! Matt found the treasure without a single slip!' : `Matt reached the treasure with ${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}.`) +
+        (isLast ? ` You conquered all of ${SUBJECTS[subject].title}!` : ' The next stop is open!')
+      : "Don't worry, every explorer trips sometimes. Give it another go!";
+    if (won) { beep([523, 659, 784, 1047], 0.12); confetti(); }
+    show('scr-result');
+  }
+
+  function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#ffd23f', '#7c4dff', '#ff8a1f', '#6fd36b', '#ff5d5d', '#3a5bd9'];
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = pick(colors);
+      c.style.animationDuration = 1.6 + Math.random() * 1.6 + 's';
+      c.style.animationDelay = Math.random() * 0.4 + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3800);
+    }
+  }
+
+  /* ============================================================
+     WIRING
+     ============================================================ */
+  document.querySelectorAll('.subject').forEach((b) => b.addEventListener('click', () => { subject = b.dataset.subject; renderMap(); }));
+  document.querySelectorAll('[data-diff]').forEach((b) => b.addEventListener('click', () => { save.diff = +b.dataset.diff; persist(); renderTitle(); }));
+  $('btn-home').addEventListener('click', renderTitle);
+  $('btn-next').addEventListener('click', nextQuestion);
+  $('btn-retry').addEventListener('click', () => startLevel(run.level));
+  $('btn-map').addEventListener('click', renderMap);
+  window.addEventListener('resize', () => { if ($('scr-map').classList.contains('active')) renderMap(); });
+  document.addEventListener('keydown', (e) => {
+    if (!$('scr-play').classList.contains('active')) return;
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= 4) {
+      const b = document.querySelectorAll('.choice')[n - 1];
+      if (b && !b.disabled) answer(b);
+    }
+  });
+
+  renderTitle();
+})();
+</script>
+</body>
+</html>
