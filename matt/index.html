@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Matt's Adventures - Kitty Games educational game (English and Math) -->
+<!-- Matt's Adventures - Kitty Games educational game (English: Campsite Pizza Mystery, and Math) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -221,6 +221,24 @@
   .feedback.bad { color: #c42b2b; }
   .next-row { margin-top: 6px; }
 
+  /* ---------- campsite mystery ---------- */
+  .story .ph svg { width: 44px; height: 52px; display: block; }
+  .witness { font-size: .95rem; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+  .quote { font-style: italic; margin-bottom: 10px; }
+  .ask { font-size: .95em; }
+  .notebook {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin: -4px 0 14px; padding: 8px 12px;
+    background: #fffbe0; border: 3px dashed var(--ink); border-radius: 16px;
+    font-weight: 800;
+  }
+  .notebook .tag { background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 10px; }
+  .notebook .tag.empty { opacity: .45; border-style: dashed; }
+  .notebook.solve { animation: glow 1.2s ease-in-out infinite; }
+  @keyframes glow { 0%,100% { background: #fffbe0; } 50% { background: #ffe680; } }
+  .choices.spots .choice { font-size: clamp(.95rem, 2.2vw, 1.15rem); text-align: left; padding: 12px 14px; }
+  .choices.spots .choice .k { display: none; }
+
   /* ---------- result ---------- */
   .result { text-align: center; max-width: 560px; margin: 20px auto 0; }
   .result h2 { font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
@@ -237,7 +255,7 @@
     .map { aspect-ratio: 4 / 5; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .matt-hero, .stop.open .dot, .walker.hop { animation: none !important; }
+    .matt-hero, .stop.open .dot, .walker.hop, .notebook.solve { animation: none !important; }
   }
 </style>
 </head>
@@ -276,6 +294,34 @@
       <circle cx="36" cy="46" r="3.5" fill="#ff9db3" opacity=".7"/><circle cx="64" cy="46" r="3.5" fill="#ff9db3" opacity=".7"/>
       <path d="M43 47 Q50 54 57 47" fill="none" stroke="#22183a" stroke-width="3" stroke-linecap="round"/>
     </symbol>
+    <symbol id="bandit" viewBox="0 0 100 120">
+      <!-- the Pizza Bandit: a random dude in sunglasses with a mustache -->
+      <rect x="36" y="88" width="11" height="22" rx="4" fill="#5a5a6e" stroke="#22183a" stroke-width="3"/>
+      <rect x="53" y="88" width="11" height="22" rx="4" fill="#5a5a6e" stroke="#22183a" stroke-width="3"/>
+      <ellipse cx="40" cy="112" rx="9" ry="5" fill="#22183a"/>
+      <ellipse cx="60" cy="112" rx="9" ry="5" fill="#22183a"/>
+      <rect x="30" y="58" width="40" height="34" rx="12" fill="#ff8a1f" stroke="#22183a" stroke-width="3"/>
+      <path d="M30 70 H70 M30 80 H70" stroke="#22183a" stroke-width="2" opacity=".35"/>
+      <path d="M69 66 Q82 60 84 50" fill="none" stroke="#22183a" stroke-width="9" stroke-linecap="round"/>
+      <path d="M69 66 Q82 60 84 50" fill="none" stroke="#e8b48a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M78 52 L96 38 L94 58 Z" fill="#ffd23f" stroke="#22183a" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="90" cy="48" r="2.4" fill="#ff5d5d"/><circle cx="86" cy="53" r="2" fill="#ff5d5d"/>
+      <path d="M31 66 Q20 74 22 84" fill="none" stroke="#22183a" stroke-width="9" stroke-linecap="round"/>
+      <path d="M31 66 Q20 74 22 84" fill="none" stroke="#e8b48a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="50" cy="36" r="24" fill="#e8b48a" stroke="#22183a" stroke-width="3"/>
+      <path d="M26 28 Q28 8 50 8 Q72 8 74 28 Q62 22 50 22 Q38 22 26 28 Z" fill="#3a3a4e" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="33" y="31" width="14" height="9" rx="3" fill="#22183a"/><rect x="53" y="31" width="14" height="9" rx="3" fill="#22183a"/>
+      <path d="M47 34 H53" stroke="#22183a" stroke-width="2.5"/>
+      <path d="M38 48 Q44 44 50 47 Q56 44 62 48 Q56 51 50 49 Q44 51 38 48 Z" fill="#5a3a1e" stroke="#22183a" stroke-width="1.5"/>
+      <path d="M45 54 Q50 57 55 54" fill="none" stroke="#22183a" stroke-width="2.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="pizza" viewBox="0 0 44 40">
+      <path d="M4 8 Q22 0 40 8 L22 38 Z" fill="#ffd23f" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M4 8 Q22 0 40 8 Q22 4 4 8 Z" fill="#d48b3c" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="16" cy="14" r="3.5" fill="#ff5d5d" stroke="#22183a" stroke-width="1.5"/>
+      <circle cx="28" cy="14" r="3.5" fill="#ff5d5d" stroke="#22183a" stroke-width="1.5"/>
+      <circle cx="22" cy="25" r="3" fill="#ff5d5d" stroke="#22183a" stroke-width="1.5"/>
+    </symbol>
     <symbol id="chest" viewBox="0 0 44 40">
       <rect x="3" y="16" width="38" height="21" rx="3" fill="#b8742e" stroke="#22183a" stroke-width="3"/>
       <path d="M3 18 Q3 4 22 4 Q41 4 41 18 Z" fill="#d48b3c" stroke="#22183a" stroke-width="3" stroke-linejoin="round"/>
@@ -312,8 +358,8 @@
           <text x="68" y="56" text-anchor="middle" font-size="22" font-weight="800" fill="#ff5d5d" font-family="Baloo 2, sans-serif">b</text>
         </svg>
         <span class="big">English</span>
-        <span class="where">Word Woods</span>
-        <span class="what">Spelling, synonyms, opposites, parts of speech and punctuation</span>
+        <span class="where">Campsite Pizza Mystery</span>
+        <span class="what">Someone stole Matt's pizza! Use vocabulary and context clues to find where he's hiding</span>
         <span class="stars-total" data-total="english"></span>
       </button>
       <button class="subject math" data-subject="math">
@@ -368,6 +414,7 @@
     <svg class="chest" id="goal" viewBox="0 0 44 40"><use href="#chest"/></svg>
     <svg class="walker" id="walker" viewBox="0 0 100 120"><use href="#matt"/></svg>
   </div>
+  <div class="notebook" id="notebook" hidden></div>
   <div class="card q-card">
     <div class="q-kind" id="q-kind"></div>
     <div class="q-text" id="q-text"></div>
@@ -383,6 +430,7 @@
 <section class="screen" id="scr-result">
   <div class="card result">
     <svg viewBox="0 0 100 120" width="110" height="130" aria-hidden="true"><use href="#matt"/></svg>
+    <svg id="res-bandit" viewBox="0 0 100 120" width="100" height="120" aria-hidden="true" hidden><use href="#bandit"/></svg>
     <h2 id="res-title"></h2>
     <div class="big-stars" id="res-stars"></div>
     <p id="res-text"></p>
@@ -489,88 +537,183 @@
   ];
 
   /* ============================================================
-     ENGLISH: word banks, sorted easy / medium / hard
+     ENGLISH: The Campsite Pizza Mystery
+     Matt is camping, a random dude (the Pizza Bandit) steals his
+     pizza, and Matt follows him through 5 areas. In each area the
+     Bandit hides in one of 4 spots (random every play). Witnesses
+     describe the hideout with a vocabulary word; working out what the
+     word means adds a clue to the notebook. Then the player uses the
+     clues to pick the right hiding spot.
      ============================================================ */
-  const SPELL = [
-    [['because', 'becuase', 'becaus', 'beacuse'], ['friend', 'freind', 'frend', 'friennd'], ['school', 'skool', 'scool', 'shcool'], ['said', 'sed', 'siad', 'saed'], ['house', 'hous', 'howse', 'huose'], ['happy', 'hapy', 'happey', 'hapey'], ['little', 'littel', 'litle', 'lidle'], ['water', 'watter', 'wather', 'wauter'], ['people', 'peple', 'poeple', 'peeple'], ['there', 'thare', 'ther', 'theer'], ['night', 'nite', 'nigth', 'niht'], ['color', 'coler', 'culor', 'colur']],
-    [['beautiful', 'beautifull', 'beutiful', 'butiful'], ['different', 'diffrent', 'diferent', 'differant'], ['answer', 'anser', 'answr', 'ansewr'], ['believe', 'beleive', 'belive', 'beleve'], ['favorite', 'favrite', 'faverite', 'favorit'], ['library', 'libary', 'liberry', 'librery'], ['surprise', 'suprise', 'surprize', 'serprise'], ['February', 'Febuary', 'Februery', 'Febrary'], ['tomorrow', 'tommorow', 'tomorow', 'tommorrow'], ['through', 'thru', 'throgh', 'thorugh'], ['island', 'iland', 'ilsand', 'islind'], ['animal', 'animle', 'aminal', 'anamal']],
-    [['necessary', 'neccessary', 'necesary', 'neccesary'], ['separate', 'seperate', 'separete', 'seprate'], ['definitely', 'definately', 'defenitely', 'definitly'], ['environment', 'enviroment', 'environmint', 'envirnment'], ['restaurant', 'restaraunt', 'resturant', 'restarant'], ['rhythm', 'rythm', 'rhythem', 'rhytm'], ['government', 'goverment', 'governmint', 'govermint'], ['occasion', 'ocassion', 'occassion', 'ocasion'], ['receive', 'recieve', 'receeve', 'resieve'], ['weird', 'wierd', 'weerd', 'wiered'], ['calendar', 'calender', 'calandar', 'calindar'], ['embarrass', 'embarass', 'embaress', 'embarras']]
-  ];
-  const SYN = [
-    [['big', 'large', ['tiny', 'slow', 'wet']], ['happy', 'glad', ['sad', 'angry', 'tired']], ['fast', 'quick', ['slow', 'heavy', 'quiet']], ['small', 'little', ['huge', 'loud', 'tall']], ['shout', 'yell', ['whisper', 'sleep', 'sit']], ['begin', 'start', ['finish', 'stop', 'lose']], ['smart', 'clever', ['silly', 'lazy', 'mean']], ['jump', 'leap', ['crawl', 'sit', 'drop']], ['cold', 'chilly', ['hot', 'warm', 'dry']], ['look', 'see', ['hear', 'eat', 'run']]],
-    [['brave', 'courageous', ['afraid', 'careless', 'gentle']], ['tired', 'sleepy', ['awake', 'eager', 'noisy']], ['angry', 'furious', ['calm', 'pleased', 'shy']], ['gift', 'present', ['secret', 'letter', 'prize']], ['scared', 'frightened', ['bold', 'excited', 'bored']], ['easy', 'simple', ['hard', 'strange', 'long']], ['quiet', 'silent', ['loud', 'busy', 'bright']], ['strange', 'odd', ['normal', 'pretty', 'nice']], ['choose', 'select', ['refuse', 'forget', 'build']], ['huge', 'enormous', ['narrow', 'tiny', 'empty']]],
-    [['ancient', 'antique', ['modern', 'fragile', 'rare']], ['generous', 'giving', ['selfish', 'wealthy', 'polite']], ['curious', 'inquisitive', ['indifferent', 'nervous', 'cheerful']], ['abundant', 'plentiful', ['scarce', 'hidden', 'heavy']], ['fragile', 'delicate', ['sturdy', 'precious', 'ancient']], ['conceal', 'hide', ['reveal', 'protect', 'destroy']], ['exhausted', 'drained', ['energetic', 'relaxed', 'confused']], ['vanish', 'disappear', ['appear', 'escape', 'linger']], ['cautious', 'careful', ['reckless', 'anxious', 'clumsy']], ['peculiar', 'unusual', ['ordinary', 'charming', 'gloomy']]]
-  ];
-  const ANT = [
-    [['hot', 'cold', ['warm', 'sunny', 'red']], ['up', 'down', ['over', 'high', 'top']], ['day', 'night', ['morning', 'sun', 'week']], ['open', 'closed', ['wide', 'door', 'empty']], ['happy', 'sad', ['glad', 'funny', 'kind']], ['big', 'small', ['large', 'round', 'long']], ['wet', 'dry', ['rainy', 'damp', 'cool']], ['fast', 'slow', ['quick', 'far', 'soft']], ['in', 'out', ['inside', 'into', 'on']], ['full', 'empty', ['heavy', 'whole', 'stuffed']]],
-    [['ancient', 'modern', ['old', 'broken', 'famous']], ['brave', 'cowardly', ['bold', 'strong', 'proud']], ['rough', 'smooth', ['bumpy', 'hard', 'dirty']], ['arrive', 'leave', ['come', 'enter', 'stay']], ['remember', 'forget', ['recall', 'learn', 'think']], ['noisy', 'quiet', ['loud', 'busy', 'bright']], ['shallow', 'deep', ['thin', 'low', 'wet']], ['polite', 'rude', ['kind', 'nice', 'shy']], ['victory', 'defeat', ['win', 'trophy', 'game']], ['generous', 'selfish', ['giving', 'rich', 'friendly']]],
-    [['abundant', 'scarce', ['plentiful', 'heavy', 'hidden']], ['expand', 'contract', ['grow', 'stretch', 'explode']], ['optimistic', 'pessimistic', ['hopeful', 'cheerful', 'realistic']], ['permanent', 'temporary', ['lasting', 'solid', 'endless']], ['conceal', 'reveal', ['hide', 'cover', 'protect']], ['transparent', 'opaque', ['clear', 'shiny', 'glassy']], ['reluctant', 'eager', ['unwilling', 'slow', 'nervous']], ['humble', 'arrogant', ['modest', 'gentle', 'poor']], ['ascend', 'descend', ['climb', 'rise', 'soar']], ['frequent', 'rare', ['common', 'regular', 'often']]]
-  ];
-  // [sentence with *target* word, part of speech]
-  const POS = [
-    [['The *dog* barked loudly.', 'noun'], ['Mia *runs* to school.', 'verb'], ['I have a *red* hat.', 'adjective'], ['The *cat* is sleeping.', 'noun'], ['We *jumped* into the pool.', 'verb'], ['That is a *tall* tree.', 'adjective'], ['Ben *ate* an apple.', 'verb'], ['The *happy* baby smiled.', 'adjective'], ['My *ball* is blue.', 'noun'], ['Birds *sing* in the morning.', 'verb']],
-    [['The turtle walked *slowly* home.', 'adverb'], ['The *bright* stars twinkled.', 'adjective'], ['Our *teacher* read a story.', 'noun'], ['Leo *whispered* a secret.', 'verb'], ['She sang *beautifully* at the show.', 'adverb'], ['The *library* opens at nine.', 'noun'], ['A *gentle* breeze blew.', 'adjective'], ['The puppy *chewed* my shoe.', 'verb'], ['He finished his homework *quickly*.', 'adverb'], ['The *muddy* boots stayed outside.', 'adjective']],
-    [['*She* gave the book to Sam.', 'pronoun'], ['The cat hid *under* the bed.', 'preposition'], ['I wanted to go, *but* it rained.', 'conjunction'], ['The *courage* of the firefighter amazed us.', 'noun'], ['They *rarely* eat dessert.', 'adverb'], ['We walked *across* the bridge.', 'preposition'], ['Zoe and *I* built a fort.', 'pronoun'], ['The storm was loud, *so* we stayed in.', 'conjunction'], ['The *curious* fox sniffed the air.', 'adjective'], ['Lily *had been practicing* for weeks.', 'verb']]
-  ];
-  const POS_SETS = [['noun', 'verb', 'adjective'], ['noun', 'verb', 'adjective', 'adverb'], ['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition', 'conjunction']];
-  // [sentence with ___, correct, wrong options]
-  const PUNC = [
-    [['Where is my backpack___', '?', ['.', '!', ',']], ['I love pizza___', '.', ['?', ',', ';']], ['Watch out for the bee___', '!', ['?', ',', ';']], ['___ dog is very fluffy.', 'My', ['my', 'MY', 'mY']], ['We went to the park on ___.', 'Monday', ['monday', 'MONDAY', 'mOnday']], ['___ and I played tag.', 'Sam', ['sam', 'SAM', 'sAm']], ['Can you help me___', '?', ['.', ',', ';']], ['The sun is shining___', '.', ['?', ',', ';']], ['I have two ___.', 'cats', ['cat', "cat's", 'cates']], ['She ___ a good friend.', 'is', ['are', 'am', 'be']]],
-    [['I bought apples___ bananas, and grapes.', ',', ['.', '?', '!']], ["___ going to the zoo today!", "We're", ['Were', 'Wear', 'Where']], ['The ___ tail is wagging.', "dog's", ['dogs', "dogs'", 'doges']], ['___ book is this?', 'Whose', ["Who's", 'Whos', 'Who']], ['They left ___ coats at school.', 'their', ['there', "they're", 'thier']], ['It ___ raining yesterday.', 'was', ['were', 'is', 'be']], ['Mia and Leo ___ playing chess.', 'are', ['is', 'am', 'was']], ["Dear Grandma___", ',', ['.', '?', ';']], ['I ___ my homework already.', 'finished', ['finish', 'finishing', 'finishes']], ['There are three ___ in the pond.', 'geese', ['gooses', 'goose', 'geeses']]],
-    [["The ___ toys were all over the floor.", "children's", ["childrens'", 'childrens', "children'"]], ['I was tired___ however, I kept going.', ';', [',', ':', '!']], ['You will need three things___ a pen, paper, and glue.', ':', [';', ',', '!']], ["___ been to Paris twice.", "She's", ['Shes', 'She', "Shes'"]], ['Neither the coach nor the players ___ ready.', 'were', ['was', 'is', 'be']], ['The team ___ its first game.', 'won', ['win', 'wons', 'winned']], ["___ my sister or I will bring snacks.", 'Either', ['Neither', 'Both', 'Whether']], ['The effect of the rain ___ that the game was cancelled.', 'was', ['were', 'are', 'have']], ['If I ___ you, I would study.', 'were', ['was', 'am', 'be']], ['Each of the students ___ a pencil.', 'has', ['have', 'are', 'having']]]
-  ];
+  // meaning: plain-words definition (also what goes in the notebook)
+  // words: [easy, medium, hard] = [word, sentence with *word* and a context clue]
+  const TRAITS = {
+    high: { icon: '⬆️', meaning: 'high up', words: [
+      ['tall', 'The hideout is somewhere *tall*. You have to look way, way up to see it.'],
+      ['towering', 'The hideout is somewhere *towering*. It rises far above everything around it.'],
+      ['lofty', 'The hideout is somewhere *lofty*. From up there, the campers look as small as ants.']] },
+    wet: { icon: '💧', meaning: 'wet', words: [
+      ['soggy', 'The hideout is *soggy*, like a sponge left out in the rain.'],
+      ['damp', 'The hideout is *damp*. His socks got a little wet just from standing there.'],
+      ['saturated', 'The hideout is *saturated*. Everything there is soaked through with water.']] },
+    dark: { icon: '🌑', meaning: 'dark', words: [
+      ['dim', 'The hideout is *dim*. You would need a flashlight to see in there.'],
+      ['gloomy', 'The hideout is *gloomy*. Hardly any light gets in.'],
+      ['murky', 'The hideout is *murky*. It is so shadowy you can barely see your own hand.']] },
+    rocky: { icon: '🪨', meaning: 'full of rocks', words: [
+      ['stony', 'The hideout is *stony*. There are rocks and pebbles everywhere.'],
+      ['rugged', 'The hideout is *rugged*, all bumpy and covered in big rocks.'],
+      ['craggy', 'The hideout is *craggy*, with sharp, rough cliffs of stone.']] },
+    leafy: { icon: '🌿', meaning: 'full of green plants', words: [
+      ['leafy', 'The hideout is *leafy*. Green leaves cover every branch.'],
+      ['lush', 'The hideout is *lush*, thick with plants growing everywhere.'],
+      ['verdant', 'The hideout is *verdant*. Everything there is green, green, green!']] },
+    cold: { icon: '❄️', meaning: 'cold', words: [
+      ['chilly', 'The hideout is *chilly*. He was shivering and wishing for a jacket.'],
+      ['frosty', 'The hideout is *frosty*. His breath made little clouds in the air.'],
+      ['frigid', 'The hideout is *frigid*, so cold his teeth were chattering.']] },
+    smelly: { icon: '👃', meaning: 'bad-smelling', words: [
+      ['stinky', 'The hideout is *stinky*. Everyone who walks by holds their nose.'],
+      ['foul', 'The hideout smells *foul*, like old garbage and rotten eggs.'],
+      ['putrid', 'The hideout is *putrid*. The rotten smell makes your eyes water.']] },
+    quiet: { icon: '🤫', meaning: 'quiet and calm', words: [
+      ['silent', 'The hideout is *silent*. You cannot hear a single sound there.'],
+      ['hushed', 'The hideout is *hushed*, as quiet as a library.'],
+      ['tranquil', 'The hideout is *tranquil*, peaceful and still with no noise at all.']] },
+    noisy: { icon: '🔊', meaning: 'very loud', words: [
+      ['booming', 'The hideout is *booming*. He had to cover his ears because of the sound.'],
+      ['thunderous', 'The hideout is *thunderous*. Nobody can hear you over the noise.'],
+      ['deafening', 'The hideout is *deafening*. It is so loud you could not hear yourself shout.']] },
+    hidden: { icon: '🙈', meaning: 'hard to find', words: [
+      ['secret', 'The hideout is *secret*. Almost nobody knows it is there.'],
+      ['concealed', 'The hideout is *concealed*, tucked away where nobody can see it.'],
+      ['secluded', 'The hideout is *secluded*, far from where people go and hard to find.']] },
+    small: { icon: '🤏', meaning: 'small and tight', words: [
+      ['tiny', 'The hideout is *tiny*. He had to squeeze himself in.'],
+      ['cramped', 'The hideout is *cramped*. There is barely room to wiggle.'],
+      ['confined', 'The hideout is *confined*. He had to tuck his knees up to his chin to fit.']] },
+    big: { icon: '🏟️', meaning: 'big with lots of room', words: [
+      ['huge', 'The hideout is *huge*. A whole team could fit in there.'],
+      ['vast', 'The hideout is *vast*. It goes on and on, with tons of space.'],
+      ['spacious', 'The hideout is *spacious*, with more than enough room to stretch out.']] },
+    prickly: { icon: '🌵', meaning: 'sharp and pointy', words: [
+      ['prickly', 'The hideout is *prickly*. Ouch! Little points poked his arms.'],
+      ['thorny', 'The hideout is *thorny*, full of sharp points that snag your shirt.'],
+      ['bristly', 'The hideout is *bristly*, covered in stiff, poky needles.']] },
+    sunny: { icon: '☀️', meaning: 'bright and sunny', words: [
+      ['bright', 'The hideout is *bright*. He needed sunglasses there.'],
+      ['dazzling', 'The hideout is *dazzling*. The sunshine there made him squint.'],
+      ['radiant', 'The hideout is *radiant*, glowing with warm sunlight.']] },
+    hot: { icon: '🔥', meaning: 'very warm', words: [
+      ['toasty', 'The hideout is *toasty*. He was as warm as a muffin in an oven.'],
+      ['sweltering', 'The hideout is *sweltering*. He was sweating buckets.'],
+      ['scorching', 'The hideout is *scorching*. The ground is too hot to touch with bare feet.']] },
+    sandy: { icon: '🏖️', meaning: 'covered in sand', words: [
+      ['gritty', 'The hideout is *gritty*. Little bits of sand got stuck between his toes.'],
+      ['grainy', 'The hideout is *grainy*. The ground is made of millions of tiny bits, like a beach.'],
+      ['granular', 'The ground at the hideout is *granular*, made of countless tiny grains of sand.']] },
+    muddy: { icon: '🟤', meaning: 'muddy', words: [
+      ['mucky', 'The hideout is *mucky*. His shoes got stuck in the brown goo.'],
+      ['sludgy', 'The hideout is *sludgy*, full of thick, gooey mud.'],
+      ['miry', 'The hideout is *miry*. Each step sinks into deep, sticky mud.']] },
+    old: { icon: '🏚️', meaning: 'old and falling apart', words: [
+      ['creaky', 'The hideout is *creaky*. The old boards groan and squeak when you step.'],
+      ['rickety', 'The hideout is *rickety*, so old and wobbly it might fall down.'],
+      ['dilapidated', 'The hideout is *dilapidated*, old and crumbling, with holes in the boards.']] },
+    windy: { icon: '💨', meaning: 'windy', words: [
+      ['breezy', 'The hideout is *breezy*. The wind keeps blowing his hat off.'],
+      ['gusty', 'The hideout is *gusty*. Big puffs of wind push you around.'],
+      ['blustery', 'The hideout is *blustery*, with strong winds howling all day.']] }
+  };
+  // meanings close enough to confuse; never offered as each other's wrong answers
+  const NEAR = [['wet', 'muddy'], ['dark', 'hidden'], ['quiet', 'hidden'], ['small', 'hidden'], ['leafy', 'hidden'], ['cold', 'windy'], ['hot', 'sunny'], ['sandy', 'rocky']];
+  const isNear = (a, b) => a === b || NEAR.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
-  function fromBank(bank, d, used) {
-    // mostly this difficulty, sometimes one step easier for variety
-    const tier = d > 0 && Math.random() < 0.25 ? d - 1 : d;
-    const pool = bank[tier].filter((x) => !used.has(x));
-    const item = pool.length ? pick(pool) : pick(bank[tier]);
-    used.add(item);
-    return item;
-  }
-  const ENG_LEVELS = [
-    {
-      name: 'Spelling Swamp', kind: 'Spelling',
-      gen(d, used) {
-        const w = fromBank(SPELL, d, used);
-        return { text: 'Which word is spelled correctly?', answer: w[0], choices: shuffle([...new Set(w)]) };
-      }
-    },
-    {
-      name: 'Synonym Grove', kind: 'Synonyms',
-      gen(d, used) {
-        const [w, ans, wrong] = fromBank(SYN, d, used);
-        return { html: `Which word means the <b>same</b> as <mark>${esc(w)}</mark>?`, answer: ans, choices: shuffle([ans, ...wrong]) };
-      }
-    },
-    {
-      name: 'Opposite Orchard', kind: 'Antonyms',
-      gen(d, used) {
-        const [w, ans, wrong] = fromBank(ANT, d, used);
-        return { html: `Which word is the <b>opposite</b> of <mark>${esc(w)}</mark>?`, answer: ans, choices: shuffle([ans, ...wrong]) };
-      }
-    },
-    {
-      name: 'Word-Type Waterfall', kind: 'Parts of Speech',
-      gen(d, used) {
-        const [s, ans] = fromBank(POS, d, used);
-        const html = esc(s).replace(/\*([^*]+)\*/, '<mark>$1</mark>');
-        const others = shuffle(POS_SETS[d].filter((p) => p !== ans)).slice(0, 3);
-        return { html: `What part of speech is the highlighted word?<br>“${html}”`, answer: ans, choices: shuffle([ans, ...others]), small: true };
-      }
-    },
-    {
-      name: 'Grammar Castle', kind: 'Punctuation & Grammar',
-      gen(d, used) {
-        const [s, ans, wrong] = fromBank(PUNC, d, used);
-        const html = esc(s).replace('___', '<span class="blank">&nbsp;</span>');
-        return { html: `Fill in the blank:<br>${html}`, answer: ans, choices: shuffle([ans, ...wrong]), small: true };
-      }
-    }
+  // Each spot's traits must not all appear in another spot of the same
+  // area, so the full set of clues always points to one spot.
+  const AREAS = [
+    { name: 'Campfire Clearing',
+      intro: 'Your pizza is gone! The Pizza Bandit is hiding somewhere around camp.',
+      win: 'Found him! But the Pizza Bandit grabbed the pizza box and ran toward the creek!',
+      spots: [
+        { label: '⛺ Inside your tent', desc: 'zipped up, snug, shady and still', traits: ['small', 'dark', 'quiet'] },
+        { label: '🗑️ In the garbage can', desc: 'tight, dark, and it reeks', traits: ['small', 'dark', 'smelly'] },
+        { label: '🪵 Behind the woodpile', desc: 'out of sight, splintery, in the sun', traits: ['prickly', 'hidden', 'sunny'] },
+        { label: '🧺 At the picnic tables', desc: 'wide open, sunny and full of chatter', traits: ['sunny', 'noisy', 'big'] }] },
+    { name: 'Whispering Creek',
+      intro: 'Pizza crumbs lead down to the creek. Where did he go?',
+      win: 'Spotted! The Bandit splashed across the creek and ran into the pine forest!',
+      spots: [
+        { label: '🌉 Under the old bridge', desc: 'shady, drippy and falling apart', traits: ['wet', 'dark', 'old'] },
+        { label: '💦 Behind the waterfall', desc: 'roaring, icy, and out of sight', traits: ['wet', 'noisy', 'cold', 'hidden'] },
+        { label: '🌾 In the tall reeds', desc: 'gooey mud, thick green stalks, tucked away', traits: ['muddy', 'leafy', 'hidden'] },
+        { label: '🏖️ On the sandbar', desc: 'hot, sunny and sandy', traits: ['sunny', 'sandy', 'hot'] }] },
+    { name: 'Pine Forest',
+      intro: 'Cheesy fingerprints on the trees! He is in the forest somewhere.',
+      win: 'Busted! The Bandit hopped down and scrambled up the rocky ridge!',
+      spots: [
+        { label: '🌲 Up the tallest pine', desc: 'way up high, needly and swaying in the wind', traits: ['high', 'prickly', 'windy'] },
+        { label: '🪵 Inside a hollow log', desc: 'snug, dark and rotting away', traits: ['small', 'dark', 'old'] },
+        { label: '🫐 In the berry bushes', desc: 'thorny, green and hidden', traits: ['prickly', 'leafy', 'hidden'] },
+        { label: '🏚️ In the empty ranger cabin', desc: 'roomy, run-down and silent', traits: ['old', 'big', 'quiet'] }] },
+    { name: 'Rocky Ridge',
+      intro: 'A trail of pepperoni goes up the ridge. Keep tracking!',
+      win: 'So close! The Bandit slid down the ridge toward the lake!',
+      spots: [
+        { label: '🕳️ Deep in Echo Cave', desc: 'huge, dark, cold and stony', traits: ['dark', 'cold', 'rocky', 'big'] },
+        { label: '🗼 On the lookout tower', desc: 'tall, wobbly and windy', traits: ['high', 'windy', 'old'] },
+        { label: '🪨 Behind the giant boulder', desc: 'sunny, stony and out of sight', traits: ['rocky', 'hidden', 'sunny'] },
+        { label: '⛰️ In a skinny rock crack', desc: 'tight, rocky and chilly', traits: ['rocky', 'small', 'cold'] }] },
+    { name: 'Lake Lookout',
+      intro: 'The Bandit is cornered at the lake. Find him and get that pizza back!',
+      win: 'You caught the Pizza Bandit! He said sorry and gave the pizza back (with only one bite missing). Case closed!',
+      spots: [
+        { label: '🛶 On the old dock', desc: 'creaky, sunny and breezy', traits: ['old', 'sunny', 'windy'] },
+        { label: '🏠 In the canoe shed', desc: 'dark, silent, and smells like fish', traits: ['dark', 'quiet', 'smelly'] },
+        { label: '🏝️ On the tiny island', desc: 'little, green and hidden away', traits: ['small', 'leafy', 'hidden'] },
+        { label: '🐸 In Stinky Swamp', desc: 'wet, gooey and smelly', traits: ['muddy', 'smelly', 'wet'] }] }
   ];
+  const WITNESSES = ['🦉 Owl hoots', '🦝 Raccoon whispers', '🐿️ Squirrel squeaks', '🦌 Deer says', '🐸 Frog croaks', '🧢 Ranger Rosa says', '🐻 A sleepy bear grumbles', '🐦 Bluejay chirps', '🦊 Fox says', '🐢 Turtle mumbles'];
+
+  function clueQuestion(tid, d, witness) {
+    const tr = TRAITS[tid];
+    const [word, sentence] = tr.words[d];
+    const wrong = shuffle(Object.keys(TRAITS).filter((k) => !isNear(k, tid))).slice(0, 3).map((k) => TRAITS[k]);
+    const quote = esc(sentence);
+    const clue = { icon: tr.icon, text: tr.meaning };
+    if (Math.random() < 0.5) {
+      return {
+        kind: 'Word Clue',
+        html: `<div class="witness">${witness}:</div><div class="quote">“${quote.replace(/\*([^*]+)\*/, '<mark>$1</mark>')}”</div><div class="ask">What does <b>${esc(word)}</b> mean?</div>`,
+        answer: tr.meaning, choices: shuffle([tr.meaning, ...wrong.map((w) => w.meaning)]), clue, small: true
+      };
+    }
+    return {
+      kind: 'Context Clue',
+      html: `<div class="witness">${witness}:</div><div class="quote">“${quote.replace(/\*([^*]+)\*/, '<span class="blank">&nbsp;</span>')}”</div><div class="ask">Which word fits the clue?</div>`,
+      answer: word, choices: shuffle([word, ...wrong.map((w) => w.words[d][0])]), clue, small: true
+    };
+  }
+
+  const ENG_LEVELS = AREAS.map((area) => ({
+    name: area.name, kind: 'Clue', area, story: area.intro,
+    build(d) {
+      const target = pick(area.spots);
+      const who = shuffle(WITNESSES);
+      const list = shuffle(target.traits).map((t, i) => clueQuestion(t, d, who[i]));
+      const label = (s) => `${s.label}: ${s.desc}`;
+      list.push({
+        kind: 'Solve It', final: true, spot: target,
+        html: '🕵️ Check your Clue Notebook! Where is the Pizza Bandit hiding?',
+        answer: label(target), choices: shuffle(area.spots.map(label)), small: true, spotChoices: true
+      });
+      return list;
+    }
+  }));
 
   const SUBJECTS = {
-    english: { title: 'Word Woods', levels: ENG_LEVELS, cheer: ['Wordtastic!', 'You got it!', 'Super reader!', 'Awesome!', 'Nailed it!'] },
+    english: { title: 'Campsite Pizza Mystery', saveId: 'camp', levels: ENG_LEVELS, cheer: ['Great detective work!', 'Word wizard!', 'Sharp eyes!', 'You cracked it!', 'Nailed it!'],
+      intro: 'Matt was camping and about to eat a hot, cheesy pizza... when some random dude in sunglasses snatched it and ran! Talk to the animals, figure out what their words mean, and track down the Pizza Bandit.' },
     math: { title: 'Lost in the Woods', levels: MATH_LEVELS, cheer: ['Clue found!', 'Correct!', 'Right path!', 'Trail master!', 'Nailed it!'],
       intro: "Matt was hiking in the woods when his phone died! Legend says there's a magic phone charger hidden in an abandoned village deep in the forest. Solve math problems to find the way!" }
   };
@@ -582,7 +725,7 @@
   let save = { diff: 0, stars: {} };
   try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
-  const starKey = (subj, i) => `${subj}-${save.diff}-${i}`;
+  const starKey = (subj, i) => `${SUBJECTS[subj].saveId || subj}-${save.diff}-${i}`;
   const starsFor = (subj, i) => save.stars[starKey(subj, i)] || 0;
 
   /* ============================================================
@@ -663,7 +806,10 @@
          [140, 88, 1], [6, 66, 1], [96, 70, .9], [30, 70, .8], [154, 36, .8], [74, 60, .8]]
           .map(([x, y, sz], i) => pine(x, y, sz, i % 2 ? '#3d8a3a' : '#4f9e4a')).join('') +
         village
-      : '<rect x="0" y="0" width="160" height="90" fill="#e6dcff"/>' +
+      : '<rect x="0" y="0" width="160" height="90" fill="#d8f0c4"/>' +
+        '<ellipse cx="146" cy="14" rx="20" ry="11" fill="#8fd3ff" stroke="#22183a" stroke-width=".5"/>' +
+        '<path d="M2 66 L10 52 L18 66 Z" fill="#ff8a1f" stroke="#22183a" stroke-width=".6" stroke-linejoin="round"/>' +
+        '<path d="M8 66 L10 60 L12 66 Z" fill="#22183a"/>' +
         [[8, 30], [24, 14], [120, 52], [140, 78], [100, 10], [60, 86], [150, 40], [40, 60]].map(([x, y]) =>
           `<rect x="${x - .8}" y="${y}" width="1.6" height="6" fill="#7a4a24"/><circle cx="${x}" cy="${y}" r="5" fill="#8fd16f" stroke="#22183a" stroke-width=".5"/>`).join('');
     $('map-bg').innerHTML = scenery +
@@ -696,8 +842,15 @@
     $('map-hint').textContent = allDone
       ? (isMath ? 'You found the legendary charger! Go for 3 stars everywhere!' : 'You finished every stop! Go for 3 stars everywhere!')
       : 'Tap a glowing stop to start!';
-    $('map-story').hidden = !S.intro;
-    $('map-story').innerHTML = S.intro ? `<span class="ph">📵</span><span>${esc(S.intro)}</span>` : '';
+    let intro = S.intro;
+    if (subject === 'english' && current > 0) {
+      intro = allDone
+        ? 'You caught the Pizza Bandit and got the pizza back! Replay any stop: he hides somewhere new every time.'
+        : `The chase is on! Next stop: ${S.levels[current].name}. ${S.levels[current].area.intro}`;
+    }
+    const icon = isMath ? '📵' : '<svg viewBox="0 0 100 120"><use href="#bandit"/></svg>';
+    $('map-story').hidden = !intro;
+    $('map-story').innerHTML = intro ? `<span class="ph">${icon}</span><span>${esc(intro)}</span>` : '';
     show('scr-map');
   }
 
@@ -707,11 +860,13 @@
   let run = null;
   function startLevel(i) {
     const lvl = SUBJECTS[subject].levels[i];
-    run = { level: i, n: 0, hearts: HEARTS, mistakes: 0, used: new Set(), seen: new Set(), q: null, locked: false };
+    run = { level: i, n: 0, hearts: HEARTS, mistakes: 0, used: new Set(), seen: new Set(), q: null, locked: false, clues: [] };
+    run.list = lvl.build ? lvl.build(save.diff) : null;
+    run.total = run.list ? run.list.length : QUESTIONS_PER_LEVEL;
     $('play-title').textContent = `${i + 1}. ${lvl.name}`;
     $('play-story').hidden = !lvl.story;
-    $('play-story').innerHTML = lvl.story ? `<span class="ph">${i === 4 ? '🏚️' : '📵'}</span><span>${esc(lvl.story)}</span>` : '';
-    const goal = subject === 'math' ? (i === SUBJECTS[subject].levels.length - 1 ? 'charger' : 'chest') : 'chest';
+    $('play-story').innerHTML = lvl.story ? `<span class="ph">${subject === 'english' ? '🍕' : i === 4 ? '🏚️' : '📵'}</span><span>${esc(lvl.story)}</span>` : '';
+    const goal = subject === 'math' ? (i === SUBJECTS[subject].levels.length - 1 ? 'charger' : 'chest') : 'pizza';
     $('goal').innerHTML = `<use href="#${goal}"/>`;
     show('scr-play');
     nextQuestion();
@@ -719,6 +874,7 @@
 
   function newQuestion() {
     const lvl = SUBJECTS[subject].levels[run.level];
+    if (run.list) return run.list[run.n];
     for (let tries = 0; tries < 20; tries++) {
       const q = lvl.gen(save.diff, run.used);
       const sig = (q.text || q.html) + '|' + q.answer;
@@ -728,7 +884,7 @@
   }
 
   function drawProgress(hop) {
-    const pct = run.n / QUESTIONS_PER_LEVEL;
+    const pct = run.n / run.total;
     $('trail-fill').style.width = `calc((100% - 84px) * ${pct})`;
     const w = $('walker');
     w.style.left = `calc(30px + (100% - 84px) * ${pct})`;
@@ -740,7 +896,10 @@
     run.q = newQuestion();
     run.locked = false;
     const q = run.q;
-    $('q-kind').textContent = `${q.kind} · ${run.n + 1} of ${QUESTIONS_PER_LEVEL}`;
+    $('q-kind').textContent = run.list
+      ? (q.final ? 'Solve the Mystery' : `${q.kind} · ${run.n + 1} of ${run.total - 1}`)
+      : `${q.kind} · ${run.n + 1} of ${QUESTIONS_PER_LEVEL}`;
+    drawNotebook();
     const t = $('q-text');
     if (q.html) t.innerHTML = q.html; else t.textContent = q.text;
     t.style.fontSize = q.small ? 'clamp(1.1rem, 2.8vw, 1.5rem)' : '';
@@ -748,6 +907,7 @@
     $('q-sub').textContent = q.sub || '';
     const box = $('choices');
     box.innerHTML = '';
+    box.classList.toggle('spots', !!q.spotChoices);
     q.choices.forEach((c, i) => {
       const b = document.createElement('button');
       b.className = 'choice';
@@ -763,6 +923,20 @@
     if (first && !matchMedia('(hover: none)').matches) first.focus({ preventScroll: true });
   }
 
+  function drawNotebook() {
+    const nb = $('notebook');
+    nb.hidden = !run.list;
+    if (!run.list) return;
+    const need = run.total - 1;
+    let html = '🔎 Clue Notebook: the hideout is';
+    for (let i = 0; i < need; i++) {
+      const c = run.clues[i];
+      html += c ? ` <span class="tag">${c.icon} ${esc(c.text)}</span>` : ' <span class="tag empty">?</span>';
+    }
+    nb.innerHTML = html;
+    nb.classList.toggle('solve', !!(run.q && run.q.final && !run.locked));
+  }
+
   function answer(btn) {
     if (run.locked) return;
     const q = run.q, fb = $('feedback');
@@ -772,9 +946,12 @@
       document.querySelectorAll('.choice').forEach((b) => { b.disabled = true; });
       run.n++;
       fb.textContent = pick(SUBJECTS[subject].cheer); fb.className = 'feedback good';
+      if (q.clue) { run.clues.push(q.clue); fb.textContent += ` Clue found: the hideout is ${q.clue.text}.`; }
+      if (q.final) fb.textContent = `Gotcha! The Pizza Bandit was ${q.spot.label.replace(/^\S+\s/, '').toLowerCase()}!`;
+      drawNotebook();
       beep([660, 880]);
       drawProgress(true);
-      if (run.n >= QUESTIONS_PER_LEVEL) setTimeout(finish, 700);
+      if (run.n >= run.total) setTimeout(finish, q.final ? 1600 : 700);
       else { $('btn-next').hidden = false; $('btn-next').focus({ preventScroll: true }); }
     } else {
       btn.classList.add('wrong'); btn.disabled = true;
@@ -787,7 +964,7 @@
         fb.textContent = `The answer was “${q.answer}”.`; fb.className = 'feedback bad';
         setTimeout(finish, 1500);
       } else {
-        fb.textContent = 'Not quite. Try again!'; fb.className = 'feedback bad';
+        fb.textContent = run.q.final ? 'Not there! Check your clues and try again.' : 'Not quite. Try again!'; fb.className = 'feedback bad';
       }
     }
   }
@@ -801,7 +978,13 @@
     $('res-title').textContent = won ? (subject === 'math' && isLast ? 'Charger found!' : `${lvl.name} cleared!`) : 'Out of hearts!';
     $('res-stars').textContent = won ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '💔';
     const mis = `${run.mistakes} mistake${run.mistakes === 1 ? '' : 's'}`;
-    if (subject === 'math') {
+    $('res-bandit').hidden = subject !== 'english';
+    if (subject === 'english') {
+      $('res-title').textContent = won ? (isLast ? 'Case closed!' : `Found him at ${lvl.name}!`) : 'He got away!';
+      $('res-text').textContent = won
+        ? lvl.area.win + (stars === 3 ? ' Perfect detective work!' : '') + (isLast ? '' : ' The next stop is open!')
+        : 'The Pizza Bandit slipped away this time. Try again: he might hide somewhere new!';
+    } else if (subject === 'math') {
       $('res-text').textContent = won
         ? (isLast
           ? (stars === 3 ? 'Perfect! ' : '') + 'Matt found the LEGENDARY PHONE CHARGER in the abandoned village! 🔌 Phone charged to 100%! 🔋' + (stars === 3 ? '' : ` (${mis})`)
