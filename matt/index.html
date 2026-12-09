@@ -125,6 +125,8 @@
   .seg button { border: 0; background: transparent; padding: 7px 16px; font-weight: 800; font-size: .95rem; cursor: pointer; }
   .seg button + button { border-left: 3px solid var(--ink); }
   .seg button.on { background: var(--yellow); }
+  .seg button { padding: 7px 12px; }
+  .diff-note { max-width: 420px; text-align: center; font-size: .8rem; font-weight: 600; opacity: .75; }
   .seg button:focus-visible { outline: 3px solid var(--eng); outline-offset: -4px; }
 
   /* ---------- map ---------- */
@@ -381,10 +383,11 @@
       </button>
     </div>
     <div class="diff">
-      <span class="diff-label">How tricky?</span>
-      <div class="seg" role="group" aria-label="Difficulty">
-        <button data-diff="0">Easy</button><button data-diff="1">Medium</button><button data-diff="2">Hard</button>
+      <span class="diff-label">What grade are you in?</span>
+      <div class="seg" role="group" aria-label="Grade">
+        <button data-grade="0" aria-label="Kindergarten">K</button><button data-grade="1" aria-label="Grade 1">1st</button><button data-grade="2" aria-label="Grade 2">2nd</button><button data-grade="3" aria-label="Grade 3">3rd</button><button data-grade="4" aria-label="Grade 4">4th</button><button data-grade="5" aria-label="Grade 5">5th</button>
       </div>
+      <span class="diff-note">Questions follow the New York State Next Generation Learning Standards taught at Schuylerville Central School, grades K–5.</span>
     </div>
   </div>
 </section>
@@ -454,7 +457,16 @@
   const HEARTS = 3;
 
   /* ============================================================
-     MATH: generated questions
+     GRADES
+     Questions follow the New York State Next Generation Learning
+     Standards (Mathematics and ELA) that Schuylerville Central
+     School teaches in its elementary grades, K through 5.
+     ============================================================ */
+  const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th'];
+  const gradeName = (g) => (g === 0 ? 'Kindergarten' : `Grade ${g}`);
+
+  /* ============================================================
+     CHOICE HELPERS
      ============================================================ */
   // Wrong answers close to the right one, all different and not negative.
   function numberChoices(ans, spread) {
@@ -469,72 +481,270 @@
     while (set.size < 4) set.add(ans + 10 + k++);
     return shuffle([...set]).map(String);
   }
-  const OBJECTS = ['🍎', '⭐', '🐟', '🎈', '🍪', '🌸'];
-  function dots(n, emoji) { return n <= 12 ? Array.from({ length: n }, () => emoji).join('') : ''; }
-
+  // Right answer plus the first three different wrong ones (padded if needed).
+  function strChoices(ans, wrongs, pad) {
+    const set = new Set([String(ans)]);
+    for (const w of shuffle(wrongs.map(String))) { if (set.size >= 4) break; set.add(w); }
+    let k = 1;
+    while (set.size < 4) set.add(String(pad ? pad(k) : ans + '' + k)), k++;
+    return shuffle([...set]);
+  }
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+  const frac = (n, d) => { const g = gcd(n, d) || 1; return `${n / g}/${d / g}`; };
+  // fraction choices, dropping any wrong answer worth the same as the right one
+  function fracChoices([n, d], wrongs) {
+    const val = n / d;
+    const w = wrongs.filter(([a, b]) => b > 0 && a > 0 && Math.abs(a / b - val) > 1e-9).map(([a, b]) => frac(a, b));
+    return strChoices(frac(n, d), w, (k) => frac(n + k, d));
+  }
+  const OBJECTS = ['🌲', '🍄', '🌰', '🍂', '🪨', '🐿️', '🐾', '🦉'];
+  function dots(n, emoji) { return n <= 20 ? Array.from({ length: n }, () => emoji).join('') : ''; }
   const NAMES = ['Matt', 'Ava', 'Leo', 'Mia', 'Sam', 'Zoe', 'Ben', 'Lily'];
-  const MATH_LEVELS = [
-    {
-      name: 'Dead Phone Trailhead', kind: 'Addition',
-      story: 'Uh oh! Matt\'s phone just died in the middle of the woods. An old trail sign has numbers carved into it. Add them up to pick the right path!',
-      gen(d) {
-        const max = [10, 50, 500][d];
-        const a = rand(d ? 5 : 1, max), b = rand(d ? 5 : 1, max);
-        const e = pick(['🌲', '🍄', '🌰', '🍂', '🪨', '🐿️']);
-        return { text: `${a} + ${b} = ?`, visual: d === 0 ? dots(a, e) + ' + ' + dots(b, e) : '', answer: String(a + b), choices: numberChoices(a + b, d ? 10 : 1) };
-      }
-    },
-    {
-      name: 'Crooked Creek', kind: 'Subtraction',
-      story: 'A rushing creek blocks the trail! Some stepping stones have washed away. Subtract to find the safe way across.',
-      gen(d) {
-        const max = [10, 60, 900][d];
-        let a = rand(d ? 10 : 2, max), b = rand(1, a - 1);
-        return { text: `${a} − ${b} = ?`, sub: d === 0 ? `${a} stepping stones, ${b} washed away` : '', answer: String(a - b), choices: numberChoices(a - b, d ? 10 : 1) };
-      }
-    },
-    {
-      name: 'Owl Hollow', kind: 'Multiplication',
-      story: 'A wise old owl hoots: "Whooo wants to find the charger? Multiply my riddles and follow the footprints!"',
-      gen(d) {
-        const [ma, mb] = [[5, 5], [10, 10], [12, 25]][d];
-        const a = rand(2, ma), b = rand(2, mb);
-        const e = pick(['🐾', '🌲', '🍄', '🌰']);
-        const visual = d === 0 ? Array.from({ length: a }, () => '<span>' + dots(b, e) + '</span>').join('') : '';
-        return { text: `${a} × ${b} = ?`, sub: d === 0 ? `${a} groups of ${b}` : '', visual, answer: String(a * b), choices: numberChoices(a * b, a) };
-      }
-    },
-    {
-      name: 'Foggy Fork', kind: 'Division',
-      story: 'Thick fog rolls in and the trail splits! A torn old map says the village is that way... divide to read the directions.',
-      gen(d) {
-        const [ma, mb] = [[5, 5], [10, 10], [12, 20]][d];
-        const b = rand(2, ma), q = rand(2, mb), a = b * q;
-        return { text: `${a} ÷ ${b} = ?`, sub: d === 0 ? `Share ${a} into ${b} equal groups` : '', answer: String(q), choices: numberChoices(q, 2) };
-      }
-    },
-    {
-      name: 'Abandoned Village', kind: 'Word Problem',
-      story: 'Matt made it to the creepy abandoned village! Somewhere here is the LEGENDARY PHONE CHARGER. Solve the riddles to find it!',
-      gen(d) {
-        const n = pick(NAMES);
-        const types = [
-          () => { const a = rand(2, [9, 40, 300][d]), b = rand(2, [9, 40, 300][d]);
-            return { text: `Matt finds ${a} old keys in the village well and ${b} more under a doormat. How many keys does he have now?`, ans: a + b, spread: 10 }; },
-          () => { const a = rand([6, 20, 120][d], [15, 80, 900][d]), b = rand(1, a - 2);
-            return { text: `The old general store has ${a} dusty boxes. Matt already checked ${b} of them. How many boxes are left to search?`, ans: a - b, spread: 10 }; },
-          () => { const a = rand(2, [4, 8, 12][d]), b = rand(2, [5, 10, 15][d]);
-            return { text: `There are ${a} empty houses with ${b} windows on each one. How many windows can Matt peek through?`, ans: a * b, spread: b }; },
-          () => { const b = rand(2, [4, 8, 12][d]), q = rand(2, [5, 10, 15][d]);
-            return { text: `Matt and ${n} split ${b * q} trail-mix nuggets equally into ${b} piles. How many nuggets are in each pile?`, ans: q, spread: 2 }; },
-        ];
-        if (d === 2) types.push(() => { const p = rand(2, 9), c = rand(3, 8), m = rand(p * c + 1, p * c + 30);
-          return { text: `A rusty vending machine sells flashlight batteries for $${p} each. Matt buys ${c} and pays with $${m}. How much change does he get?`, ans: m - p * c, spread: p }; });
-        const t = pick(d === 0 ? types.slice(0, 3) : types)();
-        return { text: t.text, answer: String(t.ans), choices: numberChoices(t.ans, t.spread), small: true };
-      }
-    }
+  const num = (text, ans, spread, extra) => Object.assign({ text, answer: String(ans), choices: numberChoices(ans, spread) }, extra || {});
+  const story = (text, ans, spread) => num(text, ans, spread, { small: true });
+
+  /* ============================================================
+     MATH: the five trail stops stay the same, the skills at each
+     stop change with the grade.
+     ============================================================ */
+  const MATH_STOPS = [
+    { name: 'Dead Phone Trailhead', story: 'Uh oh! Matt\'s phone just died in the middle of the woods. An old trail sign has math puzzles carved into it. Solve them to pick the right path!' },
+    { name: 'Crooked Creek', story: 'A rushing creek blocks the trail! The stepping stones have numbers scratched on them. Solve each one to find the safe way across.' },
+    { name: 'Owl Hollow', story: 'A wise old owl hoots: "Whooo wants to find the charger? Solve my riddles and follow the footprints!"' },
+    { name: 'Foggy Fork', story: 'Thick fog rolls in and the trail splits! A torn old map says the village is that way... solve the math to read the directions.' },
+    { name: 'Abandoned Village', story: 'Matt made it to the creepy abandoned village! Somewhere here is the LEGENDARY PHONE CHARGER. Solve the riddles to find it!' }
   ];
+
+  const MATH_GRADES = [
+    // ---------- Kindergarten (K.CC, K.OA) ----------
+    [
+      { kind: 'Counting to 20', gen() {
+        const n = rand(3, 18), e = pick(OBJECTS);
+        return num(`How many ${e} do you see?`, n, 1, { visual: dots(n, e) });
+      } },
+      { kind: 'Adding within 10', gen() {
+        const a = rand(1, 8), b = rand(1, 10 - a), e = pick(OBJECTS);
+        return num(`${a} + ${b} = ?`, a + b, 1, { visual: dots(a, e) + ' + ' + dots(b, e) });
+      } },
+      { kind: 'Taking Away within 10', gen() {
+        const a = rand(2, 10), b = rand(1, a - 1), e = pick(OBJECTS);
+        return num(`${a} − ${b} = ?`, a - b, 1, { visual: dots(a, e), sub: `${a} ${e}, ${b} run away` });
+      } },
+      { kind: 'Making 10', gen() {
+        const a = rand(1, 9), e = pick(OBJECTS);
+        return num(`${a} + ? = 10`, 10 - a, 1, { visual: dots(a, e) + dots(10 - a, '⬜'), sub: 'How many more make 10?' });
+      } },
+      { kind: 'Story Problems', gen() {
+        const n = pick(NAMES);
+        return pick([
+          () => { const a = rand(1, 6), b = rand(1, 10 - a); return story(`Matt sees ${a} frogs. Then ${b} more frogs hop over. How many frogs now?`, a + b, 1); },
+          () => { const a = rand(3, 10), b = rand(1, a - 1); return story(`There are ${a} apples on a tree. ${b} fall down. How many are still on the tree?`, a - b, 1); },
+          () => { const a = rand(1, 5), b = rand(1, 5); return story(`${n} finds ${a} red leaves and ${b} yellow leaves. How many leaves in all?`, a + b, 1); }
+        ])();
+      } }
+    ],
+    // ---------- Grade 1 (1.OA, 1.NBT) ----------
+    [
+      { kind: 'Adding within 20', gen() {
+        const a = rand(2, 12), b = rand(2, 20 - a);
+        return num(`${a} + ${b} = ?`, a + b, 1);
+      } },
+      { kind: 'Subtracting within 20', gen() {
+        const a = rand(8, 20), b = rand(1, a - 1);
+        return num(`${a} − ${b} = ?`, a - b, 1);
+      } },
+      { kind: 'Missing Numbers', gen() {
+        return pick([
+          () => { const a = rand(1, 12), c = rand(a + 1, 20); return num(`${a} + ? = ${c}`, c - a, 1); },
+          () => { const b = rand(1, 9), c = rand(1, 10); return num(`? − ${b} = ${c}`, b + c, 1); },
+          () => { const a = rand(6, 20), c = rand(1, a - 1); return num(`${a} − ? = ${c}`, a - c, 1); }
+        ])();
+      } },
+      { kind: 'Tens and Ones', gen() {
+        return pick([
+          () => { const t = rand(1, 9), o = rand(0, 9), n = t * 10 + o;
+            return { text: `What number has ${t} tens and ${o} ones?`, answer: String(n), choices: strChoices(n, [o * 10 + t, n + 10, n + 1, n - 1, t + o]), small: true }; },
+          () => { const n = rand(10, 89); return num(`What is 10 more than ${n}?`, n + 10, 1, { small: true }); },
+          () => { const n = rand(20, 99); return num(`What is 10 less than ${n}?`, n - 10, 1, { small: true }); },
+          () => { const t = rand(1, 8) * 10, b = rand(1, 9) * 10; return num(`${t} + ${b} = ?`, t + b, 10); }
+        ])();
+      } },
+      { kind: 'Story Problems', gen() {
+        const n = pick(NAMES);
+        return pick([
+          () => { const a = rand(2, 6), b = rand(2, 6), c = rand(2, 6); return story(`Matt picks up ${a} acorns, ${b} pinecones and ${c} rocks. How many things does he have in all?`, a + b + c, 1); },
+          () => { const a = rand(9, 20), b = rand(2, a - 2); return story(`${n} had ${a} trail-mix nuggets and ate ${b}. How many are left?`, a - b, 1); },
+          () => { const a = rand(3, 9), b = rand(a + 2, 18); return story(`Matt has ${a} stickers. ${n} has ${b}. How many more stickers does ${n} have?`, b - a, 1); }
+        ])();
+      } }
+    ],
+    // ---------- Grade 2 (2.OA, 2.NBT, 2.MD) ----------
+    [
+      { kind: 'Adding within 100', gen() {
+        const a = rand(11, 79), b = rand(11, 99 - a);
+        return num(`${a} + ${b} = ?`, a + b, 10);
+      } },
+      { kind: 'Subtracting within 100', gen() {
+        const a = rand(30, 99), b = rand(11, a - 5);
+        return num(`${a} − ${b} = ?`, a - b, 10);
+      } },
+      { kind: 'Place Value to 1,000', gen() {
+        const h = rand(1, 9), t = rand(0, 9), o = rand(0, 9), n = h * 100 + t * 10 + o;
+        return pick([
+          () => ({ text: `${h} hundreds, ${t} tens and ${o} ones = ?`, answer: String(n), choices: strChoices(n, [h * 100 + o * 10 + t, o * 100 + t * 10 + h, n + 100, n + 10, n - 10]), small: true }),
+          () => ({ text: `What digit is in the tens place of ${n}?`, answer: String(t), choices: strChoices(t, [h, o, (t + 1) % 10, (t + 5) % 10, (t + 3) % 10]), small: true }),
+          () => num(`What is 100 more than ${n}?`, n + 100, 10, { small: true }),
+          () => num(`What is 10 less than ${n}?`, n - 10 >= 0 ? n - 10 : n, 1, { small: true })
+        ])();
+      } },
+      { kind: 'Equal Groups', gen() {
+        const r = rand(2, 5), c = rand(2, 5), e = pick(OBJECTS);
+        const visual = Array.from({ length: r }, () => '<span>' + dots(c, e) + '</span>').join('');
+        return num(`${Array(r).fill(c).join(' + ')} = ?`, r * c, c, { visual, sub: `${r} rows of ${c}` });
+      } },
+      { kind: 'Money & Story Problems', gen() {
+        const n = pick(NAMES);
+        return pick([
+          () => { const q = rand(0, 3), d = rand(1, 4), k = rand(0, 3), total = q * 25 + d * 10 + k * 5;
+            return story(`Matt finds an old jar with ${q} quarter${q === 1 ? '' : 's'}, ${d} dime${d === 1 ? '' : 's'} and ${k} nickel${k === 1 ? '' : 's'}. How many cents is that?`, total, 5); },
+          () => { const a = rand(20, 60), b = rand(10, 39); return story(`${n} counted ${a} birds on the Hudson River and ${b} more at Fort Hardy Park. How many birds in all?`, a + b, 10); },
+          () => { const a = rand(40, 99), b = rand(12, a - 10); return story(`The old general store has ${a} dusty boxes. Matt already checked ${b}. How many boxes are left?`, a - b, 10); }
+        ])();
+      } }
+    ],
+    // ---------- Grade 3 (3.OA, 3.NBT, 3.NF, 3.MD) ----------
+    [
+      { kind: 'Multiplication', gen() {
+        const a = rand(2, 10), b = rand(2, 10);
+        return num(`${a} × ${b} = ?`, a * b, a);
+      } },
+      { kind: 'Division', gen() {
+        const b = rand(2, 10), q = rand(2, 10);
+        return num(`${b * q} ÷ ${b} = ?`, q, 2);
+      } },
+      { kind: 'Rounding & 3-Digit Math', gen() {
+        return pick([
+          () => { const n = rand(11, 989), r = Math.round(n / 10) * 10; return { text: `Round ${n} to the nearest 10.`, answer: String(r), choices: strChoices(r, [r + 10, r - 10, Math.round(n / 100) * 100, n]), small: true }; },
+          () => { const n = rand(101, 949), r = Math.round(n / 100) * 100; return { text: `Round ${n} to the nearest 100.`, answer: String(r), choices: strChoices(r, [r + 100, r - 100, Math.round(n / 10) * 10, n]), small: true }; },
+          () => { const a = rand(100, 600), b = rand(100, 399); return num(`${a} + ${b} = ?`, a + b, 100); },
+          () => { const a = rand(300, 999), b = rand(100, a - 50); return num(`${a} − ${b} = ?`, a - b, 100); }
+        ])();
+      } },
+      { kind: 'Fractions', gen() {
+        return pick([
+          () => { const d = rand(2, 8), n = rand(1, d - 1);
+            return { text: 'What fraction is shaded blue?', visual: '🟦'.repeat(n) + '⬜'.repeat(d - n), answer: `${n}/${d}`,
+              choices: strChoices(`${n}/${d}`, [`${d - n}/${d}`, `${n}/${d - n}`, `${d}/${n}`, `${n + 1}/${d}`, `1/${d}`]) }; },
+          () => { const d = rand(5, 8), ns = shuffle(Array.from({ length: d - 1 }, (_, i) => i + 1)).slice(0, 4), best = Math.max(...ns);
+            return { text: 'Which fraction is the greatest?', answer: `${best}/${d}`, choices: shuffle(ns.map((x) => `${x}/${d}`)) }; },
+          () => { const n = rand(1, 2), ds = shuffle([3, 4, 6, 8, 10, 12].filter((x) => x > n)).slice(0, 4), best = Math.min(...ds);
+            return { text: 'Which fraction is the greatest?', sub: 'Hint: bigger pieces come from fewer parts!', answer: `${n}/${best}`, choices: shuffle(ds.map((x) => `${n}/${x}`)) }; }
+        ])();
+      } },
+      { kind: 'Area & Two-Step Problems', gen() {
+        const n = pick(NAMES);
+        return pick([
+          () => { const l = rand(3, 10), w = rand(2, 9); return story(`An old cabin floor is ${l} feet long and ${w} feet wide. What is its area in square feet?`, l * w, w); },
+          () => { const l = rand(3, 12), w = rand(2, 9); return story(`A garden fence goes around a rectangle ${l} feet by ${w} feet. What is the perimeter in feet?`, 2 * (l + w), 2); },
+          () => { const p = rand(2, 9), c = rand(2, 6), m = rand(p * c + 1, p * c + 25); return story(`A rusty vending machine sells batteries for $${p} each. Matt buys ${c} and pays with $${m}. How much change does he get?`, m - p * c, p); },
+          () => { const a = rand(3, 8), b = rand(3, 9), c = rand(2, 9); return story(`${n} packs ${a} bags with ${b} granola bars in each, then eats ${c}. How many bars are left?`, a * b - c, b); }
+        ])();
+      } }
+    ],
+    // ---------- Grade 4 (4.OA, 4.NBT, 4.NF, 4.MD) ----------
+    [
+      { kind: 'Multi-Digit Multiplication', gen() {
+        return pick([
+          () => { const a = rand(100, 999), b = rand(2, 9); return num(`${a} × ${b} = ?`, a * b, 10); },
+          () => { const a = rand(11, 49), b = rand(11, 49); return num(`${a} × ${b} = ?`, a * b, 10); }
+        ])();
+      } },
+      { kind: 'Division with Remainders', gen() {
+        const b = rand(3, 9), q = rand(12, 150), r = rand(1, b - 1), a = b * q + r, ans = `${q} R ${r}`;
+        return { text: `${a} ÷ ${b} = ?`, answer: ans,
+          choices: strChoices(ans, [`${q + 1} R ${r}`, `${q - 1} R ${r}`, `${q} R ${r === b - 1 ? r - 1 : r + 1}`, `${q + 10} R ${r}`]) };
+      } },
+      { kind: 'Factors, Multiples & Primes', gen() {
+        return pick([
+          () => { const N = pick([12, 18, 20, 24, 30, 36, 40, 42, 48, 54, 56, 60, 72]);
+            const f = pick(Array.from({ length: N / 2 - 1 }, (_, i) => i + 2).filter((x) => N % x === 0));
+            const non = shuffle(Array.from({ length: 13 }, (_, i) => i + 2).filter((x) => N % x !== 0));
+            return { text: `Which number is a factor of ${N}?`, answer: String(f), choices: strChoices(f, non.slice(0, 3)), small: true }; },
+          () => { const k = rand(3, 9), m = k * rand(3, 9);
+            const non = shuffle([m + 1, m - 1, m + 2, m + k - 1, m - k + 1].filter((x) => x % k !== 0 && x > 0));
+            return { text: `Which number is a multiple of ${k}?`, answer: String(m), choices: strChoices(m, non.slice(0, 3)), small: true }; },
+          () => { const p = pick([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]);
+            const c = shuffle([9, 15, 21, 25, 27, 33, 35, 39, 45, 49, 51, 57, 63, 65, 69, 77, 81, 85, 87, 91]).slice(0, 3);
+            return { text: 'Which number is prime?', answer: String(p), choices: strChoices(p, c), small: true }; }
+        ])();
+      } },
+      { kind: 'Fractions & Decimals', gen() {
+        return pick([
+          () => { const [n, d] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [1, 6]]), k = rand(2, 5);
+            return num(`${n}/${d} = ?/${d * k}`, n * k, 1); },
+          () => { const d = rand(5, 12), a = rand(1, d - 2), b = rand(1, d - 1 - a), s = a + b;
+            return { text: `${a}/${d} + ${b}/${d} = ?`, answer: `${s}/${d}`, choices: strChoices(`${s}/${d}`, [`${s}/${d * 2}`, `${s + 1}/${d}`, `${s > 1 ? s - 1 : s + 2}/${d}`, `${a * b}/${d}`]) }; },
+          () => { const n = rand(1, 9);
+            return { text: `0.${n} = ?`, answer: `${n}/10`, choices: strChoices(`${n}/10`, [`${n}/100`, `${10 - n}/10`, `${n}/1`, `1/${n + 1}`]) }; },
+          () => { const n = rand(11, 99);
+            return { text: `0.${n} = ?`, answer: `${n}/100`, choices: strChoices(`${n}/100`, [`${n}/10`, `${n}/1000`, `${100 - n}/100`]) }; }
+        ])();
+      } },
+      { kind: 'Measurement & Multi-Step', gen() {
+        const n = pick(NAMES);
+        return pick([
+          () => { const [big, small, r] = pick([['feet', 'inches', 12], ['yards', 'feet', 3], ['hours', 'minutes', 60], ['minutes', 'seconds', 60], ['kilograms', 'grams', 1000], ['meters', 'centimeters', 100], ['pounds', 'ounces', 16]]);
+            const k = rand(2, 9); return story(`How many ${small} are in ${k} ${big}?`, k * r, r); },
+          () => { const a = rand(3, 9), b = rand(12, 30), c = rand(10, 60); return story(`Matt searches ${a} houses with ${b} windows each, then ${c} more windows in the barn. How many windows did he check?`, a * b + c, 10); },
+          () => { const t = rand(4, 9), e = rand(3, 8); return story(`${n} hikes ${t} miles a day for ${e} days, then 7 more miles. How many miles in all?`, t * e + 7, t); }
+        ])();
+      } }
+    ],
+    // ---------- Grade 5 (5.OA, 5.NBT, 5.NF, 5.MD) ----------
+    [
+      { kind: 'Multi-Digit Multiplication', gen() {
+        const a = rand(102, 999), b = rand(11, 99);
+        return num(`${a} × ${b} = ?`, a * b, 100);
+      } },
+      { kind: 'Long Division', gen() {
+        const b = rand(11, 40), q = rand(21, Math.min(250, Math.floor(9999 / b))), a = b * q;
+        return num(`${a} ÷ ${b} = ?`, q, 10);
+      } },
+      { kind: 'Decimals', gen() {
+        const f = (th) => String(+(th / 1000).toFixed(3));   // th = value in thousandths
+        return pick([
+          () => { const a = rand(100, 999) * 10, b = rand(100, 999) * 10, s = a + b;
+            return { text: `${f(a)} + ${f(b)} = ?`, answer: f(s), choices: strChoices(f(s), [f(s + 100), f(s - 100), f(s + 1000), f(s + 10), f(s - 10)]) }; },
+          () => { const a = rand(500, 999) * 10, b = rand(100, 499) * 10, s = a - b;
+            return { text: `${f(a)} − ${f(b)} = ?`, answer: f(s), choices: strChoices(f(s), [f(s + 100), f(s - 100), f(s + 1000), f(s + 10), f(s - 10)]) }; },
+          () => { const a = rand(101, 999) * 10, k = pick([10, 100]), s = a * k;
+            return { text: `${f(a)} × ${k} = ?`, answer: f(s), choices: strChoices(f(s), [f(k === 10 ? a * 100 : a * 10), f(a), f(a * 1000)]) }; }
+        ])();
+      } },
+      { kind: 'Fractions', gen() {
+        return pick([
+          () => { const [d1, d2] = pick([[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [2, 7], [3, 8], [4, 6], [2, 6]]);
+            const a = rand(1, d1 - 1), c = rand(1, d2 - 1), n = a * d2 + c * d1, d = d1 * d2;
+            return { text: `${a}/${d1} + ${c}/${d2} = ?`, answer: frac(n, d), choices: fracChoices([n, d], [[a + c, d1 + d2], [a + c, d], [n + d2, d], [n - 1, d]]) }; },
+          () => { const [d1, d2] = pick([[2, 3], [2, 5], [3, 4], [2, 6], [4, 5], [3, 6]]);
+            const a = d1 - 1, c = 1, n = a * d2 - c * d1, d = d1 * d2;
+            if (n <= 0) return { text: `3/4 − 1/2 = ?`, answer: '1/4', choices: strChoices('1/4', ['2/2', '1/2', '2/4']) };
+            return { text: `${a}/${d1} − ${c}/${d2} = ?`, answer: frac(n, d), choices: fracChoices([n, d], [[a - c, Math.abs(d1 - d2) || 1], [a - c, d], [n + 1, d], [n + d1, d]]) }; },
+          () => { const w = rand(2, 6), [n, d] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 8]]);
+            return { text: `${w} × ${n}/${d} = ?`, answer: frac(w * n, d), choices: fracChoices([w * n, d], [[n, w * d], [w + n, d], [w * n, d * w * 2], [w * n + 1, d]]) }; }
+        ])();
+      } },
+      { kind: 'Expressions & Volume', gen() {
+        return pick([
+          () => { const a = rand(2, 9), b = rand(2, 9), c = rand(2, 9); return num(`(${a} + ${b}) × ${c} = ?`, (a + b) * c, c); },
+          () => { const a = rand(2, 20), b = rand(2, 9), c = rand(2, 9); return { text: `${a} + ${b} × ${c} = ?`, answer: String(a + b * c), choices: strChoices(a + b * c, [(a + b) * c, a + b * c + 1, a + b * c - b, a * b + c]) }; },
+          () => { const a = rand(3, 9), b = rand(6, 12), c = rand(1, 5); return num(`${a} × (${b} − ${c}) = ?`, a * (b - c), a); },
+          () => { const l = rand(2, 9), w = rand(2, 6), h = rand(2, 6); return story(`A treasure box is ${l} cm long, ${w} cm wide and ${h} cm tall. What is its volume in cubic centimeters?`, l * w * h, l * w); }
+        ])();
+      } }
+    ]
+  ];
+
 
   /* ============================================================
      ENGLISH: The Campsite Pizza Mystery
@@ -546,36 +756,47 @@
      clues to pick the right hiding spot.
      ============================================================ */
   // meaning: plain-words definition (also what goes in the notebook)
-  // words: [easy, medium, hard] = [word, sentence with *word* and a context clue]
+  // words: [word, sentence with *word* and a context clue]
+  // grades: which word each grade gets, K through 5 (default [0, 0, 1, 1, 2, 2]):
+  // simple everyday words for K-1, grade-level vocabulary after that
   const TRAITS = {
     high: { icon: '⬆️', meaning: 'high up', words: [
       ['tall', 'The hideout is somewhere *tall*. You have to look way, way up to see it.'],
       ['towering', 'The hideout is somewhere *towering*. It rises far above everything around it.'],
-      ['lofty', 'The hideout is somewhere *lofty*. From up there, the campers look as small as ants.']] },
+      ['lofty', 'The hideout is somewhere *lofty*. From up there, the campers look as small as ants.'],
+      ['tall', 'The hideout is *tall*. Look up, up, up!'],
+      ['elevated', 'The hideout is *elevated*, raised up far above the ground.']], grades: [3, 0, 1, 4, 2, 2] },
     wet: { icon: '💧', meaning: 'wet', words: [
       ['soggy', 'The hideout is *soggy*, like a sponge left out in the rain.'],
       ['damp', 'The hideout is *damp*. His socks got a little wet just from standing there.'],
-      ['saturated', 'The hideout is *saturated*. Everything there is soaked through with water.']] },
+      ['saturated', 'The hideout is *saturated*. Everything there is soaked through with water.'],
+      ['drippy', 'The hideout is *drippy*. Drip, drop, drip!'],
+      ['drenched', 'The hideout is *drenched*, soaked through from the big storm.']], grades: [3, 0, 1, 4, 2, 2] },
     dark: { icon: '🌑', meaning: 'dark', words: [
       ['dim', 'The hideout is *dim*. You would need a flashlight to see in there.'],
       ['gloomy', 'The hideout is *gloomy*. Hardly any light gets in.'],
-      ['murky', 'The hideout is *murky*. It is so shadowy you can barely see your own hand.']] },
+      ['murky', 'The hideout is *murky*. It is so shadowy you can barely see your own hand.'],
+      ['shady', 'The hideout is *shady*. The sun cannot get in.'],
+      ['shadowy', 'The hideout is *shadowy*, full of shadows from the thick trees.']], grades: [3, 0, 1, 4, 2, 2] },
     rocky: { icon: '🪨', meaning: 'full of rocks', words: [
       ['stony', 'The hideout is *stony*. There are rocks and pebbles everywhere.'],
       ['rugged', 'The hideout is *rugged*, all bumpy and covered in big rocks.'],
-      ['craggy', 'The hideout is *craggy*, with sharp, rough cliffs of stone.']] },
+      ['craggy', 'The hideout is *craggy*, with sharp, rough cliffs of stone.'],
+      ['pebbly', 'The hideout is *pebbly*. Little round stones crunch under your feet.']], grades: [0, 0, 3, 1, 2, 2] },
     leafy: { icon: '🌿', meaning: 'full of green plants', words: [
       ['leafy', 'The hideout is *leafy*. Green leaves cover every branch.'],
       ['lush', 'The hideout is *lush*, thick with plants growing everywhere.'],
-      ['verdant', 'The hideout is *verdant*. Everything there is green, green, green!']] },
+      ['verdant', 'The hideout is *verdant*. Everything there is green, green, green!'],
+      ['bushy', 'The hideout is *bushy*, full of thick green shrubs.']], grades: [0, 0, 3, 1, 1, 2] },
     cold: { icon: '❄️', meaning: 'cold', words: [
       ['chilly', 'The hideout is *chilly*. He was shivering and wishing for a jacket.'],
       ['frosty', 'The hideout is *frosty*. His breath made little clouds in the air.'],
-      ['frigid', 'The hideout is *frigid*, so cold his teeth were chattering.']] },
+      ['frigid', 'The hideout is *frigid*, so cold his teeth were chattering.'],
+      ['icy', 'The hideout is *icy*. Brrr! His nose turned red.']], grades: [0, 0, 3, 1, 2, 2] },
     smelly: { icon: '👃', meaning: 'bad-smelling', words: [
       ['stinky', 'The hideout is *stinky*. Everyone who walks by holds their nose.'],
       ['foul', 'The hideout smells *foul*, like old garbage and rotten eggs.'],
-      ['putrid', 'The hideout is *putrid*. The rotten smell makes your eyes water.']] },
+      ['putrid', 'The hideout is *putrid*. The rotten smell makes your eyes water.']], grades: [0, 0, 0, 1, 1, 2] },
     quiet: { icon: '🤫', meaning: 'quiet and calm', words: [
       ['silent', 'The hideout is *silent*. You cannot hear a single sound there.'],
       ['hushed', 'The hideout is *hushed*, as quiet as a library.'],
@@ -583,11 +804,12 @@
     noisy: { icon: '🔊', meaning: 'very loud', words: [
       ['booming', 'The hideout is *booming*. He had to cover his ears because of the sound.'],
       ['thunderous', 'The hideout is *thunderous*. Nobody can hear you over the noise.'],
-      ['deafening', 'The hideout is *deafening*. It is so loud you could not hear yourself shout.']] },
+      ['deafening', 'The hideout is *deafening*. It is so loud you could not hear yourself shout.'],
+      ['roaring', 'The hideout is *roaring*. It sounds like a giant lion!']], grades: [0, 0, 3, 1, 2, 2] },
     hidden: { icon: '🙈', meaning: 'hard to find', words: [
       ['secret', 'The hideout is *secret*. Almost nobody knows it is there.'],
       ['concealed', 'The hideout is *concealed*, tucked away where nobody can see it.'],
-      ['secluded', 'The hideout is *secluded*, far from where people go and hard to find.']] },
+      ['secluded', 'The hideout is *secluded*, far from where people go and hard to find.']], grades: [0, 0, 0, 1, 1, 2] },
     small: { icon: '🤏', meaning: 'small and tight', words: [
       ['tiny', 'The hideout is *tiny*. He had to squeeze himself in.'],
       ['cramped', 'The hideout is *cramped*. There is barely room to wiggle.'],
@@ -595,7 +817,8 @@
     big: { icon: '🏟️', meaning: 'big with lots of room', words: [
       ['huge', 'The hideout is *huge*. A whole team could fit in there.'],
       ['vast', 'The hideout is *vast*. It goes on and on, with tons of space.'],
-      ['spacious', 'The hideout is *spacious*, with more than enough room to stretch out.']] },
+      ['spacious', 'The hideout is *spacious*, with more than enough room to stretch out.'],
+      ['roomy', 'The hideout is *roomy*. There is lots of space to move around.']], grades: [0, 0, 3, 1, 2, 2] },
     prickly: { icon: '🌵', meaning: 'sharp and pointy', words: [
       ['prickly', 'The hideout is *prickly*. Ouch! Little points poked his arms.'],
       ['thorny', 'The hideout is *thorny*, full of sharp points that snag your shirt.'],
@@ -603,11 +826,13 @@
     sunny: { icon: '☀️', meaning: 'bright and sunny', words: [
       ['bright', 'The hideout is *bright*. He needed sunglasses there.'],
       ['dazzling', 'The hideout is *dazzling*. The sunshine there made him squint.'],
-      ['radiant', 'The hideout is *radiant*, glowing with warm sunlight.']] },
+      ['radiant', 'The hideout is *radiant*, glowing with warm sunlight.'],
+      ['glowing', 'The hideout is *glowing* with sunshine all day long.']], grades: [0, 0, 3, 1, 1, 2] },
     hot: { icon: '🔥', meaning: 'very warm', words: [
       ['toasty', 'The hideout is *toasty*. He was as warm as a muffin in an oven.'],
       ['sweltering', 'The hideout is *sweltering*. He was sweating buckets.'],
-      ['scorching', 'The hideout is *scorching*. The ground is too hot to touch with bare feet.']] },
+      ['scorching', 'The hideout is *scorching*. The ground is too hot to touch with bare feet.'],
+      ['steamy', 'The hideout is *steamy*, hot and sticky like a bathroom after a bath.']], grades: [0, 0, 3, 1, 2, 2] },
     sandy: { icon: '🏖️', meaning: 'covered in sand', words: [
       ['gritty', 'The hideout is *gritty*. Little bits of sand got stuck between his toes.'],
       ['grainy', 'The hideout is *grainy*. The ground is made of millions of tiny bits, like a beach.'],
@@ -627,6 +852,7 @@
   };
   // meanings close enough to confuse; never offered as each other's wrong answers
   const NEAR = [['wet', 'muddy'], ['dark', 'hidden'], ['quiet', 'hidden'], ['small', 'hidden'], ['leafy', 'hidden'], ['cold', 'windy'], ['hot', 'sunny'], ['sandy', 'rocky']];
+  const wordFor = (tr, g) => tr.words[(tr.grades || [0, 0, 1, 1, 2, 2])[g]];
   const isNear = (a, b) => a === b || NEAR.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
   // Each spot's traits must not all appear in another spot of the same
@@ -677,7 +903,7 @@
 
   function clueQuestion(tid, d, witness) {
     const tr = TRAITS[tid];
-    const [word, sentence] = tr.words[d];
+    const [word, sentence] = wordFor(tr, d);
     const wrong = shuffle(Object.keys(TRAITS).filter((k) => !isNear(k, tid))).slice(0, 3).map((k) => TRAITS[k]);
     const quote = esc(sentence);
     const clue = { icon: tr.icon, text: tr.meaning };
@@ -691,7 +917,7 @@
     return {
       kind: 'Context Clue',
       html: `<div class="witness">${witness}:</div><div class="quote">“${quote.replace(/\*([^*]+)\*/, '<span class="blank">&nbsp;</span>')}”</div><div class="ask">Which word fits the clue?</div>`,
-      answer: word, choices: shuffle([word, ...wrong.map((w) => w.words[d][0])]), clue, small: true
+      answer: word, choices: shuffle([word, ...wrong.map((w) => wordFor(w, d)[0])]), clue, small: true
     };
   }
 
@@ -714,7 +940,7 @@
   const SUBJECTS = {
     english: { title: 'Campsite Pizza Mystery', saveId: 'camp', levels: ENG_LEVELS, cheer: ['Great detective work!', 'Word wizard!', 'Sharp eyes!', 'You cracked it!', 'Nailed it!'],
       intro: 'Matt was camping and about to eat a hot, cheesy pizza... when some random dude in sunglasses snatched it and ran! Talk to the animals, figure out what their words mean, and track down the Pizza Bandit.' },
-    math: { title: 'Lost in the Woods', levels: MATH_LEVELS, cheer: ['Clue found!', 'Correct!', 'Right path!', 'Trail master!', 'Nailed it!'],
+    math: { title: 'Lost in the Woods', get levels() { return MATH_GRADES[save.grade].map((s, i) => Object.assign({}, MATH_STOPS[i], s)); }, cheer: ['Clue found!', 'Correct!', 'Right path!', 'Trail master!', 'Nailed it!'],
       intro: "Matt was hiking in the woods when his phone died! Legend says there's a magic phone charger hidden in an abandoned village deep in the forest. Solve math problems to find the way!" }
   };
 
@@ -722,10 +948,11 @@
      SAVE
      ============================================================ */
   const KEY = 'kg-matt';
-  let save = { diff: 0, stars: {} };
+  let save = { grade: 0, stars: {} };
   try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
-  const starKey = (subj, i) => `${SUBJECTS[subj].saveId || subj}-${save.diff}-${i}`;
+  if (!(save.grade >= 0 && save.grade <= 5)) save.grade = 0;
+  const starKey = (subj, i) => `${SUBJECTS[subj].saveId || subj}-g${save.grade}-${i}`;
   const starsFor = (subj, i) => save.stars[starKey(subj, i)] || 0;
 
   /* ============================================================
@@ -757,7 +984,7 @@
 
   function renderTitle() {
     document.body.className = '';
-    document.querySelectorAll('[data-diff]').forEach((b) => b.classList.toggle('on', +b.dataset.diff === save.diff));
+    document.querySelectorAll('[data-grade]').forEach((b) => b.classList.toggle('on', +b.dataset.grade === save.grade));
     for (const subj of Object.keys(SUBJECTS)) {
       let total = 0;
       SUBJECTS[subj].levels.forEach((_, i) => { total += starsFor(subj, i); });
@@ -773,7 +1000,7 @@
   function renderMap() {
     const S = SUBJECTS[subject];
     document.body.className = 'subj-' + subject;
-    $('map-title').textContent = S.title;
+    $('map-title').textContent = `${S.title} · ${gradeName(save.grade)}`;
     const map = $('map');
     map.querySelectorAll('.stop, .map-matt').forEach((n) => n.remove());
     const tall = window.matchMedia('(max-width: 620px)').matches;
@@ -861,7 +1088,7 @@
   function startLevel(i) {
     const lvl = SUBJECTS[subject].levels[i];
     run = { level: i, n: 0, hearts: HEARTS, mistakes: 0, used: new Set(), seen: new Set(), q: null, locked: false, clues: [] };
-    run.list = lvl.build ? lvl.build(save.diff) : null;
+    run.list = lvl.build ? lvl.build(save.grade) : null;
     run.total = run.list ? run.list.length : QUESTIONS_PER_LEVEL;
     $('play-title').textContent = `${i + 1}. ${lvl.name}`;
     $('play-story').hidden = !lvl.story;
@@ -876,11 +1103,11 @@
     const lvl = SUBJECTS[subject].levels[run.level];
     if (run.list) return run.list[run.n];
     for (let tries = 0; tries < 20; tries++) {
-      const q = lvl.gen(save.diff, run.used);
+      const q = lvl.gen(save.grade, run.used);
       const sig = (q.text || q.html) + '|' + q.answer;
       if (!run.seen.has(sig)) { run.seen.add(sig); q.kind = lvl.kind; return q; }
     }
-    return Object.assign(lvl.gen(save.diff, run.used), { kind: lvl.kind });
+    return Object.assign(lvl.gen(save.grade, run.used), { kind: lvl.kind });
   }
 
   function drawProgress(hop) {
@@ -1019,7 +1246,7 @@
      WIRING
      ============================================================ */
   document.querySelectorAll('.subject').forEach((b) => b.addEventListener('click', () => { subject = b.dataset.subject; renderMap(); }));
-  document.querySelectorAll('[data-diff]').forEach((b) => b.addEventListener('click', () => { save.diff = +b.dataset.diff; persist(); renderTitle(); }));
+  document.querySelectorAll('[data-grade]').forEach((b) => b.addEventListener('click', () => { save.grade = +b.dataset.grade; persist(); renderTitle(); }));
   $('btn-home').addEventListener('click', renderTitle);
   $('btn-next').addEventListener('click', nextQuestion);
   $('btn-retry').addEventListener('click', () => startLevel(run.level));
