@@ -126,6 +126,7 @@
   .seg button + button { border-left: 3px solid var(--ink); }
   .seg button.on { background: var(--yellow); }
   .seg button { padding: 7px 12px; }
+  @media (max-width: 500px) { .seg button { padding: 6px 7px; font-size: .8rem; } }
   .diff-note { max-width: 420px; text-align: center; font-size: .8rem; font-weight: 600; opacity: .75; }
   .seg button:focus-visible { outline: 3px solid var(--eng); outline-offset: -4px; }
 
@@ -385,9 +386,9 @@
     <div class="diff">
       <span class="diff-label">What grade are you in?</span>
       <div class="seg" role="group" aria-label="Grade">
-        <button data-grade="0" aria-label="Kindergarten">K</button><button data-grade="1" aria-label="Grade 1">1st</button><button data-grade="2" aria-label="Grade 2">2nd</button><button data-grade="3" aria-label="Grade 3">3rd</button><button data-grade="4" aria-label="Grade 4">4th</button><button data-grade="5" aria-label="Grade 5">5th</button>
+        <button data-grade="0" aria-label="Kindergarten">K</button><button data-grade="1" aria-label="Grade 1">1st</button><button data-grade="2" aria-label="Grade 2">2nd</button><button data-grade="3" aria-label="Grade 3">3rd</button><button data-grade="4" aria-label="Grade 4">4th</button><button data-grade="5" aria-label="Grade 5">5th</button><button data-grade="6" aria-label="Grade 6">6th</button><button data-grade="7" aria-label="Grade 7">7th</button><button data-grade="8" aria-label="Grade 8">8th</button>
       </div>
-      <span class="diff-note">Questions follow the New York State Next Generation Learning Standards taught at Schuylerville Central School, grades K–5.</span>
+      <span class="diff-note">Questions follow the New York State Next Generation Learning Standards taught at Schuylerville Central School, grades K–8.</span>
     </div>
   </div>
 </section>
@@ -460,9 +461,9 @@
      GRADES
      Questions follow the New York State Next Generation Learning
      Standards (Mathematics and ELA) that Schuylerville Central
-     School teaches in its elementary grades, K through 5.
+     School teaches in its elementary and middle school, K through 8.
      ============================================================ */
-  const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th'];
+  const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
   const gradeName = (g) => (g === 0 ? 'Kindergarten' : `Grade ${g}`);
 
   /* ============================================================
@@ -489,8 +490,13 @@
     while (set.size < 4) set.add(String(pad ? pad(k) : ans + '' + k)), k++;
     return shuffle([...set]);
   }
+  // choices for answers that can be negative
+  function intChoices(ans, extra) {
+    const w = [...(extra || []), ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10].filter((v) => Number.isInteger(v) && v !== ans);
+    return strChoices(ans, [...new Set(w)].slice(0, 3 + Math.min(2, (extra || []).length)));
+  }
   const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
-  const frac = (n, d) => { const g = gcd(n, d) || 1; return `${n / g}/${d / g}`; };
+  const frac = (n, d) => { const g = gcd(n, d) || 1; return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`; };
   // fraction choices, dropping any wrong answer worth the same as the right one
   function fracChoices([n, d], wrongs) {
     const val = n / d;
@@ -742,6 +748,131 @@
           () => { const l = rand(2, 9), w = rand(2, 6), h = rand(2, 6); return story(`A treasure box is ${l} cm long, ${w} cm wide and ${h} cm tall. What is its volume in cubic centimeters?`, l * w * h, l * w); }
         ])();
       } }
+    ],
+    // ---------- Grade 6 (6.RP, 6.NS, 6.EE, 6.G, 6.SP) ----------
+    [
+      { kind: 'Ratios & Unit Rates', gen() {
+        return pick([
+          () => { const u = rand(2, 9), n = rand(3, 9); return story(`Matt hikes ${u * n} miles in ${n} hours at a steady pace. How many miles does he hike per hour?`, u, 2); },
+          () => { const a = rand(2, 5), b = rand(2, 7), k = rand(2, 6); return num(`${a} : ${b} = ${a * k} : ?`, b * k, b); },
+          () => { const p = rand(2, 9), n = rand(3, 8); return story(`${n} granola bars cost $${p * n}. What is the price of one bar, in dollars?`, p, 2); },
+          () => { const r = pick([[1, 3], [2, 3], [3, 5], [1, 4], [2, 5]]), k = rand(2, 6), tot = (r[0] + r[1]) * k;
+            return story(`The ratio of pine trees to oak trees on the trail is ${r[0]} : ${r[1]}. There are ${tot} trees in all. How many are pine trees?`, r[0] * k, k); }
+        ])();
+      } },
+      { kind: 'Dividing Fractions', gen() {
+        const [a, b] = pick([[1, 2], [3, 4], [2, 3], [5, 6], [3, 8], [4, 5], [1, 3], [7, 8]]), [c, d] = pick([[1, 2], [1, 4], [2, 3], [1, 3], [3, 4], [1, 6], [2, 5]]);
+        const n = a * d, m = b * c;
+        return { text: `${a}/${b} ÷ ${c}/${d} = ?`, answer: frac(n, m), choices: fracChoices([n, m], [[a * c, b * d], [b * c, a * d], [n + 1, m], [n, m + 1]]) };
+      } },
+      { kind: 'Negative Numbers', gen() {
+        return pick([
+          () => { const v = rand(-50, -2); return { text: `|${v}| = ?`, sub: 'Absolute value: how far from 0', answer: String(-v), choices: strChoices(-v, [v, 0, -v + 1, -v - 1]) }; },
+          () => { const xs = [...new Set(Array.from({ length: 6 }, () => rand(-20, 20)))].slice(0, 4); while (xs.length < 4) xs.push(xs[xs.length - 1] + 3);
+            const lo = Math.min(...xs); return { text: 'Which number is the smallest?', answer: String(lo), choices: shuffle(xs.map(String)) }; },
+          () => { const t = rand(-15, -1), r = rand(3, 20); return story(`At dawn it was ${t}°F. By noon it warmed up ${r} degrees. What was the temperature at noon?`, t + r, 2); },
+          () => { const v = rand(2, 30); return { text: `What is the opposite of ${v}?`, answer: String(-v), choices: strChoices(-v, [v, `1/${v}`, 0, -v - 1]) }; }
+        ])();
+      } },
+      { kind: 'Expressions & Equations', gen() {
+        return pick([
+          () => { const a = rand(2, 9), b = rand(1, 20), x = rand(2, 10); return num(`If x = ${x}, what is ${a}x + ${b}?`, a * x + b, a, { small: true }); },
+          () => { const x = rand(2, 40), b = rand(3, 30); return num(`x + ${b} = ${x + b}.  x = ?`, x, 2); },
+          () => { const a = rand(3, 12), x = rand(2, 12); return num(`${a}x = ${a * x}.  x = ?`, x, 2); },
+          () => { const [b, e] = pick([[2, 3], [2, 4], [2, 5], [3, 2], [3, 3], [4, 2], [5, 2], [10, 3], [6, 2], [2, 6]]); return { html: `${b}<sup>${e}</sup> = ?`, answer: String(b ** e), choices: strChoices(b ** e, [b * e, b + e, b ** e + b, e ** b === b ** e ? b ** e * 2 : e ** b]) }; }
+        ])();
+      } },
+      { kind: 'Area & Statistics', gen() {
+        return pick([
+          () => { const b = rand(2, 12) * 2, h = rand(3, 12); return story(`A triangle-shaped tent flap has a base of ${b} inches and a height of ${h} inches. What is its area in square inches?`, b * h / 2, h); },
+          () => { const n = 4, mean = rand(5, 20), xs = Array.from({ length: n - 1 }, () => mean + rand(-4, 4)), last = mean * n - xs.reduce((s, x) => s + x, 0);
+            const all = shuffle([...xs, last]); return story(`Matt counted birds 4 days in a row: ${all.join(', ')}. What is the mean (average) number per day?`, mean, 2); },
+          () => { const xs = Array.from({ length: 5 }, () => rand(1, 30)).sort((a, b) => a - b); return { text: `What is the median of ${shuffle(xs).join(', ')}?`, answer: String(xs[2]), choices: strChoices(xs[2], [xs[1], xs[3], xs[0], xs[4], xs[2] + 1]), small: true }; },
+          () => { const xs = Array.from({ length: 5 }, () => rand(2, 40)), r = Math.max(...xs) - Math.min(...xs); return num(`What is the range of ${xs.join(', ')}?`, r, 3, { small: true }); }
+        ])();
+      } }
+    ],
+    // ---------- Grade 7 (7.RP, 7.NS, 7.EE, 7.G, 7.SP) ----------
+    [
+      { kind: 'Adding & Subtracting Integers', gen() {
+        const a = rand(-20, 20) || 5, b = rand(-20, 20) || -3, op = pick(['+', '−']), ans = op === '+' ? a + b : a - b;
+        const show = (v) => (v < 0 ? `(${v})` : v);
+        return { text: `${a} ${op} ${show(b)} = ?`, answer: String(ans), choices: intChoices(ans, [op === '+' ? a - b : a + b, -ans]) };
+      } },
+      { kind: 'Multiplying & Dividing Integers', gen() {
+        const a = rand(2, 12) * pick([1, -1]), b = rand(2, 12) * pick([1, -1]);
+        if (Math.random() < 0.5) return { text: `${a} × ${b < 0 ? `(${b})` : b} = ?`, answer: String(a * b), choices: intChoices(a * b, [-a * b, a * b + a]) };
+        return { text: `${a * b} ÷ ${b < 0 ? `(${b})` : b} = ?`, answer: String(a), choices: intChoices(a, [-a, b]) };
+      } },
+      { kind: 'Percents', gen() {
+        return pick([
+          () => { const p = pick([10, 20, 25, 50, 75, 5, 30, 40]), base = pick([20, 40, 60, 80, 120, 200, 360, 400]); return num(`What is ${p}% of ${base}?`, p * base / 100, 5, { small: true }); },
+          () => { const price = rand(2, 20) * 10, off = pick([10, 20, 25, 50]); return story(`A $${price} tent is on sale for ${off}% off. What is the sale price, in dollars?`, price * (100 - off) / 100, price * off / 200 || 5); },
+          () => { const price = rand(2, 9) * 20, tax = pick([5, 10]); return story(`A flashlight costs $${price}. Sales tax is ${tax}%. What is the total cost, in dollars?`, price * (100 + tax) / 100, price * tax / 100); },
+          () => { const old = pick([20, 40, 50, 80, 200]), pc = pick([10, 25, 50]); return story(`A campsite fee went from $${old} to $${old * (100 + pc) / 100}. By what percent did it go up?`, pc, 5); }
+        ])();
+      } },
+      { kind: 'Two-Step Equations', gen() {
+        const a = rand(2, 9), x = rand(-10, 12) || 4, b = rand(-20, 20) || 7, c = a * x + b;
+        const bs = b < 0 ? `− ${-b}` : `+ ${b}`;
+        return { text: `${a}x ${bs} = ${c}.  x = ?`, answer: String(x), choices: intChoices(x, [(c + b) / a === x ? x + 2 : (c + b) / a, -x, c - b]) };
+      } },
+      { kind: 'Circles & Probability', gen() {
+        return pick([
+          () => { const r = rand(2, 10); return { text: `A circle has radius ${r}. What is its area?`, sub: 'Use π. Area = πr²', answer: `${r * r}π`, choices: strChoices(`${r * r}π`, [`${2 * r}π`, `${r}π`, `${r * r * 2}π`, `${r * 4}π`]), small: true }; },
+          () => { const d = rand(2, 20); return { text: `A circle has a diameter of ${d}. What is its circumference?`, sub: 'Use π. Circumference = πd', answer: `${d}π`, choices: strChoices(`${d}π`, [`${2 * d}π`, `${d * d}π`, `${d / 2}π`, `${d + 2}π`]), small: true }; },
+          () => { const r = rand(1, 5), b = rand(1, 6), g = rand(1, 5), t = r + b + g;
+            return { text: `A bag has ${r} red, ${b} blue and ${g} green marbles. What is the probability of picking a blue one?`, answer: frac(b, t), choices: fracChoices([b, t], [[b, r + g], [r, t], [g, t], [1, t], [b + 1, t]]), small: true }; },
+          () => { const s = pick([4, 6, 8, 10, 12]); return { text: `You roll a fair ${s}-sided die. What is the probability of rolling an even number?`, answer: '1/2', choices: strChoices('1/2', [`1/${s}`, `2/${s}`, '1/3', `${s / 2}/${s + 1}`]), small: true }; }
+        ])();
+      } }
+    ],
+    // ---------- Grade 8 (8.NS, 8.EE, 8.F, 8.G) ----------
+    [
+      { kind: 'Exponents & Scientific Notation', gen() {
+        return pick([
+          () => { const b = pick(['x', 'y', '2', '5', 'a']), m = rand(2, 7), n = rand(2, 7); return { html: `${b}<sup>${m}</sup> · ${b}<sup>${n}</sup> = ${b}<sup>?</sup>`, answer: String(m + n), choices: strChoices(m + n, [m * n, Math.abs(m - n) || 1, m + n + 1]) }; },
+          () => { const b = pick(['x', 'y', 'a']), m = rand(2, 5), n = rand(2, 4); return { html: `(${b}<sup>${m}</sup>)<sup>${n}</sup> = ${b}<sup>?</sup>`, answer: String(m * n), choices: strChoices(m * n, [m + n, m * n + 1, m ** n]) }; },
+          () => { const b = rand(2, 10); return { html: `${b}<sup>0</sup> = ?`, answer: '1', choices: strChoices('1', ['0', String(b), '10']) }; },
+          () => { const d = rand(1, 9), e = rand(3, 7), m = rand(1, 9), n = d * 10 ** e + m * 10 ** (e - 1);
+            const sci = (k) => `${d}.${m} × 10^${k}`; return { text: `${n.toLocaleString('en-US')} in scientific notation is…`, answer: sci(e), choices: shuffle([sci(e), sci(e - 1), sci(e + 1), `${d}${m} × 10^${e}`]), small: true }; }
+        ])();
+      } },
+      { kind: 'Square & Cube Roots', gen() {
+        return pick([
+          () => { const r = rand(2, 15); return { text: `√${r * r} = ?`, answer: String(r), choices: strChoices(r, [r * r / 2, r + 1, r - 1, 2 * r]) }; },
+          () => { const r = rand(2, 6); return { html: `∛${r ** 3} = ?`, answer: String(r), choices: strChoices(r, [r + 1, r - 1, r * r, 3 * r]) }; },
+          () => { const n = pick([2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 15, 17, 20, 24, 30, 40, 50, 60, 70, 80, 90]), lo = Math.floor(Math.sqrt(n));
+            return { text: `√${n} is between which two whole numbers?`, answer: `${lo} and ${lo + 1}`, choices: strChoices(`${lo} and ${lo + 1}`, [`${lo + 1} and ${lo + 2}`, `${lo - 1 < 0 ? lo + 3 : lo - 1} and ${lo}`, `${Math.floor(n / 2)} and ${Math.floor(n / 2) + 1}`, `${lo + 3} and ${lo + 4}`]), small: true }; },
+          () => { const r = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]); return { text: `Which is a rational number?`, answer: `√${r * r}`, choices: shuffle([`√${r * r}`, ...shuffle(['√2', '√3', '√5', '√7', 'π', '√10']).slice(0, 3)]), small: true }; }
+        ])();
+      } },
+      { kind: 'Linear Equations', gen() {
+        const x = rand(-8, 10) || 3;
+        return pick([
+          () => { const a = rand(4, 9), c = rand(1, a - 1), b = rand(-15, 15), d = (a - c) * x + b;
+            return { text: `${a}x ${b < 0 ? '− ' + -b : '+ ' + b} = ${c}x ${d < 0 ? '− ' + -d : '+ ' + d}.  x = ?`, answer: String(x), choices: intChoices(x, [-x, x + 1]), small: true }; },
+          () => { const a = rand(2, 6), b = rand(1, 9), c = a * (x + b); return { text: `${a}(x + ${b}) = ${c}.  x = ?`, answer: String(x), choices: intChoices(x, [c / a + b, (c - b) / a === x ? x + 3 : (c - b) / a, -x]) }; }
+        ])();
+      } },
+      { kind: 'Slope & Lines', gen() {
+        return pick([
+          () => { const m = pick([-3, -2, -1, 1, 2, 3, 4]), b = rand(-6, 6); return { text: `What is the slope of y = ${m === 1 ? '' : m === -1 ? '−' : m}x ${b < 0 ? '− ' + -b : '+ ' + b}?`, answer: String(m), choices: intChoices(m, [b, -m]), small: true }; },
+          () => { const m = rand(1, 5), b = rand(-6, 6); return { text: `What is the y-intercept of y = ${m === 1 ? '' : m}x ${b < 0 ? '− ' + -b : '+ ' + b}?`, answer: String(b), choices: intChoices(b, [m, -b]), small: true }; },
+          () => { const m = pick([-3, -2, -1, 1, 2, 3]), x1 = rand(-4, 3), y1 = rand(-5, 5), dx = rand(1, 4), x2 = x1 + dx, y2 = y1 + m * dx;
+            return { text: `What is the slope of the line through (${x1}, ${y1}) and (${x2}, ${y2})?`, answer: String(m), choices: intChoices(m, [-m, dx]), small: true }; },
+          () => { const m = rand(2, 6), b = rand(1, 20), x = rand(1, 9); return num(`For y = ${m}x + ${b}, what is y when x = ${x}?`, m * x + b, m, { small: true }); }
+        ])();
+      } },
+      { kind: 'Pythagorean Theorem & Volume', gen() {
+        return pick([
+          () => { const [a, b, c] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]), k = pick([1, 1, 2, 3]).valueOf(); const k2 = c * k > 40 ? 1 : k;
+            return story(`A ladder leans on an old shack. Its base is ${a * k2} ft from the wall and it reaches ${b * k2} ft up. How long is the ladder, in feet?`, c * k2, 2); },
+          () => { const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]]); return num(`A right triangle has legs ${a} and ? and hypotenuse ${c}. What is the missing leg?`, b, 2, { small: true }); },
+          () => { const r = rand(2, 6), h = rand(2, 10); return { text: `A cylinder has radius ${r} and height ${h}. What is its volume?`, sub: 'Use π. V = πr²h', answer: `${r * r * h}π`, choices: strChoices(`${r * r * h}π`, [`${2 * r * h}π`, `${r * h}π`, `${r * r * h * 2}π`, `${r * r + h}π`]), small: true }; },
+          () => { const r = pick([3, 6]), h = rand(2, 9) * 1; return { text: `A cone has radius ${r} and height ${h}. What is its volume?`, sub: 'Use π. V = ⅓πr²h', answer: `${r * r * h / 3}π`, choices: strChoices(`${r * r * h / 3}π`, [`${r * r * h}π`, `${r * h}π`, `${2 * r * h}π`]), small: true }; }
+        ])();
+      } }
     ]
   ];
 
@@ -757,7 +888,7 @@
      ============================================================ */
   // meaning: plain-words definition (also what goes in the notebook)
   // words: [word, sentence with *word* and a context clue]
-  // grades: which word each grade gets, K through 5 (default [0, 0, 1, 1, 2, 2]):
+  // grades: which word each grade gets, K through 8:
   // simple everyday words for K-1, grade-level vocabulary after that
   const TRAITS = {
     high: { icon: '⬆️', meaning: 'high up', words: [
@@ -765,94 +896,151 @@
       ['towering', 'The hideout is somewhere *towering*. It rises far above everything around it.'],
       ['lofty', 'The hideout is somewhere *lofty*. From up there, the campers look as small as ants.'],
       ['tall', 'The hideout is *tall*. Look up, up, up!'],
-      ['elevated', 'The hideout is *elevated*, raised up far above the ground.']], grades: [3, 0, 1, 4, 2, 2] },
+      ['elevated', 'The hideout is *elevated*, raised up far above the ground.'],
+      ['soaring', 'The hideout is *soaring*, rising up so high that birds fly below it.'],
+      ['precipitous', 'The hideout is *precipitous*, perched at the top of a steep drop.'],
+      ['vertiginous', 'The hideout is *vertiginous*. Looking down from up there makes you dizzy.']], grades: [3, 0, 1, 4, 2, 2, 5, 6, 7] },
     wet: { icon: '💧', meaning: 'wet', words: [
       ['soggy', 'The hideout is *soggy*, like a sponge left out in the rain.'],
       ['damp', 'The hideout is *damp*. His socks got a little wet just from standing there.'],
       ['saturated', 'The hideout is *saturated*. Everything there is soaked through with water.'],
       ['drippy', 'The hideout is *drippy*. Drip, drop, drip!'],
-      ['drenched', 'The hideout is *drenched*, soaked through from the big storm.']], grades: [3, 0, 1, 4, 2, 2] },
+      ['drenched', 'The hideout is *drenched*, soaked through from the big storm.'],
+      ['sodden', 'The hideout is *sodden*. Rainwater squishes out of everything you touch.'],
+      ['waterlogged', 'The hideout is *waterlogged*, so full of water that puddles never dry.'],
+      ['inundated', 'The hideout is *inundated*. Floodwater has poured in and covered the floor.']], grades: [3, 0, 1, 4, 2, 2, 5, 6, 7] },
     dark: { icon: '🌑', meaning: 'dark', words: [
       ['dim', 'The hideout is *dim*. You would need a flashlight to see in there.'],
       ['gloomy', 'The hideout is *gloomy*. Hardly any light gets in.'],
       ['murky', 'The hideout is *murky*. It is so shadowy you can barely see your own hand.'],
       ['shady', 'The hideout is *shady*. The sun cannot get in.'],
-      ['shadowy', 'The hideout is *shadowy*, full of shadows from the thick trees.']], grades: [3, 0, 1, 4, 2, 2] },
+      ['shadowy', 'The hideout is *shadowy*, full of shadows from the thick trees.'],
+      ['dusky', 'The hideout is *dusky*, as dim as the sky just after sunset.'],
+      ['somber', 'The hideout is *somber*, shadowy and without a speck of sunlight.'],
+      ['tenebrous', 'The hideout is *tenebrous*, wrapped in shadows so deep you need a lantern.']], grades: [3, 0, 1, 4, 2, 2, 5, 6, 7] },
     rocky: { icon: '🪨', meaning: 'full of rocks', words: [
       ['stony', 'The hideout is *stony*. There are rocks and pebbles everywhere.'],
       ['rugged', 'The hideout is *rugged*, all bumpy and covered in big rocks.'],
       ['craggy', 'The hideout is *craggy*, with sharp, rough cliffs of stone.'],
-      ['pebbly', 'The hideout is *pebbly*. Little round stones crunch under your feet.']], grades: [0, 0, 3, 1, 2, 2] },
+      ['pebbly', 'The hideout is *pebbly*. Little round stones crunch under your feet.'],
+      ['gravelly', 'The hideout is *gravelly*. Loose bits of stone crunch with every step.'],
+      ['bouldery', 'The hideout is *bouldery*, crowded with huge stones bigger than a car.'],
+      ['flinty', 'The hideout is *flinty*, all hard gray stone that sparks when you strike it.']], grades: [0, 0, 3, 1, 2, 2, 4, 5, 6] },
     leafy: { icon: '🌿', meaning: 'full of green plants', words: [
       ['leafy', 'The hideout is *leafy*. Green leaves cover every branch.'],
       ['lush', 'The hideout is *lush*, thick with plants growing everywhere.'],
       ['verdant', 'The hideout is *verdant*. Everything there is green, green, green!'],
-      ['bushy', 'The hideout is *bushy*, full of thick green shrubs.']], grades: [0, 0, 3, 1, 1, 2] },
+      ['bushy', 'The hideout is *bushy*, full of thick green shrubs.'],
+      ['overgrown', 'The hideout is *overgrown*. Vines and plants have covered everything.'],
+      ['luxuriant', 'The hideout is *luxuriant*, with thick green plants growing in every direction.'],
+      ['verdurous', 'The hideout is *verdurous*, carpeted in fresh green growth.']], grades: [0, 0, 3, 1, 1, 2, 4, 5, 6] },
     cold: { icon: '❄️', meaning: 'cold', words: [
       ['chilly', 'The hideout is *chilly*. He was shivering and wishing for a jacket.'],
       ['frosty', 'The hideout is *frosty*. His breath made little clouds in the air.'],
       ['frigid', 'The hideout is *frigid*, so cold his teeth were chattering.'],
-      ['icy', 'The hideout is *icy*. Brrr! His nose turned red.']], grades: [0, 0, 3, 1, 2, 2] },
+      ['icy', 'The hideout is *icy*. Brrr! His nose turned red.'],
+      ['arctic', 'The hideout is *arctic*, as cold as the North Pole.'],
+      ['glacial', 'The hideout is *glacial*. The air feels like it is made of ice.'],
+      ['gelid', 'The hideout is *gelid*, so icy cold that water freezes in minutes.']], grades: [0, 0, 3, 1, 2, 2, 4, 5, 6] },
     smelly: { icon: '👃', meaning: 'bad-smelling', words: [
       ['stinky', 'The hideout is *stinky*. Everyone who walks by holds their nose.'],
       ['foul', 'The hideout smells *foul*, like old garbage and rotten eggs.'],
-      ['putrid', 'The hideout is *putrid*. The rotten smell makes your eyes water.']], grades: [0, 0, 0, 1, 1, 2] },
+      ['putrid', 'The hideout is *putrid*. The rotten smell makes your eyes water.'],
+      ['rank', 'The hideout smells *rank*, like socks that were never washed.'],
+      ['fetid', 'The hideout is *fetid*. The stale, rotten odor makes you gag.'],
+      ['noisome', 'The hideout is *noisome*, with a stench so strong you have to cover your nose.']], grades: [0, 0, 0, 1, 1, 2, 3, 4, 5] },
     quiet: { icon: '🤫', meaning: 'quiet and calm', words: [
       ['silent', 'The hideout is *silent*. You cannot hear a single sound there.'],
       ['hushed', 'The hideout is *hushed*, as quiet as a library.'],
-      ['tranquil', 'The hideout is *tranquil*, peaceful and still with no noise at all.']] },
+      ['tranquil', 'The hideout is *tranquil*, peaceful and still with no noise at all.'],
+      ['serene', 'The hideout is *serene*, calm and peaceful with no noise at all.'],
+      ['placid', 'The hideout is *placid*. Nothing moves and not a sound is heard.'],
+      ['quiescent', 'The hideout is *quiescent*, still and silent, as if the whole place is asleep.']], grades: [0, 0, 1, 1, 2, 2, 3, 4, 5] },
     noisy: { icon: '🔊', meaning: 'very loud', words: [
       ['booming', 'The hideout is *booming*. He had to cover his ears because of the sound.'],
       ['thunderous', 'The hideout is *thunderous*. Nobody can hear you over the noise.'],
       ['deafening', 'The hideout is *deafening*. It is so loud you could not hear yourself shout.'],
-      ['roaring', 'The hideout is *roaring*. It sounds like a giant lion!']], grades: [0, 0, 3, 1, 2, 2] },
+      ['roaring', 'The hideout is *roaring*. It sounds like a giant lion!'],
+      ['raucous', 'The hideout is *raucous*, full of loud shouting and clanging.'],
+      ['clamorous', 'The hideout is *clamorous*. The racket never stops.'],
+      ['cacophonous', 'The hideout is *cacophonous*, a jumble of harsh, ear-splitting sounds.']], grades: [0, 0, 3, 1, 2, 2, 4, 5, 6] },
     hidden: { icon: '🙈', meaning: 'hard to find', words: [
       ['secret', 'The hideout is *secret*. Almost nobody knows it is there.'],
       ['concealed', 'The hideout is *concealed*, tucked away where nobody can see it.'],
-      ['secluded', 'The hideout is *secluded*, far from where people go and hard to find.']], grades: [0, 0, 0, 1, 1, 2] },
+      ['secluded', 'The hideout is *secluded*, far from where people go and hard to find.'],
+      ['obscured', 'The hideout is *obscured*, blocked from view by bushes and branches.'],
+      ['covert', 'The hideout is *covert*. Only a spy would know where to look.'],
+      ['clandestine', 'The hideout is *clandestine*, a secret spot kept out of sight on purpose.']], grades: [0, 0, 0, 1, 1, 2, 3, 4, 5] },
     small: { icon: '🤏', meaning: 'small and tight', words: [
       ['tiny', 'The hideout is *tiny*. He had to squeeze himself in.'],
       ['cramped', 'The hideout is *cramped*. There is barely room to wiggle.'],
-      ['confined', 'The hideout is *confined*. He had to tuck his knees up to his chin to fit.']] },
+      ['confined', 'The hideout is *confined*. He had to tuck his knees up to his chin to fit.'],
+      ['compact', 'The hideout is *compact*. There is just enough room for one person.'],
+      ['claustrophobic', 'The hideout is *claustrophobic*. The walls feel like they are closing in.'],
+      ['diminutive', 'The hideout is *diminutive*, so little he had to curl up in a ball.']], grades: [0, 0, 1, 1, 2, 2, 3, 4, 5] },
     big: { icon: '🏟️', meaning: 'big with lots of room', words: [
       ['huge', 'The hideout is *huge*. A whole team could fit in there.'],
       ['vast', 'The hideout is *vast*. It goes on and on, with tons of space.'],
       ['spacious', 'The hideout is *spacious*, with more than enough room to stretch out.'],
-      ['roomy', 'The hideout is *roomy*. There is lots of space to move around.']], grades: [0, 0, 3, 1, 2, 2] },
+      ['roomy', 'The hideout is *roomy*. There is lots of space to move around.'],
+      ['expansive', 'The hideout is *expansive*, stretching out wide in every direction.'],
+      ['cavernous', 'The hideout is *cavernous*. Your voice echoes because it is so huge inside.'],
+      ['capacious', 'The hideout is *capacious*, with room for a whole crowd.']], grades: [0, 0, 3, 1, 2, 2, 4, 5, 6] },
     prickly: { icon: '🌵', meaning: 'sharp and pointy', words: [
       ['prickly', 'The hideout is *prickly*. Ouch! Little points poked his arms.'],
       ['thorny', 'The hideout is *thorny*, full of sharp points that snag your shirt.'],
-      ['bristly', 'The hideout is *bristly*, covered in stiff, poky needles.']] },
+      ['bristly', 'The hideout is *bristly*, covered in stiff, poky needles.'],
+      ['spiny', 'The hideout is *spiny*, full of needle-like spikes like a porcupine.'],
+      ['barbed', 'The hideout is *barbed*. Hooked points snag your clothes.'],
+      ['serrated', 'The hideout is *serrated*, edged with sharp little teeth like a saw.']], grades: [0, 0, 1, 1, 2, 2, 3, 4, 5] },
     sunny: { icon: '☀️', meaning: 'bright and sunny', words: [
       ['bright', 'The hideout is *bright*. He needed sunglasses there.'],
       ['dazzling', 'The hideout is *dazzling*. The sunshine there made him squint.'],
       ['radiant', 'The hideout is *radiant*, glowing with warm sunlight.'],
-      ['glowing', 'The hideout is *glowing* with sunshine all day long.']], grades: [0, 0, 3, 1, 1, 2] },
+      ['glowing', 'The hideout is *glowing* with sunshine all day long.'],
+      ['luminous', 'The hideout is *luminous*, glowing with sunlight.'],
+      ['resplendent', 'The hideout is *resplendent*, shining brilliantly in the sun.'],
+      ['effulgent', 'The hideout is *effulgent*, blazing with bright sunshine.']], grades: [0, 0, 3, 1, 1, 2, 4, 5, 6] },
     hot: { icon: '🔥', meaning: 'very warm', words: [
       ['toasty', 'The hideout is *toasty*. He was as warm as a muffin in an oven.'],
       ['sweltering', 'The hideout is *sweltering*. He was sweating buckets.'],
       ['scorching', 'The hideout is *scorching*. The ground is too hot to touch with bare feet.'],
-      ['steamy', 'The hideout is *steamy*, hot and sticky like a bathroom after a bath.']], grades: [0, 0, 3, 1, 2, 2] },
+      ['steamy', 'The hideout is *steamy*, hot and sticky like a bathroom after a bath.'],
+      ['sultry', 'The hideout is *sultry*, hot and sticky with no breeze.'],
+      ['searing', 'The hideout is *searing*. The heat feels like an oven.'],
+      ['torrid', 'The hideout is *torrid*, baking hot like a desert at noon.']], grades: [0, 0, 3, 1, 2, 2, 4, 5, 6] },
     sandy: { icon: '🏖️', meaning: 'covered in sand', words: [
       ['gritty', 'The hideout is *gritty*. Little bits of sand got stuck between his toes.'],
       ['grainy', 'The hideout is *grainy*. The ground is made of millions of tiny bits, like a beach.'],
-      ['granular', 'The ground at the hideout is *granular*, made of countless tiny grains of sand.']] },
+      ['granular', 'The ground at the hideout is *granular*, made of countless tiny grains of sand.'],
+      ['dusty', 'The hideout is *dusty*, covered in fine sand that blows into your eyes.'],
+      ['dune-covered', 'The hideout is *dune-covered*, with hills of sand like a beach.'],
+      ['arenaceous', 'The hideout is *arenaceous*. The ground is loose sand, just like a beach.']], grades: [0, 0, 1, 1, 2, 2, 3, 4, 5] },
     muddy: { icon: '🟤', meaning: 'muddy', words: [
       ['mucky', 'The hideout is *mucky*. His shoes got stuck in the brown goo.'],
       ['sludgy', 'The hideout is *sludgy*, full of thick, gooey mud.'],
-      ['miry', 'The hideout is *miry*. Each step sinks into deep, sticky mud.']] },
+      ['miry', 'The hideout is *miry*. Each step sinks into deep, sticky mud.'],
+      ['boggy', 'The hideout is *boggy*, wet, soft ground that swallows your boots.'],
+      ['marshy', 'The hideout is *marshy*, soggy and squelchy with mud.'],
+      ['quaggy', 'The hideout is *quaggy*, so soft and muddy you might sink.']], grades: [0, 0, 1, 1, 2, 2, 3, 4, 5] },
     old: { icon: '🏚️', meaning: 'old and falling apart', words: [
       ['creaky', 'The hideout is *creaky*. The old boards groan and squeak when you step.'],
       ['rickety', 'The hideout is *rickety*, so old and wobbly it might fall down.'],
-      ['dilapidated', 'The hideout is *dilapidated*, old and crumbling, with holes in the boards.']] },
+      ['dilapidated', 'The hideout is *dilapidated*, old and crumbling, with holes in the boards.'],
+      ['decrepit', 'The hideout is *decrepit*, worn out and falling to pieces.'],
+      ['ramshackle', 'The hideout is *ramshackle*, so badly built and old it leans to one side.'],
+      ['derelict', 'The hideout is *derelict*, abandoned for years and crumbling.']], grades: [0, 0, 1, 1, 2, 2, 3, 4, 5] },
     windy: { icon: '💨', meaning: 'windy', words: [
       ['breezy', 'The hideout is *breezy*. The wind keeps blowing his hat off.'],
       ['gusty', 'The hideout is *gusty*. Big puffs of wind push you around.'],
-      ['blustery', 'The hideout is *blustery*, with strong winds howling all day.']] }
+      ['blustery', 'The hideout is *blustery*, with strong winds howling all day.'],
+      ['squally', 'The hideout is *squally*. Sudden blasts of wind come out of nowhere.'],
+      ['turbulent', 'The hideout is *turbulent*, with wild, swirling winds.'],
+      ['tempestuous', 'The hideout is *tempestuous*, with stormy winds that howl and roar.']], grades: [0, 0, 1, 1, 2, 2, 3, 4, 5] }
   };
   // meanings close enough to confuse; never offered as each other's wrong answers
   const NEAR = [['wet', 'muddy'], ['dark', 'hidden'], ['quiet', 'hidden'], ['small', 'hidden'], ['leafy', 'hidden'], ['cold', 'windy'], ['hot', 'sunny'], ['sandy', 'rocky']];
-  const wordFor = (tr, g) => tr.words[(tr.grades || [0, 0, 1, 1, 2, 2])[g]];
+  const wordFor = (tr, g) => tr.words[tr.grades[g]];
   const isNear = (a, b) => a === b || NEAR.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
   // Each spot's traits must not all appear in another spot of the same
@@ -951,7 +1139,7 @@
   let save = { grade: 0, stars: {} };
   try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
-  if (!(save.grade >= 0 && save.grade <= 5)) save.grade = 0;
+  if (!(save.grade >= 0 && save.grade <= 8)) save.grade = 0;
   const starKey = (subj, i) => `${SUBJECTS[subj].saveId || subj}-g${save.grade}-${i}`;
   const starsFor = (subj, i) => save.stars[starKey(subj, i)] || 0;
 
