@@ -11,7 +11,7 @@ const BOOK_DATA = {
           "paragraphs": [
             {
               "type": "p",
-              "text": "Hi, I’m Emmett, the author of this story you’re reading now. This tale is about the Great War."
+              "text": "Hi, I’m Emmett, the author of this story you’re reading at this second. This tale is about the Great War."
             },
             {
               "type": "p",
@@ -19,7 +19,7 @@ const BOOK_DATA = {
             },
             {
               "type": "p",
-              "text": "The camp itself was alive with otherworldly technology. Along one side stood three Unit Warpers — portals of shimmering light through which new soldiers stepped into being, warped in from the distant creation sector. (A sector, in this war, was not a country but a whole cluster of galaxies.) High above it all, a fourth portal shimmered atop a gleaming pedestal, its surface glowing with a steady hum of power."
+              "text": "The camp itself was alive with otherworldly technology. Along one side stood three Unit Warpers, portals of shimmering light through which new soldiers stepped into being, warped in from the distant creation sector. (A sector, in this war, was not a country but a whole cluster of galaxies.) High above it all, a fourth portal shimmered atop a gleaming pedestal, its surface glowing with a steady hum of power."
             },
             {
               "type": "p",
@@ -2958,7 +2958,7 @@ const BOOK_DATA = {
             },
             {
               "type": "p",
-              "text": "She was upset that Obsidian barely had any time for her anymore. He was so busy dealing with everyone else's problems that he hardly had time to deal with theirs."
+              "text": "She was upset that Obsidian barely had any time for her anymore. He was so busy dealing with everyone else's problems that he hardly had time to deal with his own."
             },
             {
               "type": "p",
@@ -3119,7 +3119,7 @@ const BOOK_DATA = {
             },
             {
               "type": "p",
-              "text": "\"My word!\" Vanthel exclaimed when he noticed the commander."
+              "text": "\"By the gods…\" Vanthel whispered when he noticed the commander."
             },
             {
               "type": "p",
@@ -3127,7 +3127,7 @@ const BOOK_DATA = {
             },
             {
               "type": "p",
-              "text": "\"That's one of the researchers from the science labs! Malvek!\""
+              "text": "\"That's one of the researchers from the science labs. Malvek.\""
             },
             {
               "type": "p",
@@ -3199,7 +3199,11 @@ const BOOK_DATA = {
             },
             {
               "type": "p",
-              "text": "he ran off and warped away. Seconds later, he came back with a large force of bloodhounds"
+              "text": "he ran off and warped away. Seconds later, he came back with a large force of bloodhounds."
+            },
+            {
+              "type": "p",
+              "text": "\"shadowkiller, have those boys reinforce the wall! my boys! spread out! try to form a barracade with the broken wall! we need to form a battle line!\""
             }
           ]
         }
