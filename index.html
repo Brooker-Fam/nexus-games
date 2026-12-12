@@ -202,15 +202,6 @@
   .edu-comment-head { font-weight: 800; color: var(--neon-purple); margin-bottom: 2px; }
   .edu-hint { font-size: 0.8rem; color: var(--text-dim); font-weight: 600; }
 
-  .membership-empty {
-    padding: 40px 28px;
-    background: var(--panel-bg);
-    border: 1px solid var(--panel-border);
-    border-radius: 20px;
-    text-align: center;
-    color: var(--text-dim);
-    font-weight: 600;
-  }
 
   @property --spin {
     syntax: '<angle>';
@@ -573,7 +564,6 @@
     .game-screen { flex: 0 0 36%; min-height: 0; }
     .game-body { flex: 1 1 auto; min-width: 0; justify-content: center; padding: 10px 16px 12px; }
     .game-modes { display: none; }
-    .membership-empty { padding: 24px; }
   }
 
   /* ===== educational games: a grid of compact cards that always fits the screen ===== */
@@ -892,7 +882,6 @@
     <button class="tab-btn" id="tab-btn-tests" hidden>TESTS</button>
     <button class="tab-btn" id="tab-btn-quizzes" hidden>QUIZZES</button>
     <button class="tab-btn" id="tab-btn-assignments" hidden>ASSIGNMENTS</button>
-    <button class="tab-btn" id="tab-btn-memberships">MEMBERSHIPS</button>
     <button class="tab-btn" id="tab-btn-feedback">FEEDBACK</button>
   </div>
 
@@ -1124,10 +1113,6 @@
     </div>
   </div>
 
-  <div class="tab-panel" id="tab-memberships">
-    <div class="membership-empty">No memberships available right now.</div>
-  </div>
-
   <div class="tab-panel" id="tab-feedback">
     <div class="feedback-card">
       <div class="feedback-title">Tell us what you think</div>
@@ -1158,7 +1143,6 @@
     tests: { btn: document.getElementById('tab-btn-tests'), panel: document.getElementById('tab-tests') },
     quizzes: { btn: document.getElementById('tab-btn-quizzes'), panel: document.getElementById('tab-quizzes') },
     assignments: { btn: document.getElementById('tab-btn-assignments'), panel: document.getElementById('tab-assignments') },
-    memberships: { btn: document.getElementById('tab-btn-memberships'), panel: document.getElementById('tab-memberships') },
     feedback: { btn: document.getElementById('tab-btn-feedback'), panel: document.getElementById('tab-feedback') },
   };
   function showTab(key) {

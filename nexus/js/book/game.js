@@ -1,5 +1,5 @@
 // ── THE BOOK ──
-// Chapters unlock one per week starting from BOOK_START_DATE.
+// Every chapter is available to everyone.
 
 const BOOK_START_DATE = new Date('2026-09-14T00:00:00Z');
 const BOOK_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -28,10 +28,9 @@ function bookUnlockDate(chapterNumber){
   return new Date(BOOK_START_DATE.getTime() + (chapterNumber - 1) * BOOK_WEEK_MS);
 }
 
-// Nexus Pro members (see js/shared/memberships.js) get every chapter
-// immediately instead of waiting for its weekly release.
+// Every chapter is open to everyone — no weekly gating.
 function bookIsUnlocked(chapterNumber){
-  return !!window.nexusProActive || chapterNumber <= bookUnlockedCount();
+  return true;
 }
 
 function bookFormatDate(date){
@@ -45,20 +44,7 @@ function bookDaysUntil(date){
 
 function renderBookCountdown(){
   const el = document.getElementById('book-countdown');
-  if(window.nexusProActive){
-    el.textContent = '★ NEXUS PRO — all ' + BOOK_TOTAL_CHAPTERS + ' chapters are unlocked.';
-    return;
-  }
-  const unlocked = bookUnlockedCount();
-  if(unlocked >= BOOK_TOTAL_CHAPTERS){
-    el.textContent = 'All ' + BOOK_TOTAL_CHAPTERS + ' chapters are available.';
-    return;
-  }
-  const nextChapter = unlocked + 1;
-  const nextDate = bookUnlockDate(nextChapter);
-  const days = bookDaysUntil(nextDate);
-  el.textContent = 'Chapter ' + nextChapter + ' unlocks in ' + days + ' day' + (days === 1 ? '' : 's') +
-    ' — ' + bookFormatDate(nextDate);
+  el.textContent = 'All ' + BOOK_TOTAL_CHAPTERS + ' chapters are available.';
 }
 
 function renderBookList(){
@@ -181,14 +167,13 @@ function selectBookChapter(chapterNumber){
 }
 
 function bookInitialChapter(){
-  const unlocked = bookUnlockedCount();
   let stored = null;
   try {
     const raw = localStorage.getItem(BOOK_LAST_CHAPTER_KEY);
     if(raw) stored = parseInt(raw, 10);
   } catch(e){}
-  if(stored && stored >= 1 && stored <= unlocked) return stored;
-  return unlocked;
+  if(stored && stored >= 1 && stored <= BOOK_TOTAL_CHAPTERS) return stored;
+  return 1;
 }
 
 registerGame('book', {
