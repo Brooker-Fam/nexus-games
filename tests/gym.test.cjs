@@ -143,3 +143,77 @@ test('holds only count continuous time between fresh samples', async () => {
   assert.ok(Math.abs(counter.update(pose, 250) - 0.25) < 1e-9);
   assert.equal(counter.update(pose, 2000), 0, 'a long gap between samples does not count');
 });
+
+test('default coach settings change nothing about the workout', async () => {
+  const { generateWorkout, DEFAULT_COACH_SETTINGS } = await coach;
+  for (const age of [6, 10, 15, 30, 55, 80]) {
+    for (let seed = 1; seed <= 10; seed++) {
+      const plain = generateWorkout(age, seed);
+      const withDefaults = generateWorkout(age, seed, { ...DEFAULT_COACH_SETTINGS });
+      assert.deepEqual(withDefaults.steps, plain.steps);
+      assert.equal(plain.rest, plain.tier.rest);
+    }
+  }
+});
+
+test('an educator can fix the age group, so a student\'s age does not matter', async () => {
+  const { generateWorkout, tierFor } = await coach;
+  for (const age of [5, 12, 40, 90]) {
+    assert.equal(generateWorkout(age, 3, { ageGroup: 'teen' }).tier.id, 'teen');
+    assert.equal(tierFor(age, { ageGroup: 'teen' }).id, 'teen');
+  }
+  assert.equal(generateWorkout(70, 3, { ageGroup: 'student' }).tier.id, 'golden');
+});
+
+test('educator settings remove moves, turn off jumping and set the rest', async () => {
+  const { generateWorkout, EXERCISES, TIERS } = await coach;
+  const excluded = ['squats', 'march', 'sideReach', 'punches'];
+  for (const tier of TIERS) {
+    for (let seed = 1; seed <= 30; seed++) {
+      const workout = generateWorkout(tier.min, seed, { excluded, lowImpact: true, rest: 30 });
+      assert.equal(workout.rest, 30);
+      const ids = workout.steps.map(step => step.id);
+      assert.equal(new Set(ids).size, ids.length);
+      assert.equal(workout.steps[0].role, 'warmup');
+      assert.equal(workout.steps.at(-1).role, 'cooldown');
+      assert.ok(workout.steps.length >= 3, `${tier.id} has too few steps`);
+      for (const id of ids) {
+        assert.ok(!excluded.includes(id), `${id} was excluded`);
+        assert.equal(EXERCISES[id].impact, 'low', `${id} jumps`);
+      }
+    }
+  }
+});
+
+test('with most moves ruled out, the coach borrows allowed moves from other tiers', async () => {
+  const { generateWorkout, cleanCoachSettings, EXERCISES } = await coach;
+  // Leaves only reach, airplane and miniSquats, none of which teens normally do.
+  const keep = ['reach', 'airplane', 'miniSquats'];
+  const settings = cleanCoachSettings({ excluded: Object.keys(EXERCISES).filter(id => !keep.includes(id)) });
+  const workout = generateWorkout(15, 1, settings);
+  assert.equal(workout.tier.id, 'teen');
+  assert.deepEqual(workout.steps.map(step => step.id).sort(), [...keep].sort());
+  for (const step of workout.steps) assert.ok(step.target >= 2);
+});
+
+test('intensity scales reps and holds', async () => {
+  const { generateWorkout } = await coach;
+  const total = (intensity) => {
+    let sum = 0;
+    for (let seed = 1; seed <= 20; seed++) sum += generateWorkout(30, seed, { intensity }).steps.reduce((s, step) => s + step.target, 0);
+    return sum;
+  };
+  const light = total('light');
+  const standard = total('standard');
+  const challenge = total('challenge');
+  assert.ok(light < standard * 0.8, `${light} vs ${standard}`);
+  assert.ok(challenge > standard * 1.15, `${challenge} vs ${standard}`);
+});
+
+test('broken settings from storage fall back to the default coach', async () => {
+  const { readCoachSettings, cleanCoachSettings, DEFAULT_COACH_SETTINGS, MAX_MESSAGE } = await coach;
+  assert.deepEqual(readCoachSettings({ intensity: 'extreme' }), { ...DEFAULT_COACH_SETTINGS, excluded: [] });
+  assert.deepEqual(readCoachSettings(null), { ...DEFAULT_COACH_SETTINGS, excluded: [] });
+  assert.equal(cleanCoachSettings({ message: 'x'.repeat(500) }).message.length, MAX_MESSAGE);
+  assert.deepEqual(cleanCoachSettings({ excluded: ['jacks', 'jacks', 'squats'] }).excluded, ['jacks', 'squats']);
+});

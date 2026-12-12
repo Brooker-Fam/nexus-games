@@ -17,6 +17,26 @@ The Gym Class tab is a free, single-player camera workout. Coach Whiskers builds
 
 Each workout is a warm-up, a shuffled main set from the tier's pool (similar moves are never back to back), and a cool-down. Targets vary by ±15% and are rounded (even for two-sided moves, multiples of 5 seconds for holds). **New workout** reshuffles. The coach's lines (intro, praise, nudges, rest) change tone by tier and are spoken with the browser's speech synthesis.
 
+## Educator controls
+
+Educators set up Coach Whiskers for all of their students in the **Gym Class coach** panel of the Educator Dashboard (`/manage/`):
+
+| Setting | Effect |
+|---------|--------|
+| Age group | "Each student types their own age" (default), or one fixed tier; the age box is then hidden |
+| Intensity | Lighter (×0.7), Standard, or Challenge (×1.25) reps and hold times |
+| Rest between moves | The tier's own rest, or 5–60 seconds |
+| Low impact for everyone | No jumping for any age (50+ never jump either way) |
+| Students may skip | Off hides **Skip** while an exercise is running |
+| Moves the coach may use | Untick moves to leave them out; at least 3 moves without jumping must stay on |
+| Message | Up to 200 characters, read by the coach at the start of class |
+
+`cleanCoachSettings` in `js/gym/coach.js` validates the settings for both the page and the server. `generateWorkout(age, seed, settings)` applies them: if exclusions leave a tier with fewer than 3 of its own moves, it borrows other allowed moves with counts from the nearest tier that uses them, and replaces an excluded warm-up or cool-down.
+
+`lib/gym.js` stores one row per educator (`gymCoach`, migration `015_gym_coach.sql`) and serves `GET /api/auth/gym/coach` (a student gets their educator's settings; a signed-in non-student gets their own, so an educator previews the class they set) plus `POST /gym/coach/update` and `/gym/coach/reset` for educators. The game loads the settings on sign-in and applies them right away when no class is running, otherwise when the class ends.
+
+Students cannot open the arcade (`middleware.js`), so Gym Class also has its own page at `/gym/`, linked from the Educational Games tab. It runs the same game code.
+
 ## Move detection
 
 `js/gym/moves.js` turns pose landmarks into reps. Each move has a detector with two thresholds (a "prep" pose and a "goal" pose); a rep counts on reaching the goal after the prep, which keeps tracking jitter from double counting. Two-sided moves (high knees, march, punches, side stretch) count each side. Holds (balance, T-arms, squat hold) count continuous seconds. Thresholds are relative to the player's torso, shoulders and legs, so no height calibration is needed.
@@ -33,8 +53,8 @@ Camera capture and the MediaPipe pose worker are shared with Neon Dojo (`js/taek
 
 ## Playing locally
 
-Run `python3 -m http.server 8765 --bind 127.0.0.1` from the repository and open `http://localhost:8765/nexus/#gym`.
+Run `python3 -m http.server 8765 --bind 127.0.0.1` from the repository and open `http://localhost:8765/nexus/#gym` or `http://localhost:8765/gym/`. Without the API, the default coach is used.
 
 ## Validation
 
-`tests/gym.test.cjs` covers age tiers, workout structure, no jumping for 50+, volume by age, seeded variety, scoring, and every detector against the coach's demo poses, standing still, wrong moves, tracking loss and stale samples. A browser run checked demo mode end to end and the camera flow with a fake camera and a stand-in pose worker. Rep accuracy with a real camera and real players has not been validated.
+`tests/gym-coach.test.cjs` covers saving, resetting and reading coach settings against an in-memory better-auth, that settings reach only the educator's own students, and that students and guests cannot change them. `tests/gym.test.cjs` covers educator settings in workout generation, and age tiers, workout structure, no jumping for 50+, volume by age, seeded variety, scoring, and every detector against the coach's demo poses, standing still, wrong moves, tracking loss and stale samples. A browser run checked demo mode end to end and the camera flow with a fake camera and a stand-in pose worker. Rep accuracy with a real camera and real players has not been validated.

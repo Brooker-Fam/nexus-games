@@ -64,9 +64,10 @@ export function createGymView(container) {
               <div><strong>Coach Whiskers</strong><small data-ref="tierLabel">P.E. teacher</small></div>
             </div>
             <p class="gym-bubble" data-ref="bubble" aria-live="polite">Hi! How old are you? I'll make a workout just right for you.</p>
+            <p class="gym-teacher" data-ref="teacherNote" hidden></p>
           </div>
           <form class="gym-card" data-ref="ageForm">
-            <label class="gym-age" for="gym-age">How old are you?
+            <label class="gym-age" for="gym-age" data-ref="ageField">How old are you?
               <span class="gym-age-row">
                 <input id="gym-age" data-ref="ageInput" type="number" inputmode="numeric" min="${MIN_AGE}" max="${MAX_AGE}" step="1" value="10">
                 <span>years</span>

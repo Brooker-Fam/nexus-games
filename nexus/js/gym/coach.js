@@ -189,13 +189,121 @@ function shuffle(items, random) {
   return list;
 }
 
+// ---------------------------------------------------------------------------
+// Educator controls. An educator saves these on the Educator Dashboard and
+// they apply to the Gym Class of every one of their students. The server
+// stores them through cleanCoachSettings, so the page and the server agree on
+// what is allowed.
+
+export const INTENSITIES = Object.freeze({
+  light: Object.freeze({ label: 'Lighter', factor: 0.7 }),
+  standard: Object.freeze({ label: 'Standard', factor: 1 }),
+  challenge: Object.freeze({ label: 'Challenge', factor: 1.25 }),
+});
+export const MIN_REST = 5;
+export const MAX_REST = 60;
+export const MAX_MESSAGE = 200;
+// With fewer than this many low-impact moves allowed, older tiers could not
+// build a class.
+export const MIN_ALLOWED = 3;
+
+export const DEFAULT_COACH_SETTINGS = Object.freeze({
+  ageGroup: 'student', // 'student': each player types their age; or a tier id
+  intensity: 'standard',
+  rest: null,          // seconds between exercises; null keeps the tier's own
+  lowImpact: false,    // true: no jumping for anyone
+  excluded: Object.freeze([]),
+  allowSkip: true,
+  message: '',         // spoken by the coach at the start of class
+});
+
+const isLowImpact = id => EXERCISES[id].impact === 'low';
+
+// Returns clean settings, or throws an Error whose message is a short code.
+export function cleanCoachSettings(input) {
+  const raw = input && typeof input === 'object' ? input : {};
+  const out = { ...DEFAULT_COACH_SETTINGS, excluded: [] };
+  if (raw.ageGroup !== undefined) {
+    if (raw.ageGroup !== 'student' && !TIERS.some(tier => tier.id === raw.ageGroup)) throw new Error('age_group_invalid');
+    out.ageGroup = raw.ageGroup;
+  }
+  if (raw.intensity !== undefined) {
+    if (!Object.hasOwn(INTENSITIES, raw.intensity)) throw new Error('intensity_invalid');
+    out.intensity = raw.intensity;
+  }
+  if (raw.rest !== undefined && raw.rest !== null && raw.rest !== '') {
+    const rest = Number(raw.rest);
+    if (!Number.isInteger(rest) || rest < MIN_REST || rest > MAX_REST) throw new Error('rest_invalid');
+    out.rest = rest;
+  }
+  out.lowImpact = raw.lowImpact === true;
+  out.allowSkip = raw.allowSkip !== false;
+  if (raw.excluded !== undefined) {
+    if (!Array.isArray(raw.excluded)) throw new Error('excluded_invalid');
+    for (const id of raw.excluded) {
+      if (typeof id !== 'string' || !Object.hasOwn(EXERCISES, id)) throw new Error('excluded_invalid');
+    }
+    out.excluded = Object.keys(EXERCISES).filter(id => raw.excluded.includes(id));
+  }
+  const lowLeft = Object.keys(EXERCISES).filter(id => isLowImpact(id) && !out.excluded.includes(id));
+  if (lowLeft.length < MIN_ALLOWED) throw new Error('too_few_exercises');
+  if (raw.message !== undefined && raw.message !== null) {
+    if (typeof raw.message !== 'string') throw new Error('message_invalid');
+    out.message = raw.message.replace(/\s+/g, ' ').trim().slice(0, MAX_MESSAGE);
+  }
+  return out;
+}
+
+// Settings read back from storage or the network: anything broken falls back
+// to the defaults instead of breaking the class.
+export function readCoachSettings(input) {
+  try { return cleanCoachSettings(input); }
+  catch { return cleanCoachSettings({}); }
+}
+
+// The tier a player gets: the educator's fixed age group, or their own age.
+export function tierFor(age, settings = DEFAULT_COACH_SETTINGS) {
+  const fixed = TIERS.find(tier => tier.id === settings.ageGroup);
+  return fixed || tierForAge(age);
+}
+
+// A tier's target for a move it does not normally use: borrowed from the
+// nearest tier that does, so an educator's picks still get sensible counts.
+function baseCount(tier, id) {
+  if (tier.counts[id]) return tier.counts[id];
+  const at = TIERS.indexOf(tier);
+  const near = TIERS.map((t, i) => ({ t, d: Math.abs(i - at) }))
+    .filter(({ t }) => t.counts[id])
+    .sort((a, b) => a.d - b.d)[0];
+  return near ? near.t.counts[id] : 10;
+}
+
+// Warm-up and cool-down fallbacks when the tier's own are not allowed.
+const WARMUP_ORDER = ['march', 'reach', 'punches', 'sideReach', 'airplane', 'toeTouch', 'squats', 'miniSquats', 'flamingo', 'chairHold', 'jacks', 'highKnees'];
+const COOLDOWN_ORDER = ['sideReach', 'airplane', 'reach', 'toeTouch', 'flamingo', 'march', 'punches', 'miniSquats', 'squats', 'chairHold', 'jacks', 'highKnees'];
+
 // Builds a workout: warm-up, a shuffled main set, then a cool-down. Rep
 // targets vary a little between workouts, but stay even for two-sided moves
-// and round to friendly numbers.
-export function generateWorkout(age, seed = Date.now()) {
-  const tier = tierForAge(age);
+// and round to friendly numbers. Educator settings narrow the moves, scale
+// the targets and can fix the age group and rest time.
+export function generateWorkout(age, seed = Date.now(), settingsInput = DEFAULT_COACH_SETTINGS) {
+  const settings = readCoachSettings(settingsInput);
+  const tier = tierFor(age, settings);
   const random = seededRandom(seed);
-  const pool = Object.keys(tier.counts).filter(id => id !== tier.warmup && id !== tier.cooldown);
+  // Players 50 and older never jump, whatever the settings say.
+  const lowOnly = settings.lowImpact || tier.id === 'active' || tier.id === 'golden';
+  const allowed = id => !settings.excluded.includes(id) && (!lowOnly || isLowImpact(id));
+  let candidates = Object.keys(tier.counts).filter(allowed);
+  // If the educator ruled out most of this tier's moves, borrow other allowed
+  // moves so the class still has a warm-up, a main set and a cool-down.
+  if (candidates.length < MIN_ALLOWED) {
+    candidates = [...candidates, ...Object.keys(EXERCISES).filter(id => allowed(id) && !candidates.includes(id))];
+  }
+  const warmup = allowed(tier.warmup) ? tier.warmup : WARMUP_ORDER.find(id => candidates.includes(id));
+  const cooldown = allowed(tier.cooldown) && tier.cooldown !== warmup
+    ? tier.cooldown
+    : COOLDOWN_ORDER.find(id => candidates.includes(id) && id !== warmup);
+  const pool = candidates.filter(id => id !== warmup && id !== cooldown);
   const main = shuffle(pool, random).slice(0, tier.main);
   // Never put two similar moves back to back (e.g. squats then squat hold).
   const family = id => ({ squats: 'squat', miniSquats: 'squat', chairHold: 'squat', highKnees: 'knees', march: 'knees' })[id] || id;
@@ -204,19 +312,21 @@ export function generateWorkout(age, seed = Date.now()) {
     const swap = main.findIndex((id, j) => j > i && family(id) !== family(main[i - 1]));
     if (swap > 0) [main[i], main[swap]] = [main[swap], main[i]];
   }
+  const intensity = INTENSITIES[settings.intensity].factor;
   const build = (id, role) => {
     const exercise = EXERCISES[id];
-    const base = tier.counts[id];
+    const base = baseCount(tier, id) * intensity;
     const factor = role === 'main' ? 0.85 + random() * 0.3 : 1;
     let target = Math.max(2, Math.round(base * factor));
     if (exercise.kind === 'hold') target = Math.max(5, Math.round(target / 5) * 5);
     else if (exercise.sides) target = Math.max(2, Math.round(target / 2) * 2);
     return { id, role, kind: exercise.kind, name: exerciseName(id, tier), cue: exercise.cue, target };
   };
-  const steps = [build(tier.warmup, 'warmup'), ...main.map(id => build(id, 'main')), build(tier.cooldown, 'cooldown')];
+  const steps = [build(warmup, 'warmup'), ...main.map(id => build(id, 'main')), build(cooldown, 'cooldown')];
+  const rest = settings.rest ?? tier.rest;
   const seconds = steps.reduce((sum, step) => sum + (step.kind === 'hold' ? step.target : step.target * 1.6) + 6, 0)
-    + tier.rest * (steps.length - 1);
-  return { age: normalizeAge(age), tier, steps, minutes: Math.max(1, Math.round(seconds / 60)) };
+    + rest * (steps.length - 1);
+  return { age: normalizeAge(age), tier, rest, settings, steps, minutes: Math.max(1, Math.round(seconds / 60)) };
 }
 
 // Gives each exercise enough time to finish, with the clock frozen whenever

@@ -63,6 +63,9 @@
 .gym-age-row input:focus { outline: none; }
 .gym-age-row input:disabled { opacity: 0.55; }
 .gym-age-note { margin: 10px 0 2px; color: var(--gym-muted); font-size: 13px; line-height: 1.45; }
+.gym-teacher { margin-top: 10px; padding: 8px 10px; border: 1px dashed #5a4126; border-radius: 6px; color: #eadcc8; font-size: 13px; line-height: 1.4; }
+.gym-teacher::before { content: "🍎 "; }
+.gym-teacher a { color: var(--gym-orange); font-weight: 700; }
 .gym-plan-heading { display: flex; justify-content: space-between; align-items: baseline; }
 .gym-plan-heading h2 { font-size: 16px; font-weight: 600; }
 .gym-plan-heading span { color: var(--gym-muted); font-size: 12px; }
