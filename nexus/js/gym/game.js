@@ -1,6 +1,7 @@
 import { createGymView } from './view.js';
 import { GymRenderer } from './renderer.js';
 import { createPoseTracker } from './tracker.js';
+import { createPoseFilter } from './pose-filter.js';
 import { MoveCounter, DETECTORS, FULL_BODY, allVisible, coachPose } from './moves.js';
 import { generateWorkout, normalizeAge, normalizeStyle, tierFor, coachLines, stepTimeLimit, scoreWorkout, readCoachSettings, DEFAULT_COACH_SETTINGS, STYLES } from './coach.js';
 
@@ -44,6 +45,7 @@ let lastTap = 0;
 let spoken = -1;
 let coachClock = 0;
 
+const poseFilter = createPoseFilter();
 const tracker = createPoseTracker({
   video: view.video,
   onPose: receivePose,
@@ -266,6 +268,7 @@ function stopSession(message = 'Class is not running. Ready when you are.') {
   hush();
   phase = 'idle';
   landmarks = null;
+  poseFilter.reset();
   counter = null;
   savedPhase = null;
   holdPressed = false;
@@ -426,6 +429,7 @@ function finishClass() {
   phase = 'results';
   tracker.stop();
   landmarks = null;
+  poseFilter.reset();
   holdPressed = false;
   const score = scoreWorkout(results);
   if (score.points > readBest()) {
@@ -477,10 +481,11 @@ function receivePose(points, timestamp) {
   const lag = performance.now() - timestamp;
   if (!Number.isFinite(timestamp) || lag < 0 || lag > POSE_MAX_AGE || timestamp <= lastPoseTime) {
     landmarks = null;
+    poseFilter.reset();
     counter?.reset();
     return;
   }
-  landmarks = points.map(point => ({ ...point, x: 1 - point.x }));
+  landmarks = poseFilter.apply(points, timestamp).map(point => ({ ...point, x: 1 - point.x }));
   lastPoseTime = timestamp;
   if (phase === 'calibrating') {
     const elapsed = (timestamp - calibrationTimestamp) / 1000;

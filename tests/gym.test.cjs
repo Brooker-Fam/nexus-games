@@ -311,3 +311,30 @@ test('the gym workout never uses taekwondo moves, even when most gym moves are e
   const gymMoves = Object.keys(EXERCISES).filter(id => EXERCISES[id].style !== 'taekwondo');
   assert.throws(() => cleanCoachSettings({ excluded: gymMoves }), /too_few_exercises/);
 });
+
+test('the pose filter steadies jitter and rides out a brief dropout', async () => {
+  const { createPoseFilter } = await import('../nexus/js/gym/pose-filter.js');
+  const { STANDING_POSE, allVisible } = await moves;
+  const filter = createPoseFilter();
+  let seed = 7;
+  const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 0.02;
+  let rawError = 0;
+  let filteredError = 0;
+  for (let frame = 0; frame < 60; frame++) {
+    const raw = STANDING_POSE.map(p => ({ ...p, x: p.x + noise(), y: p.y + noise() }));
+    const out = filter.apply(raw, frame * 33);
+    if (frame > 10) {
+      rawError += Math.abs(raw[15].x - STANDING_POSE[15].x);
+      filteredError += Math.abs(out[15].x - STANDING_POSE[15].x);
+    }
+  }
+  assert.ok(filteredError < rawError * 0.7, 'smoothing cuts jitter');
+
+  // One frame where the wrists vanish does not hide them.
+  const dropped = STANDING_POSE.map((p, i) => (i === 15 || i === 16 ? { ...p, visibility: 0.05 } : p));
+  assert.ok(allVisible(filter.apply(dropped, 60 * 33)), 'a single lost frame keeps the body in view');
+  // A long dropout does.
+  let out;
+  for (let frame = 61; frame < 75; frame++) out = filter.apply(dropped, frame * 33);
+  assert.equal(allVisible(out), false, 'a joint that stays lost drops out');
+});

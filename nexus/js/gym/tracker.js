@@ -1,4 +1,4 @@
-const FRAME_INTERVAL = 1000 / 24;
+const FRAME_INTERVAL = 1000 / 30;
 const CAMERA_TIMEOUT = 60000;
 const MODEL_TIMEOUT = 60000;
 const FRAME_TIMEOUT = 8000;
@@ -136,8 +136,8 @@ export function createPoseTracker({ video, onPose, onStatus = () => {}, onError 
         audio: false,
         video: {
           facingMode: 'user',
-          width: { ideal: 960 },
-          height: { ideal: 540 },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
           frameRate: { ideal: 30, max: 30 },
         },
       }).then(stream => {

@@ -1,5 +1,11 @@
 const VISION_ROOT = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32';
-const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+// The full model tracks limbs far more reliably than lite (fewer lost wrists
+// and ankles, better at a distance); lite is the fallback if it cannot load.
+const MODEL_ROOT = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker';
+const MODELS = [
+  `${MODEL_ROOT}/pose_landmarker_full/float16/1/pose_landmarker_full.task`,
+  `${MODEL_ROOT}/pose_landmarker_lite/float16/1/pose_landmarker_lite.task`,
+];
 
 let landmarker;
 
@@ -9,25 +15,28 @@ async function initialize() {
   const options = {
     runningMode: 'VIDEO',
     numPoses: 1,
-    minPoseDetectionConfidence: 0.55,
-    minPosePresenceConfidence: 0.55,
+    minPoseDetectionConfidence: 0.5,
+    minPosePresenceConfidence: 0.5,
     minTrackingConfidence: 0.5,
     outputSegmentationMasks: false,
   };
-  try {
-    landmarker = await PoseLandmarker.createFromOptions(vision, {
-      ...options,
-      canvas: new OffscreenCanvas(1, 1),
-      baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' },
-    });
-  } catch {
-    landmarker = await PoseLandmarker.createFromOptions(vision, {
-      ...options,
-      canvas: new OffscreenCanvas(1, 1),
-      baseOptions: { modelAssetPath: MODEL_URL, delegate: 'CPU' },
-    });
+  let lastError;
+  for (const modelAssetPath of MODELS) {
+    for (const delegate of ['GPU', 'CPU']) {
+      try {
+        landmarker = await PoseLandmarker.createFromOptions(vision, {
+          ...options,
+          canvas: new OffscreenCanvas(1, 1),
+          baseOptions: { modelAssetPath, delegate },
+        });
+        self.postMessage({ type: 'ready' });
+        return;
+      } catch (error) {
+        lastError = error;
+      }
+    }
   }
-  self.postMessage({ type: 'ready' });
+  throw lastError;
 }
 
 self.onmessage = async ({ data }) => {
