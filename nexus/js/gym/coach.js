@@ -110,51 +110,51 @@ export const STYLES = Object.freeze({
 // Taekwondo plans per tier: warm-up, cool-down and a target count per move.
 export const TAEKWONDO = Object.freeze({
   little: Object.freeze({ warmup: 'march', cooldown: 'bow',
-    counts: { march: 12, tkdPunch: 10, highBlock: 6, lowBlock: 6, frontKick: 6, horseStance: 10, chamber: 8, bow: 2 } }),
+    counts: { march: 16, tkdPunch: 14, highBlock: 8, lowBlock: 8, frontKick: 8, horseStance: 15, chamber: 10, bow: 2 } }),
   junior: Object.freeze({ warmup: 'march', cooldown: 'bow',
-    counts: { march: 16, tkdPunch: 16, highBlock: 10, lowBlock: 10, frontKick: 10, sideKick: 8, horseStance: 15, chamber: 10, bow: 3 } }),
+    counts: { march: 22, tkdPunch: 22, highBlock: 14, lowBlock: 14, frontKick: 14, sideKick: 10, horseStance: 20, chamber: 15, bow: 3 } }),
   teen: Object.freeze({ warmup: 'march', cooldown: 'bow',
-    counts: { march: 20, tkdPunch: 24, highBlock: 14, lowBlock: 14, frontKick: 16, sideKick: 12, horseStance: 25, chamber: 15, bow: 3 } }),
+    counts: { march: 28, tkdPunch: 32, highBlock: 18, lowBlock: 18, frontKick: 22, sideKick: 16, horseStance: 35, chamber: 20, bow: 3 } }),
   adult: Object.freeze({ warmup: 'march', cooldown: 'bow',
-    counts: { march: 24, tkdPunch: 30, highBlock: 16, lowBlock: 16, frontKick: 20, sideKick: 16, horseStance: 30, chamber: 20, bow: 3 } }),
+    counts: { march: 32, tkdPunch: 40, highBlock: 22, lowBlock: 22, frontKick: 28, sideKick: 22, horseStance: 40, chamber: 25, bow: 3 } }),
   active: Object.freeze({ warmup: 'march', cooldown: 'bow',
-    counts: { march: 24, tkdPunch: 20, highBlock: 12, lowBlock: 12, lowKick: 10, horseStance: 15, flamingo: 15, bow: 2 } }),
+    counts: { march: 32, tkdPunch: 28, highBlock: 16, lowBlock: 16, lowKick: 14, horseStance: 20, flamingo: 20, bow: 2 } }),
   golden: Object.freeze({ warmup: 'reach', cooldown: 'bow',
-    counts: { reach: 10, tkdPunch: 12, highBlock: 8, lowBlock: 8, lowKick: 6, flamingo: 10, bow: 2 } }),
+    counts: { reach: 14, tkdPunch: 16, highBlock: 10, lowBlock: 10, lowKick: 8, flamingo: 15, bow: 2 } }),
 });
 
 // Each tier: age range, how many main exercises to pick, rest seconds, the
 // warm-up and cool-down, and a target count per exercise in its pool.
 export const TIERS = Object.freeze([
   Object.freeze({
-    id: 'little', label: 'Little Movers', min: 5, max: 7, main: 4, rest: 15, kidNames: true,
+    id: 'little', label: 'Little Movers', min: 5, max: 7, main: 5, rest: 10, kidNames: true,
     warmup: 'reach', cooldown: 'airplane',
-    counts: { jacks: 8, squats: 6, march: 12, punches: 10, sideReach: 6, flamingo: 8, reach: 6, airplane: 10 },
+    counts: { jacks: 11, squats: 8, march: 16, punches: 14, sideReach: 8, flamingo: 10, reach: 8, airplane: 15 },
   }),
   Object.freeze({
-    id: 'junior', label: 'Junior Athletes', min: 8, max: 11, main: 5, rest: 12, kidNames: true,
+    id: 'junior', label: 'Junior Athletes', min: 8, max: 11, main: 6, rest: 8, kidNames: true,
     warmup: 'march', cooldown: 'sideReach',
-    counts: { jacks: 15, squats: 10, highKnees: 20, punches: 16, toeTouch: 8, flamingo: 15, airplane: 15, march: 16, sideReach: 8 },
+    counts: { jacks: 20, squats: 14, highKnees: 28, punches: 22, toeTouch: 11, flamingo: 20, airplane: 20, march: 22, sideReach: 10 },
   }),
   Object.freeze({
-    id: 'teen', label: 'Teen Training', min: 12, max: 17, main: 6, rest: 10, kidNames: false,
+    id: 'teen', label: 'Teen Training', min: 12, max: 17, main: 7, rest: 6, kidNames: false,
     warmup: 'march', cooldown: 'sideReach',
-    counts: { jacks: 25, squats: 15, highKnees: 30, punches: 24, toeTouch: 12, chairHold: 20, flamingo: 20, march: 20, sideReach: 10 },
+    counts: { jacks: 34, squats: 20, highKnees: 40, punches: 32, toeTouch: 16, chairHold: 25, flamingo: 25, march: 28, sideReach: 14 },
   }),
   Object.freeze({
-    id: 'adult', label: 'Adult Fitness', min: 18, max: 49, main: 6, rest: 10, kidNames: false,
+    id: 'adult', label: 'Adult Fitness', min: 18, max: 49, main: 7, rest: 6, kidNames: false,
     warmup: 'march', cooldown: 'sideReach',
-    counts: { jacks: 30, squats: 20, highKnees: 40, punches: 30, toeTouch: 12, chairHold: 30, flamingo: 30, march: 24, sideReach: 10 },
+    counts: { jacks: 40, squats: 27, highKnees: 54, punches: 40, toeTouch: 16, chairHold: 40, flamingo: 40, march: 32, sideReach: 14 },
   }),
   Object.freeze({
-    id: 'active', label: 'Active Living', min: 50, max: 64, main: 5, rest: 15, kidNames: false,
+    id: 'active', label: 'Active Living', min: 50, max: 64, main: 6, rest: 10, kidNames: false,
     warmup: 'march', cooldown: 'sideReach',
-    counts: { squats: 12, march: 30, punches: 20, reach: 12, toeTouch: 8, chairHold: 15, flamingo: 20, airplane: 20, sideReach: 10 },
+    counts: { squats: 16, march: 40, punches: 28, reach: 16, toeTouch: 11, chairHold: 20, flamingo: 25, airplane: 25, sideReach: 14 },
   }),
   Object.freeze({
-    id: 'golden', label: 'Gentle Movement', min: 65, max: MAX_AGE, main: 4, rest: 20, kidNames: false,
+    id: 'golden', label: 'Gentle Movement', min: 65, max: MAX_AGE, main: 5, rest: 15, kidNames: false,
     warmup: 'reach', cooldown: 'sideReach',
-    counts: { miniSquats: 8, march: 20, punches: 12, reach: 10, flamingo: 10, airplane: 15, sideReach: 8 },
+    counts: { miniSquats: 11, march: 28, punches: 16, reach: 14, flamingo: 15, airplane: 20, sideReach: 10 },
   }),
 ]);
 
@@ -471,7 +471,7 @@ export function generateWorkout(age, seed = Date.now(), settingsInput = DEFAULT_
 // the player is out of view. Running out moves the class on with partial credit.
 export function stepTimeLimit(step, tier) {
   const slow = tier.id === 'golden' || tier.id === 'little' ? 1.4 : 1;
-  return step.kind === 'hold' ? step.target + 25 : Math.round(20 + step.target * 3 * slow);
+  return step.kind === 'hold' ? step.target + 15 : Math.round(15 + step.target * 2.4 * slow);
 }
 
 // 10 points per rep or second held, with a bonus for each finished exercise.
@@ -486,7 +486,7 @@ export function scoreWorkout(results) {
     total += result.target;
   }
   const percent = total ? Math.round(done / total * 100) : 0;
-  const stars = percent >= 90 ? 3 : percent >= 60 ? 2 : percent > 0 ? 1 : 0;
-  const grade = percent >= 95 ? 'A+' : percent >= 85 ? 'A' : percent >= 70 ? 'B' : percent >= 50 ? 'C' : percent > 0 ? 'D' : '—';
+  const stars = percent >= 95 ? 3 : percent >= 75 ? 2 : percent > 0 ? 1 : 0;
+  const grade = percent >= 98 ? 'A+' : percent >= 90 ? 'A' : percent >= 80 ? 'B' : percent >= 65 ? 'C' : percent > 0 ? 'D' : '—';
   return { points, percent, stars, grade, completed: results.filter(r => r.progress >= r.target).length };
 }

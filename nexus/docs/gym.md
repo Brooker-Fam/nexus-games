@@ -8,12 +8,12 @@ The Gym Class tab is a free, single-player camera workout. Coach Whiskers builds
 
 | Tier | Ages | Main moves | Rest | Notes |
 |------|------|-----------|------|-------|
-| Little Movers | 5–7 | 4 | 15 s | Playful names (Star Jumps, Frog Squats), small counts |
-| Junior Athletes | 8–11 | 5 | 12 s | Playful names, adds high knees and toe touches |
-| Teen Training | 12–17 | 6 | 10 s | Standard names, adds a squat hold |
-| Adult Fitness | 18–49 | 6 | 10 s | Highest volume |
-| Active Living | 50–64 | 5 | 15 s | Low impact: no jumping |
-| Gentle Movement | 65+ | 4 | 20 s | Low impact, chair squats, keep a chair nearby |
+| Little Movers | 5–7 | 5 | 10 s | Playful names (Star Jumps, Frog Squats), small counts |
+| Junior Athletes | 8–11 | 6 | 8 s | Playful names, adds high knees and toe touches |
+| Teen Training | 12–17 | 7 | 6 s | Standard names, adds a squat hold |
+| Adult Fitness | 18–49 | 7 | 6 s | Highest volume |
+| Active Living | 50–64 | 6 | 10 s | Low impact: no jumping |
+| Gentle Movement | 65+ | 5 | 15 s | Low impact, chair squats, keep a chair nearby |
 
 Each workout is a warm-up, a shuffled main set from the tier's pool (similar moves are never back to back), and a cool-down. Targets vary by ±15% and are rounded (even for two-sided moves, multiples of 5 seconds for holds). **New workout** reshuffles. The coach's lines (intro, praise, nudges, rest) change tone by tier and are spoken with the browser's speech synthesis.
 
@@ -66,7 +66,7 @@ Students cannot open the arcade (`middleware.js`), so Gym Class also has its own
 
 The coach's demonstration poses come from the same module, and the tests feed those poses to the counters, so every move the coach shows is one the counter accepts.
 
-Each exercise has a time limit (frozen while the player is out of view). Running out, or **Skip**, moves on with partial credit. Scoring is 10 points per rep or second plus 50 per finished exercise, with 1–3 stars by percent of the plan.
+Each exercise has a time limit (frozen while the player is out of view). Running out, or **Skip**, moves on with partial credit. Scoring is 10 points per rep or second plus 50 per finished exercise, with 1–3 stars by percent of the plan (3 stars from 95%, 2 from 75%).
 
 ## Camera and privacy
 
