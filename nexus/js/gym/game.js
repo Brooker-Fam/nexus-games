@@ -2,7 +2,7 @@ import { createGymView } from './view.js';
 import { GymRenderer } from './renderer.js';
 import { createPoseTracker } from './tracker.js';
 import { MoveCounter, DETECTORS, FULL_BODY, allVisible, coachPose } from './moves.js';
-import { generateWorkout, normalizeAge, normalizeStyle, tierForAge, coachLines, stepTimeLimit, scoreWorkout, STYLES } from './coach.js';
+import { generateWorkout, normalizeAge, normalizeStyle, tierFor, coachLines, stepTimeLimit, scoreWorkout, readCoachSettings, DEFAULT_COACH_SETTINGS, STYLES } from './coach.js';
 
 const container = document.getElementById('tab-gym');
 const view = createGymView(container);
@@ -19,6 +19,10 @@ let mode = 'camera';
 let voice = true;
 let age = loadAge();
 let style = loadStyle();
+// Set by the player's educator (see lib/gym.js); defaults for everyone else.
+let coachSettings = readCoachSettings(DEFAULT_COACH_SETTINGS);
+let coachInfo = { managed: false, canEdit: false };
+let pendingSettings = null;
 let workout = newWorkout();
 let stepIndex = 0;
 let progress = 0;
@@ -63,12 +67,42 @@ function loadStyle() {
   catch { return 'fitness'; }
 }
 
-function newWorkout() {
-  return generateWorkout(age, Date.now(), style);
-}
-
 const isTaekwondo = () => workout.style === 'taekwondo';
 const className = () => isTaekwondo() ? 'taekwondo class' : 'gym class';
+
+function newWorkout() {
+  return generateWorkout(age, Date.now(), coachSettings, style);
+}
+
+const ageFixed = () => coachSettings.ageGroup !== 'student';
+const teacherMessage = () => coachSettings.message
+  ? ` A message from your teacher: ${coachSettings.message}${/[.!?]$/.test(coachSettings.message) ? '' : '.'}` : '';
+
+// Loads the educator's coach settings. They take effect at once when no class
+// is running, otherwise when the class ends.
+async function loadCoachSettings(user) {
+  if (!user) return;
+  try {
+    const res = await fetch('/api/auth/gym/coach', { credentials: 'same-origin' });
+    if (!res.ok) return;
+    const data = await res.json();
+    pendingSettings = { settings: readCoachSettings(data.settings), info: { managed: !!data.managed, canEdit: !!data.canEdit } };
+    applyPendingSettings();
+  } catch {}
+}
+
+function applyPendingSettings() {
+  if (!pendingSettings || !['idle', 'error', 'results'].includes(phase)) return;
+  const before = JSON.stringify([coachSettings, coachInfo]);
+  coachSettings = pendingSettings.settings;
+  coachInfo = pendingSettings.info;
+  pendingSettings = null;
+  if (JSON.stringify([coachSettings, coachInfo]) === before) return;
+  if (phase !== 'results') {
+    workout = newWorkout();
+    if (active) showWorkout();
+  }
+}
 
 function setStatus(message) {
   if (view.status.textContent !== message) view.status.textContent = message;
@@ -145,15 +179,34 @@ function showWorkout() {
     active: 'Low impact: no jumping, gentler reps, longer rests.',
     golden: 'Gentle and seated-friendly. Keep a sturdy chair within reach.',
   };
-  view.ageNote.textContent = notes[tier.id];
+  view.ageNote.textContent = ageFixed() ? `Your teacher picked the ${tier.label} class. ${notes[tier.id]}` : notes[tier.id];
+  view.ageField.hidden = ageFixed();
+  if (phase === 'idle') view.overlayText.textContent = `${ageFixed() ? 'Turn on your camera' : 'Tell Coach Whiskers how old you are, then turn on your camera'}. Stand back so your whole body fits on screen.`;
+  renderTeacherNote();
   for (const value of Object.keys(STYLES)) view[`style-${value}`].checked = value === workout.style;
   view.planMinutes.textContent = `about ${workout.minutes} min`;
   renderPlan();
   if (phase === 'idle') {
     view.overlayTitle.textContent = `Time for ${className()}.`;
-    say(`${lines().intro} I made you a ${workout.steps.length} part workout. Press start when you're ready!`, { speak: false });
+    say(`${lines().intro}${teacherMessage()} I made you a ${workout.steps.length} part workout. Press start when you're ready!`, { speak: false });
   }
   updateHud();
+}
+
+function renderTeacherNote() {
+  const note = view.teacherNote;
+  note.replaceChildren();
+  note.hidden = !coachInfo.managed && !coachInfo.canEdit;
+  if (note.hidden) return;
+  if (coachInfo.canEdit) {
+    note.append(coachInfo.managed ? 'Previewing the class you set for your students. ' : 'You can set up this class for your students. ');
+    const link = document.createElement('a');
+    link.href = '/manage/#gym-coach';
+    link.textContent = coachInfo.managed ? 'Change coach settings' : 'Coach settings';
+    note.append(link);
+  } else {
+    note.textContent = 'Your teacher set up today’s class.';
+  }
 }
 
 function renderPlan() {
@@ -187,7 +240,7 @@ function controls() {
   view.stopButton.hidden = !ongoing;
   view.pauseButton.hidden = !['ready', 'active', 'rest', 'paused'].includes(phase);
   view.pauseButton.textContent = phase === 'paused' ? 'Resume' : 'Pause';
-  view.skipButton.hidden = !['ready', 'active', 'rest'].includes(phase);
+  view.skipButton.hidden = !['ready', 'active', 'rest'].includes(phase) || (phase === 'active' && !coachSettings.allowSkip);
   view.skipButton.textContent = phase === 'rest' ? 'I’m ready' : phase === 'ready' ? 'Start now' : 'Skip';
   view.ageInput.disabled = ongoing;
   view.shuffleButton.disabled = ongoing;
@@ -220,12 +273,13 @@ function stopSession(message = 'Class is not running. Ready when you are.') {
   stepIndex = 0;
   progress = 0;
   renderer.pops = [];
-  view.bubble.textContent = `${lines().intro} I made you a ${workout.steps.length} part workout. Press start when you're ready!`;
+  view.bubble.textContent = `${lines().intro}${teacherMessage()} I made you a ${workout.steps.length} part workout. Press start when you're ready!`;
   view.overlayTitle.textContent = `Time for ${className()}.`;
-  view.overlayText.textContent = 'Tell Coach Whiskers how old you are, then turn on your camera. Stand back so your whole body fits on screen.';
+  view.overlayText.textContent = `${ageFixed() ? 'Turn on your camera' : 'Tell Coach Whiskers how old you are, then turn on your camera'}. Stand back so your whole body fits on screen.`;
   controls();
   updateHud();
   setStatus(message);
+  applyPendingSettings();
 }
 
 async function startCamera() {
@@ -286,7 +340,7 @@ function startDemo() {
 function beginClass() {
   results = [];
   stepIndex = 0;
-  say(`${lines().intro} First up, ${currentStep().name}.`);
+  say(`${lines().intro}${teacherMessage()} First up, ${currentStep().name}.`);
   enterReady(FIRST_READY_SECONDS);
 }
 
@@ -357,7 +411,7 @@ function finishStep(complete) {
   say(`${comment} ${lines().rest} Next up, ${next.name}.`);
   renderer.pop(complete ? '★' : '✓');
   phase = 'rest';
-  timer = workout.tier.rest;
+  timer = workout.rest;
   setStatus(`Rest. Next up: ${next.name}.`);
   controls();
   updateHud();
@@ -396,7 +450,7 @@ function finishClass() {
 function skip() {
   if (phase === 'rest') nextStep();
   else if (phase === 'ready') enterActive();
-  else if (phase === 'active') finishStep(false);
+  else if (phase === 'active' && coachSettings.allowSkip) finishStep(false);
 }
 
 function togglePause() {
@@ -518,7 +572,7 @@ function changeAge() {
   const value = Number(view.ageInput.value);
   if (!Number.isFinite(value) || value <= 0) return;
   const next = normalizeAge(value);
-  const changedTier = tierForAge(next) !== workout.tier;
+  const changedTier = tierFor(next, coachSettings) !== workout.tier;
   age = next;
   try { localStorage.setItem(AGE_KEY, String(age)); } catch {}
   if (changedTier) workout = newWorkout();
@@ -603,6 +657,8 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 window.addEventListener('pagehide', () => tracker.stop());
+
+window.NexusAuth?.onChange(loadCoachSettings);
 
 window.registerGame('gym', {
   init() {

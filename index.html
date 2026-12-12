@@ -461,6 +461,27 @@
     box-shadow: 0 6px 20px rgba(124,77,255,0.4);
   }
   .game-card.theme-matt:hover .game-play { box-shadow: 0 8px 28px rgba(124,77,255,0.65); }
+  /* Gym Class: Coach Whiskers' orange and a gym-floor green */
+  .game-card.theme-gym {
+    background:
+      linear-gradient(#fffaf3, #fffaf3) padding-box,
+      conic-gradient(from var(--spin), #ff8a1f, #ffc247, #2fb380, #ff8a1f) border-box;
+    box-shadow: 0 10px 40px rgba(255,138,31,0.22), 0 0 40px rgba(47,179,128,0.14);
+  }
+  .game-card.theme-gym:hover { box-shadow: 0 18px 50px rgba(255,138,31,0.38), 0 0 60px rgba(47,179,128,0.28); }
+  .game-card.theme-gym .game-screen.cartoon {
+    background-color: #ffe3b8;
+    background-image: linear-gradient(180deg, #ffe9c7 0%, #fff3dc 64%, #e0a96b 64%, #c98e52 100%);
+    background-size: auto;
+  }
+  .game-card.theme-gym .game-name { background-image: linear-gradient(90deg, #ff8a1f, #2fb380); }
+  .game-card.theme-gym .game-modes span { color: #c7620a; background: rgba(255,138,31,0.08); border-color: rgba(255,138,31,0.32); }
+  .game-card.theme-gym .game-play {
+    color: #fff;
+    background: linear-gradient(90deg, #ff8a1f, #2fb380);
+    box-shadow: 0 6px 20px rgba(255,138,31,0.4);
+  }
+  .game-card.theme-gym:hover .game-play { box-shadow: 0 8px 28px rgba(255,138,31,0.65); }
   .game-card + .game-card { margin-top: 18px; }
   .game-emblem.cell-emblem {
     width: 132px;
@@ -954,6 +975,29 @@
         <div class="game-desc">Pick English or Math and explore with Matt! Solve the Campsite Pizza Mystery with vocabulary clues, or use math to find the legendary phone charger after Matt's phone dies on a hike. Answer questions to earn stars and unlock new stops.</div>
         <div class="game-modes">
           <span>English</span><span>Math</span><span>Grades K–8</span><span>Stars</span>
+        </div>
+        <span class="game-play">PLAY →</span>
+      </div>
+    </a>
+    <a class="game-card theme-gym" href="/gym/">
+      <div class="game-screen cartoon" aria-hidden="true">
+        <svg class="game-emblem cell-emblem" viewBox="0 0 120 100">
+          <path d="M42 30 L45 10 L56 22 Z M78 30 L75 10 L64 22 Z" fill="#f2a65a" stroke="#2b1640" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="60" cy="36" r="20" fill="#f2a65a" stroke="#2b1640" stroke-width="3"/>
+          <rect x="40" y="24" width="40" height="6" fill="#e74c3c" stroke="#2b1640" stroke-width="2"/>
+          <ellipse cx="53" cy="37" rx="2.8" ry="3.4" fill="#2b1640"/><ellipse cx="67" cy="37" rx="2.8" ry="3.4" fill="#2b1640"/>
+          <path d="M54 45 Q60 51 66 45" fill="none" stroke="#2b1640" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M60 56 L60 76 M60 62 L36 46 M60 62 L84 46 M60 76 L46 94 M60 76 L74 94" stroke="#2b1640" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M60 56 L60 76 M60 62 L36 46 M60 62 L84 46 M60 76 L46 94 M60 76 L74 94" stroke="#f2a65a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <circle cx="16" cy="78" r="8" fill="#fff" stroke="#2b1640" stroke-width="3"/>
+          <path d="M100 70 h12 M106 64 v12" stroke="#2fb380" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="game-body">
+        <div class="game-name">GYM CLASS</div>
+        <div class="game-desc">Coach Whiskers runs a camera P.E. class: warm up, work out and cool down while the coach counts every rep. Educators choose the age group, intensity, rest and moves for their class.</div>
+        <div class="game-modes">
+          <span>P.E.</span><span>Camera</span><span>All ages</span><span>Stars</span>
         </div>
         <span class="game-play">PLAY →</span>
       </div>

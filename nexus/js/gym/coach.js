@@ -65,39 +65,39 @@ export const EXERCISES = Object.freeze({
   }),
   // ── Taekwondo ──
   frontKick: Object.freeze({
-    name: 'Front Kick (Ap Chagi)', kidName: 'Tiger Front Kick', kind: 'reps', impact: 'low', sides: true, kick: 'high',
+    name: 'Front Kick (Ap Chagi)', kidName: 'Tiger Front Kick', kind: 'reps', impact: 'low', style: 'taekwondo', sides: true, kick: 'high',
     cue: 'Lift your knee, snap your foot out in front of you up to hip height, then set it down. Switch legs each kick.',
   }),
   lowKick: Object.freeze({
-    name: 'Low Front Kick', kidName: 'Low Front Kick', kind: 'reps', impact: 'low', sides: true,
+    name: 'Low Front Kick', kidName: 'Low Front Kick', kind: 'reps', impact: 'low', style: 'taekwondo', sides: true,
     cue: 'Hold a chair if you like. Lift your knee and push your foot forward to knee height, then set it down. Switch legs.',
   }),
   sideKick: Object.freeze({
-    name: 'Side Kick (Yeop Chagi)', kidName: 'Crab Side Kick', kind: 'reps', impact: 'low', sides: true, kick: 'high',
+    name: 'Side Kick (Yeop Chagi)', kidName: 'Crab Side Kick', kind: 'reps', impact: 'low', style: 'taekwondo', sides: true, kick: 'high',
     cue: 'Push your foot straight out to the side, heel first, as high as your hip, then bring it back. Switch sides.',
   }),
   tkdPunch: Object.freeze({
-    name: 'Middle Punch (Jireugi)', kidName: 'Power Punch', kind: 'reps', impact: 'low', sides: true,
+    name: 'Middle Punch (Jireugi)', kidName: 'Power Punch', kind: 'reps', impact: 'low', style: 'taekwondo', sides: true,
     cue: 'Start with fists at your hips. Punch one fist straight out in front of your chest, and pull it back as the other one punches.',
   }),
   highBlock: Object.freeze({
-    name: 'High Block (Olgul Makki)', kidName: 'Umbrella Block', kind: 'reps', impact: 'low', sides: true,
+    name: 'High Block (Olgul Makki)', kidName: 'Umbrella Block', kind: 'reps', impact: 'low', style: 'taekwondo', sides: true,
     cue: 'Sweep one forearm up above your forehead to block, bring it down, then block with the other arm.',
   }),
   lowBlock: Object.freeze({
-    name: 'Low Block (Arae Makki)', kidName: 'Sweep Block', kind: 'reps', impact: 'low', sides: true,
+    name: 'Low Block (Arae Makki)', kidName: 'Sweep Block', kind: 'reps', impact: 'low', style: 'taekwondo', sides: true,
     cue: 'Bring one fist up by your shoulder, then sweep it down and out past your hip to block low. Switch arms.',
   }),
   horseStance: Object.freeze({
-    name: 'Horse Stance (Juchum Seogi)', kidName: 'Horse Riding Stance', kind: 'hold', impact: 'low',
+    name: 'Horse Stance (Juchum Seogi)', kidName: 'Horse Riding Stance', kind: 'hold', impact: 'low', style: 'taekwondo',
     cue: 'Step your feet wide, toes forward. Bend your knees like you are riding a horse and keep your back straight.',
   }),
   chamber: Object.freeze({
-    name: 'Kick Chamber Hold', kidName: 'Crane Stance', kind: 'hold', impact: 'low',
+    name: 'Kick Chamber Hold', kidName: 'Crane Stance', kind: 'hold', impact: 'low', style: 'taekwondo',
     cue: 'Lift one knee up high in front of you, ready to kick, and balance there. Hold a chair or wall if you need to.',
   }),
   bow: Object.freeze({
-    name: 'Bow (Kyungrye)', kidName: 'Respect Bow', kind: 'reps', impact: 'low',
+    name: 'Bow (Kyungrye)', kidName: 'Respect Bow', kind: 'reps', impact: 'low', style: 'taekwondo',
     cue: 'Stand tall, feet together, hands at your sides. Bow forward from your waist, then stand back up.',
   }),
 });
@@ -297,14 +297,138 @@ function shuffle(items, random) {
   return list;
 }
 
+// ---------------------------------------------------------------------------
+// Educator controls. An educator saves these on the Educator Dashboard and
+// they apply to the Gym Class of every one of their students. The server
+// stores them through cleanCoachSettings, so the page and the server agree on
+// what is allowed.
+
+export const INTENSITIES = Object.freeze({
+  light: Object.freeze({ label: 'Lighter', factor: 0.7 }),
+  standard: Object.freeze({ label: 'Standard', factor: 1 }),
+  challenge: Object.freeze({ label: 'Challenge', factor: 1.25 }),
+});
+export const MIN_REST = 5;
+export const MAX_REST = 60;
+export const MAX_MESSAGE = 200;
+// With fewer than this many low-impact moves allowed, older tiers could not
+// build a class.
+export const MIN_ALLOWED = 3;
+
+export const DEFAULT_COACH_SETTINGS = Object.freeze({
+  ageGroup: 'student', // 'student': each player types their age; or a tier id
+  intensity: 'standard',
+  rest: null,          // seconds between exercises; null keeps the tier's own
+  lowImpact: false,    // true: no jumping for anyone
+  excluded: Object.freeze([]),
+  allowSkip: true,
+  message: '',         // spoken by the coach at the start of class
+});
+
+const isLowImpact = id => EXERCISES[id].impact === 'low';
+
+// Returns clean settings, or throws an Error whose message is a short code.
+export function cleanCoachSettings(input) {
+  const raw = input && typeof input === 'object' ? input : {};
+  const out = { ...DEFAULT_COACH_SETTINGS, excluded: [] };
+  if (raw.ageGroup !== undefined) {
+    if (raw.ageGroup !== 'student' && !TIERS.some(tier => tier.id === raw.ageGroup)) throw new Error('age_group_invalid');
+    out.ageGroup = raw.ageGroup;
+  }
+  if (raw.intensity !== undefined) {
+    if (!Object.hasOwn(INTENSITIES, raw.intensity)) throw new Error('intensity_invalid');
+    out.intensity = raw.intensity;
+  }
+  if (raw.rest !== undefined && raw.rest !== null && raw.rest !== '') {
+    const rest = Number(raw.rest);
+    if (!Number.isInteger(rest) || rest < MIN_REST || rest > MAX_REST) throw new Error('rest_invalid');
+    out.rest = rest;
+  }
+  out.lowImpact = raw.lowImpact === true;
+  out.allowSkip = raw.allowSkip !== false;
+  if (raw.excluded !== undefined) {
+    if (!Array.isArray(raw.excluded)) throw new Error('excluded_invalid');
+    for (const id of raw.excluded) {
+      if (typeof id !== 'string' || !Object.hasOwn(EXERCISES, id)) throw new Error('excluded_invalid');
+    }
+    out.excluded = Object.keys(EXERCISES).filter(id => raw.excluded.includes(id));
+  }
+  // Counted without the taekwondo-only moves, which the gym workout never
+  // uses; the taekwondo class can borrow these when its own are excluded.
+  const lowLeft = Object.keys(EXERCISES).filter(id => isLowImpact(id) && EXERCISES[id].style !== 'taekwondo' && !out.excluded.includes(id));
+  if (lowLeft.length < MIN_ALLOWED) throw new Error('too_few_exercises');
+  if (raw.message !== undefined && raw.message !== null) {
+    if (typeof raw.message !== 'string') throw new Error('message_invalid');
+    out.message = raw.message.replace(/\s+/g, ' ').trim().slice(0, MAX_MESSAGE);
+  }
+  return out;
+}
+
+// Settings read back from storage or the network: anything broken falls back
+// to the defaults instead of breaking the class.
+export function readCoachSettings(input) {
+  try { return cleanCoachSettings(input); }
+  catch { return cleanCoachSettings({}); }
+}
+
+// The tier a player gets: the educator's fixed age group, or their own age.
+export function tierFor(age, settings = DEFAULT_COACH_SETTINGS) {
+  const fixed = TIERS.find(tier => tier.id === settings.ageGroup);
+  return fixed || tierForAge(age);
+}
+
+// A tier's target for a move it does not normally use: borrowed from the
+// nearest tier that does, so an educator's picks still get sensible counts.
+// The class's own style is searched first, then the other one.
+function baseCount(tier, id, style = 'fitness') {
+  const at = TIERS.indexOf(tier);
+  for (const kind of [style, ...Object.keys(STYLES).filter(other => other !== style)]) {
+    const near = TIERS.map((t, i) => ({ counts: classPlan(t, kind).counts, d: Math.abs(i - at) }))
+      .filter(({ counts }) => counts[id])
+      .sort((a, b) => a.d - b.d)[0];
+    if (near) return near.counts[id];
+  }
+  return 10;
+}
+
+// Warm-up and cool-down fallbacks when the tier's own are not allowed.
+// Taekwondo moves come last; the gym workout never uses them.
+const TAEKWONDO_ORDER = ['tkdPunch', 'highBlock', 'lowBlock', 'horseStance', 'chamber', 'lowKick', 'frontKick', 'sideKick', 'bow'];
+const WARMUP_ORDER = ['march', 'reach', 'punches', 'sideReach', 'airplane', 'toeTouch', 'squats', 'miniSquats', 'flamingo', 'chairHold', 'jacks', 'highKnees', ...TAEKWONDO_ORDER];
+const COOLDOWN_ORDER = ['sideReach', 'airplane', 'reach', 'toeTouch', 'flamingo', 'march', 'punches', 'miniSquats', 'squats', 'chairHold', 'jacks', 'highKnees', ...TAEKWONDO_ORDER];
+
 // Builds a workout: warm-up, a shuffled main set, then a cool-down. Rep
 // targets vary a little between workouts, but stay even for two-sided moves
-// and round to friendly numbers.
-export function generateWorkout(age, seed = Date.now(), style = 'fitness') {
-  const tier = tierForAge(age);
+// and round to friendly numbers. Educator settings narrow the moves, scale
+// the targets and can fix the age group and rest time. `style` picks the gym
+// workout or the taekwondo class.
+export function generateWorkout(age, seed = Date.now(), settingsInput = DEFAULT_COACH_SETTINGS, styleInput = 'fitness') {
+  const settings = readCoachSettings(settingsInput);
+  const style = normalizeStyle(styleInput);
+  const tier = tierFor(age, settings);
   const plan = classPlan(tier, style);
   const random = seededRandom(seed);
-  const pool = Object.keys(plan.counts).filter(id => id !== plan.warmup && id !== plan.cooldown);
+  // Players 50 and older never jump or kick high, whatever the settings say.
+  const older = tier.id === 'active' || tier.id === 'golden';
+  const lowOnly = settings.lowImpact || older;
+  const allowed = id => !settings.excluded.includes(id) && (!lowOnly || isLowImpact(id))
+    && !(older && EXERCISES[id].kick === 'high')
+    && (style === 'taekwondo' || EXERCISES[id].style !== 'taekwondo');
+  let candidates = Object.keys(plan.counts).filter(allowed);
+  // If the educator ruled out most of this class's moves, borrow other allowed
+  // moves (the class's own style first) so the class still has a warm-up, a
+  // main set and a cool-down.
+  if (candidates.length < MIN_ALLOWED) {
+    const own = id => (EXERCISES[id].style || 'fitness') === style ? 0 : 1;
+    const extra = Object.keys(EXERCISES).filter(id => allowed(id) && !candidates.includes(id));
+    candidates = [...candidates, ...extra.sort((a, b) => own(a) - own(b))];
+  }
+  const warmup = allowed(plan.warmup) ? plan.warmup : WARMUP_ORDER.find(id => candidates.includes(id));
+  const cooldownOrder = style === 'taekwondo' ? ['bow', ...COOLDOWN_ORDER] : COOLDOWN_ORDER;
+  const cooldown = allowed(plan.cooldown) && plan.cooldown !== warmup
+    ? plan.cooldown
+    : cooldownOrder.find(id => candidates.includes(id) && id !== warmup);
+  const pool = candidates.filter(id => id !== warmup && id !== cooldown);
   const main = shuffle(pool, random).slice(0, tier.main);
   // Never put two similar moves back to back (e.g. squats then squat hold).
   const family = id => ({
@@ -326,19 +450,21 @@ export function generateWorkout(age, seed = Date.now(), style = 'fitness') {
   };
   const ordered = arrange([], main);
   if (ordered) main.splice(0, main.length, ...ordered);
+  const intensity = INTENSITIES[settings.intensity].factor;
   const build = (id, role) => {
     const exercise = EXERCISES[id];
-    const base = plan.counts[id];
+    const base = baseCount(tier, id, style) * intensity;
     const factor = role === 'main' ? 0.85 + random() * 0.3 : 1;
     let target = Math.max(2, Math.round(base * factor));
     if (exercise.kind === 'hold') target = Math.max(5, Math.round(target / 5) * 5);
     else if (exercise.sides) target = Math.max(2, Math.round(target / 2) * 2);
     return { id, role, kind: exercise.kind, name: exerciseName(id, tier), cue: exercise.cue, target };
   };
-  const steps = [build(plan.warmup, 'warmup'), ...main.map(id => build(id, 'main')), build(plan.cooldown, 'cooldown')];
+  const steps = [build(warmup, 'warmup'), ...main.map(id => build(id, 'main')), build(cooldown, 'cooldown')];
+  const rest = settings.rest ?? tier.rest;
   const seconds = steps.reduce((sum, step) => sum + (step.kind === 'hold' ? step.target : step.target * 1.6) + 6, 0)
-    + tier.rest * (steps.length - 1);
-  return { age: normalizeAge(age), tier, style: normalizeStyle(style), steps, minutes: Math.max(1, Math.round(seconds / 60)) };
+    + rest * (steps.length - 1);
+  return { age: normalizeAge(age), tier, style, rest, settings, steps, minutes: Math.max(1, Math.round(seconds / 60)) };
 }
 
 // Gives each exercise enough time to finish, with the clock frozen whenever

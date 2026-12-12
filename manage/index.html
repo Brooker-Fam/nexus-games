@@ -61,6 +61,25 @@
   .list li .acts { display: flex; gap: 6px; }
   .list li small { color: var(--text-dim); font-weight: 600; }
   .empty { color: var(--text-dim); font-style: italic; }
+  .coach-form { display: flex; flex-direction: column; gap: 12px; }
+  .coach-form .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .coach-form label.field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 1rem; }
+  .coach-form select, .coach-form textarea {
+    font: inherit; font-size: 1.05rem; font-weight: 600; color: var(--ink);
+    background: #fff; border: 1px solid var(--panel-border); border-radius: 12px; padding: 8px 12px;
+  }
+  .coach-form textarea { resize: vertical; min-height: 56px; }
+  .coach-form select:focus, .coach-form textarea:focus { outline: 2px solid var(--neon-purple); outline-offset: 1px; }
+  .coach-form fieldset { border: 1px solid var(--panel-border); border-radius: 12px; padding: 10px 12px; background: #fff; }
+  .coach-form legend { font-weight: 700; padding: 0 4px; }
+  .coach-form .hint { color: var(--text-dim); font-size: 0.95rem; font-weight: 600; }
+  .coach-form .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px; margin-top: 4px; }
+  .coach-form .check { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1.02rem; }
+  .coach-form .check input { width: 18px; height: 18px; accent-color: var(--neon-purple); }
+  .coach-form .check small { color: var(--neon-coral); font-weight: 700; }
+  .coach-form .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .coach-preview { background: #fff; border: 1px dashed var(--panel-border); border-radius: 12px; padding: 10px 12px; font-weight: 600; }
+  .coach-preview b { font-family: 'Baloo 2', sans-serif; }
 </style>
 </head>
 <body>
@@ -105,12 +124,17 @@
           '</form>' +
           '<ul class="list" id="student-list" style="margin-top:12px"></ul>' +
         '</section>' +
+        '<section class="panel" id="gym-coach">' +
+          '<h2>🏃 Gym Class coach</h2>' +
+          '<p>Choose how Coach Whiskers runs Gym Class for all of your students. Loading…</p>' +
+        '</section>' +
         '<div class="grid">' +
           '<div class="card"><h2>📈 Progress</h2><p>Track quiz scores and games completed.</p><span class="soon">COMING SOON</span></div>' +
           '<div class="card"><h2>🎮 Assign Games</h2><p>Pick which educational games your class should play.</p><span class="soon">COMING SOON</span></div>' +
         '</div>';
       content.querySelector('.sub').textContent = 'Signed in as ' + (user.name || user.email || 'Educator');
       startStudents();
+      if (window.mountGymCoach) window.mountGymCoach(document.getElementById('gym-coach'));
     }
 
     var REASONS = {
@@ -227,6 +251,149 @@
     if (!auth) return gate('Could not load sign-in. Please refresh.');
     auth.onChange(render);
   })();
+</script>
+<script type="module">
+  import { EXERCISES, TIERS, INTENSITIES, MIN_REST, MAX_REST, MAX_MESSAGE, MIN_ALLOWED, DEFAULT_COACH_SETTINGS, cleanCoachSettings, generateWorkout } from '/nexus/js/gym/coach.js';
+
+  var ERRORS = {
+    too_few_exercises: 'Leave at least ' + MIN_ALLOWED + ' moves without jumping turned on, so every age group has a class.',
+    rest_invalid: 'Rest must be between ' + MIN_REST + ' and ' + MAX_REST + ' seconds.',
+  };
+  var RESTS = [5, 10, 15, 20, 30, 45, 60].filter(function(n) { return n >= MIN_REST && n <= MAX_REST; });
+
+  function el(tag, props, children) {
+    var n = document.createElement(tag);
+    Object.assign(n, props || {});
+    (children || []).forEach(function(c) { n.append(c); });
+    return n;
+  }
+  function option(value, label) { return el('option', { value: value, textContent: label }); }
+  function ages(t) { return 'ages ' + t.min + (t.max >= 100 ? '+' : '–' + t.max); }
+
+  function api(path, body) {
+    var opts = { credentials: 'same-origin' };
+    if (body !== undefined) { opts.method = 'POST'; opts.headers = { 'content-type': 'application/json' }; opts.body = JSON.stringify(body); }
+    return fetch('/api/auth' + path, opts).then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(json) {
+        if (!res.ok) throw new Error(json.code || 'request_failed');
+        return json;
+      });
+    });
+  }
+
+  function mount(panel) {
+    if (!panel || panel.dataset.mounted) return;
+    panel.dataset.mounted = '1';
+    var intro = panel.querySelector('p');
+    intro.textContent = 'Choose how Coach Whiskers runs Gym Class for all of your students. Changes reach a student\'s Gym Class the next time it loads or a class ends.';
+
+    var ageGroup = el('select', { id: 'coach-age' }, [option('student', 'Each student types their own age')]
+      .concat(TIERS.map(function(t) { return option(t.id, t.label + ' (' + ages(t) + ')'); })));
+    var intensity = el('select', { id: 'coach-intensity' }, Object.keys(INTENSITIES).map(function(k) {
+      var f = INTENSITIES[k].factor;
+      return option(k, INTENSITIES[k].label + (f === 1 ? '' : ' (' + (f < 1 ? '' : '+') + Math.round((f - 1) * 100) + '% reps and holds)'));
+    }));
+    var rest = el('select', { id: 'coach-rest' }, [option('', 'Coach picks by age')].concat(RESTS.map(function(n) { return option(String(n), n + ' seconds'); })));
+    var lowImpact = el('input', { type: 'checkbox', id: 'coach-low' });
+    var allowSkip = el('input', { type: 'checkbox', id: 'coach-skip' });
+    var message = el('textarea', { id: 'coach-message', maxLength: MAX_MESSAGE, placeholder: 'e.g. Great job on the field trip, class! Let\'s stretch it out today.' });
+    var moveBoxes = {};
+    var checks = el('div', { className: 'checks' }, Object.keys(EXERCISES).map(function(id) {
+      var ex = EXERCISES[id];
+      var box = el('input', { type: 'checkbox', value: id });
+      moveBoxes[id] = box;
+      var label = el('label', { className: 'check' }, [box, ex.name + ' ']);
+      if (ex.impact === 'high') label.append(el('small', { textContent: 'JUMPING' }));
+      if (ex.style === 'taekwondo') label.append(el('small', { textContent: 'TAEKWONDO' }));
+      return label;
+    }));
+    var preview = el('div', { className: 'coach-preview', role: 'status' });
+    var status = el('div', { className: 'status', role: 'status' });
+    status.setAttribute('aria-live', 'polite');
+    var save = el('button', { type: 'submit', className: 'btn primary', textContent: 'SAVE COACH SETTINGS' });
+    var reset = el('button', { type: 'button', className: 'btn', textContent: 'RESET TO DEFAULTS' });
+
+    function field(text, control) { var l = el('label', { className: 'field' }, [text, control]); return l; }
+    var form = el('form', { className: 'coach-form' }, [
+      el('div', { className: 'row' }, [field('Age group', ageGroup), field('Intensity', intensity), field('Rest between moves', rest)]),
+      el('label', { className: 'check' }, [lowImpact, 'Low impact for everyone (no jumping). Students 50 and older never jump.']),
+      el('label', { className: 'check' }, [allowSkip, 'Students may skip an exercise']),
+      el('fieldset', {}, [el('legend', { textContent: 'Moves the coach may use' }),
+        el('div', { className: 'hint', textContent: 'Untick moves your class should not do, for example because of limited space.' }), checks]),
+      field('Message from you (Coach Whiskers reads it at the start of class)', message),
+      preview,
+      el('div', { className: 'acts' }, [save, reset]),
+      status,
+    ]);
+    panel.append(form);
+
+    function read() {
+      return {
+        ageGroup: ageGroup.value,
+        intensity: intensity.value,
+        rest: rest.value === '' ? null : Number(rest.value),
+        lowImpact: lowImpact.checked,
+        allowSkip: allowSkip.checked,
+        excluded: Object.keys(moveBoxes).filter(function(id) { return !moveBoxes[id].checked; }),
+        message: message.value,
+      };
+    }
+    function fill(s) {
+      ageGroup.value = s.ageGroup;
+      intensity.value = s.intensity;
+      rest.value = s.rest == null ? '' : String(s.rest);
+      if (s.rest != null && rest.value !== String(s.rest)) { rest.append(option(String(s.rest), s.rest + ' seconds')); rest.value = String(s.rest); }
+      lowImpact.checked = s.lowImpact;
+      allowSkip.checked = s.allowSkip;
+      Object.keys(moveBoxes).forEach(function(id) { moveBoxes[id].checked = s.excluded.indexOf(id) < 0; });
+      message.value = s.message;
+      update();
+    }
+    var loaded = false;
+    function update() {
+      var settings;
+      try { settings = cleanCoachSettings(read()); }
+      catch (err) { preview.textContent = ERRORS[err.message] || 'These settings can\'t be used.'; save.disabled = true; return; }
+      save.disabled = !loaded;
+      var who = settings.ageGroup === 'student' ? ' for a 10-year-old' : '';
+      var w = generateWorkout(10, 7, settings);
+      preview.replaceChildren(el('b', { textContent: 'Example class' + who + ' (' + w.tier.label + ', about ' + w.minutes + ' min): ' }),
+        w.steps.map(function(st) { return st.name + (st.kind === 'hold' ? ' ' + st.target + 's' : ' ×' + st.target); }).join(' · '));
+    }
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      save.disabled = reset.disabled = true;
+      status.className = 'status'; status.textContent = 'Saving…';
+      api('/gym/coach/update', { settings: read() }).then(function(r) {
+        fill(r.settings);
+        status.className = 'status ok'; status.textContent = 'Saved. Your students\' Gym Class now uses these settings.';
+      }).catch(function(err) {
+        status.className = 'status err'; status.textContent = ERRORS[err.message] || 'Could not save. Please try again.';
+      }).finally(function() { reset.disabled = false; update(); });
+    });
+    reset.addEventListener('click', function() {
+      if (!confirm('Reset Coach Whiskers to the default settings for all your students?')) return;
+      save.disabled = reset.disabled = true;
+      api('/gym/coach/reset', {}).then(function(r) {
+        fill(r.settings);
+        status.className = 'status ok'; status.textContent = 'Back to the default coach.';
+      }).catch(function() {
+        status.className = 'status err'; status.textContent = 'Could not reset. Please try again.';
+      }).finally(function() { reset.disabled = false; update(); });
+    });
+
+    fill(cleanCoachSettings(DEFAULT_COACH_SETTINGS));
+    save.disabled = reset.disabled = true;
+    api('/gym/coach').then(function(r) { loaded = true; fill(r.settings); })
+      .catch(function() { status.className = 'status err'; status.textContent = 'Could not load your coach settings. Refresh to try again.'; })
+      .finally(function() { reset.disabled = false; update(); });
+    if (location.hash === '#gym-coach') panel.scrollIntoView();
+  }
+
+  window.mountGymCoach = mount;
+  mount(document.getElementById('gym-coach'));
 </script>
 </body>
 </html>

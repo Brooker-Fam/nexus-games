@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Gym Class - Kitty Games educational game. The same game as the Gym Class
+     tab of the Nexus arcade, on its own page so students can reach it (the
+     arcade is closed to students) and get the class their educator set up. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gym Class · Kitty Games</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script>
+  if(location.protocol!=='file:'){
+    const l=document.createElement('link');
+    l.rel='stylesheet';
+    l.href='https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap';
+    document.head.appendChild(l);
+  }
+</script>
+<link rel="stylesheet" href="/nexus/css/gym.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh; color: #e8f4ff; font-family: 'Rajdhani', sans-serif;
+    background: linear-gradient(145deg, #1a120b 0%, #0b0806 55%, #140d08 100%);
+    padding: 16px 20px 32px;
+  }
+  .gym-back { display: inline-block; margin-bottom: 10px; color: #ffb347; font-weight: 600; font-size: 16px; text-decoration: none; }
+  .gym-back:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<a class="gym-back" href="/#educational">← Back to Kitty Games</a>
+<button id="tab-btn-gym" type="button" hidden></button>
+<div id="tab-gym"></div>
+<script src="/nexus/js/shared/audio.js"></script>
+<script src="/nexus/js/shared/auth-client.js"></script>
+<script>
+  // The game registers itself the way it does in the arcade; here it is the
+  // only game, so it starts as soon as it registers.
+  window.registerGame = function(id, game) { setTimeout(function() { game.init(); }); };
+  window.switchTab = function() {};
+</script>
+<script type="module" src="/nexus/js/gym/game.js"></script>
+</body>
+</html>
