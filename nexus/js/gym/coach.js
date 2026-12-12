@@ -4,6 +4,10 @@
 // rep counts, hold times, rest breaks and coaching tone suited to that age.
 // Younger kids get short, playful sets; teens and adults get more volume;
 // players 50 and older get low-impact moves with no jumping.
+//
+// Two class styles share the tiers: the regular gym workout and a
+// taekwondo class (kicks, punches, blocks and stances, ending with a bow).
+// Players 50 and older get low front kicks instead of high and side kicks.
 
 export const MIN_AGE = 5;
 export const MAX_AGE = 110;
@@ -59,6 +63,64 @@ export const EXERCISES = Object.freeze({
     name: 'Squat Hold', kidName: 'Invisible Chair', kind: 'hold', impact: 'low',
     cue: 'Sit down into a squat and hold it there, like you are sitting on an invisible chair.',
   }),
+  // ── Taekwondo ──
+  frontKick: Object.freeze({
+    name: 'Front Kick (Ap Chagi)', kidName: 'Tiger Front Kick', kind: 'reps', impact: 'low', sides: true, kick: 'high',
+    cue: 'Lift your knee, snap your foot out in front of you up to hip height, then set it down. Switch legs each kick.',
+  }),
+  lowKick: Object.freeze({
+    name: 'Low Front Kick', kidName: 'Low Front Kick', kind: 'reps', impact: 'low', sides: true,
+    cue: 'Hold a chair if you like. Lift your knee and push your foot forward to knee height, then set it down. Switch legs.',
+  }),
+  sideKick: Object.freeze({
+    name: 'Side Kick (Yeop Chagi)', kidName: 'Crab Side Kick', kind: 'reps', impact: 'low', sides: true, kick: 'high',
+    cue: 'Push your foot straight out to the side, heel first, as high as your hip, then bring it back. Switch sides.',
+  }),
+  tkdPunch: Object.freeze({
+    name: 'Middle Punch (Jireugi)', kidName: 'Power Punch', kind: 'reps', impact: 'low', sides: true,
+    cue: 'Start with fists at your hips. Punch one fist straight out in front of your chest, and pull it back as the other one punches.',
+  }),
+  highBlock: Object.freeze({
+    name: 'High Block (Olgul Makki)', kidName: 'Umbrella Block', kind: 'reps', impact: 'low', sides: true,
+    cue: 'Sweep one forearm up above your forehead to block, bring it down, then block with the other arm.',
+  }),
+  lowBlock: Object.freeze({
+    name: 'Low Block (Arae Makki)', kidName: 'Sweep Block', kind: 'reps', impact: 'low', sides: true,
+    cue: 'Bring one fist up by your shoulder, then sweep it down and out past your hip to block low. Switch arms.',
+  }),
+  horseStance: Object.freeze({
+    name: 'Horse Stance (Juchum Seogi)', kidName: 'Horse Riding Stance', kind: 'hold', impact: 'low',
+    cue: 'Step your feet wide, toes forward. Bend your knees like you are riding a horse and keep your back straight.',
+  }),
+  chamber: Object.freeze({
+    name: 'Kick Chamber Hold', kidName: 'Crane Stance', kind: 'hold', impact: 'low',
+    cue: 'Lift one knee up high in front of you, ready to kick, and balance there. Hold a chair or wall if you need to.',
+  }),
+  bow: Object.freeze({
+    name: 'Bow (Kyungrye)', kidName: 'Respect Bow', kind: 'reps', impact: 'low',
+    cue: 'Stand tall, feet together, hands at your sides. Bow forward from your waist, then stand back up.',
+  }),
+});
+
+export const STYLES = Object.freeze({
+  fitness: 'Gym workout',
+  taekwondo: 'Taekwondo',
+});
+
+// Taekwondo plans per tier: warm-up, cool-down and a target count per move.
+export const TAEKWONDO = Object.freeze({
+  little: Object.freeze({ warmup: 'march', cooldown: 'bow',
+    counts: { march: 12, tkdPunch: 10, highBlock: 6, lowBlock: 6, frontKick: 6, horseStance: 10, chamber: 8, bow: 2 } }),
+  junior: Object.freeze({ warmup: 'march', cooldown: 'bow',
+    counts: { march: 16, tkdPunch: 16, highBlock: 10, lowBlock: 10, frontKick: 10, sideKick: 8, horseStance: 15, chamber: 10, bow: 3 } }),
+  teen: Object.freeze({ warmup: 'march', cooldown: 'bow',
+    counts: { march: 20, tkdPunch: 24, highBlock: 14, lowBlock: 14, frontKick: 16, sideKick: 12, horseStance: 25, chamber: 15, bow: 3 } }),
+  adult: Object.freeze({ warmup: 'march', cooldown: 'bow',
+    counts: { march: 24, tkdPunch: 30, highBlock: 16, lowBlock: 16, frontKick: 20, sideKick: 16, horseStance: 30, chamber: 20, bow: 3 } }),
+  active: Object.freeze({ warmup: 'march', cooldown: 'bow',
+    counts: { march: 24, tkdPunch: 20, highBlock: 12, lowBlock: 12, lowKick: 10, horseStance: 15, flamingo: 15, bow: 2 } }),
+  golden: Object.freeze({ warmup: 'reach', cooldown: 'bow',
+    counts: { reach: 10, tkdPunch: 12, highBlock: 8, lowBlock: 8, lowKick: 6, flamingo: 10, bow: 2 } }),
 });
 
 // Each tier: age range, how many main exercises to pick, rest seconds, the
@@ -147,6 +209,40 @@ const LINES = Object.freeze({
   },
 });
 
+// Taekwondo class lines replace the intro and closing, and add a few cheers.
+const TAEKWONDO_LINES = Object.freeze({
+  little: {
+    intro: `Hi friend! I'm Coach Whiskers, and today we're learning taekwondo! Let's bow, kick and punch like a tiger!`,
+    praise: ['Hi-yah! Great job!', 'Tiger power!', 'You are a little black belt!'],
+    done: 'Bow to your coach! Taekwondo class is over. You were amazing!',
+  },
+  junior: {
+    intro: `Hey there, Coach Whiskers here! Today we're doing taekwondo: kicks, punches and blocks. Let's warm up!`,
+    praise: ['Hi-yah! Awesome kick!', 'Black belt moves!', 'Sharp and strong!'],
+    done: 'Great class! Remember: courtesy, self-control and never give up.',
+  },
+  teen: {
+    intro: `What's up? Coach Whiskers here. Taekwondo today. Snap those kicks and keep your guard up.`,
+    praise: ['Sharp technique.', 'Strong stance.', 'Good snap on that.'],
+    done: 'Class complete. Good discipline today. Stretch those hips.',
+  },
+  adult: {
+    intro: `Welcome. I'm Coach Whiskers. Today is a taekwondo class: kicks, punches, blocks and stances.`,
+    praise: ['Clean technique.', 'Strong stance.', 'Good power.'],
+    done: 'Class complete. Bow out, and stretch your hips and hamstrings.',
+  },
+  active: {
+    intro: `Hello. I'm Coach Whiskers. Today is a gentle taekwondo class, with low kicks only. Keep a chair close by.`,
+    praise: ['Good control.', 'Nice, steady technique.', 'Strong stance.'],
+    done: 'All finished. Thank you for training with me today.',
+  },
+  golden: {
+    intro: `Hello. I'm Coach Whiskers. We'll try some gentle taekwondo today: punches, blocks and small kicks. Keep a sturdy chair close by.`,
+    praise: ['Lovely technique.', 'Very well done.', 'Beautifully controlled.'],
+    done: 'Class is finished. Let us bow. You did wonderfully today.',
+  },
+});
+
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export function normalizeAge(age) {
@@ -164,8 +260,20 @@ export function exerciseName(id, tier) {
   return tier.kidNames ? exercise.kidName : exercise.name;
 }
 
-export function coachLines(tier) {
-  return LINES[tier.id];
+export function normalizeStyle(style) {
+  return Object.hasOwn(STYLES, style) ? style : 'fitness';
+}
+
+export function coachLines(tier, style = 'fitness') {
+  const base = LINES[tier.id];
+  if (normalizeStyle(style) !== 'taekwondo') return base;
+  const extra = TAEKWONDO_LINES[tier.id];
+  return { ...base, intro: extra.intro, done: extra.done, praise: [...base.praise, ...extra.praise] };
+}
+
+// The warm-up, cool-down and move pool a tier uses for a class style.
+export function classPlan(tier, style = 'fitness') {
+  return normalizeStyle(style) === 'taekwondo' ? TAEKWONDO[tier.id] : tier;
 }
 
 // Small seeded RNG so a workout can be regenerated exactly in tests.
@@ -192,31 +300,45 @@ function shuffle(items, random) {
 // Builds a workout: warm-up, a shuffled main set, then a cool-down. Rep
 // targets vary a little between workouts, but stay even for two-sided moves
 // and round to friendly numbers.
-export function generateWorkout(age, seed = Date.now()) {
+export function generateWorkout(age, seed = Date.now(), style = 'fitness') {
   const tier = tierForAge(age);
+  const plan = classPlan(tier, style);
   const random = seededRandom(seed);
-  const pool = Object.keys(tier.counts).filter(id => id !== tier.warmup && id !== tier.cooldown);
+  const pool = Object.keys(plan.counts).filter(id => id !== plan.warmup && id !== plan.cooldown);
   const main = shuffle(pool, random).slice(0, tier.main);
   // Never put two similar moves back to back (e.g. squats then squat hold).
-  const family = id => ({ squats: 'squat', miniSquats: 'squat', chairHold: 'squat', highKnees: 'knees', march: 'knees' })[id] || id;
-  for (let i = 1; i < main.length; i++) {
-    if (family(main[i]) !== family(main[i - 1])) continue;
-    const swap = main.findIndex((id, j) => j > i && family(id) !== family(main[i - 1]));
-    if (swap > 0) [main[i], main[swap]] = [main[swap], main[i]];
-  }
+  const family = id => ({
+    squats: 'squat', miniSquats: 'squat', chairHold: 'squat', highKnees: 'knees', march: 'knees',
+    frontKick: 'kick', lowKick: 'kick', sideKick: 'kick', chamber: 'kick', highBlock: 'block', lowBlock: 'block',
+  })[id] || id;
+  // The main set is at most a handful of moves, so search the orderings
+  // (starting with the shuffled one) for the first that keeps them apart.
+  const spaced = order => order.every((id, i) => i === 0 || family(id) !== family(order[i - 1]));
+  const arrange = (placed, rest) => {
+    if (!rest.length) return spaced(placed) ? placed : null;
+    for (let i = 0; i < rest.length; i++) {
+      const next = [...placed, rest[i]];
+      if (next.length > 1 && family(next.at(-1)) === family(next.at(-2))) continue;
+      const found = arrange(next, rest.filter((_, j) => j !== i));
+      if (found) return found;
+    }
+    return null;
+  };
+  const ordered = arrange([], main);
+  if (ordered) main.splice(0, main.length, ...ordered);
   const build = (id, role) => {
     const exercise = EXERCISES[id];
-    const base = tier.counts[id];
+    const base = plan.counts[id];
     const factor = role === 'main' ? 0.85 + random() * 0.3 : 1;
     let target = Math.max(2, Math.round(base * factor));
     if (exercise.kind === 'hold') target = Math.max(5, Math.round(target / 5) * 5);
     else if (exercise.sides) target = Math.max(2, Math.round(target / 2) * 2);
     return { id, role, kind: exercise.kind, name: exerciseName(id, tier), cue: exercise.cue, target };
   };
-  const steps = [build(tier.warmup, 'warmup'), ...main.map(id => build(id, 'main')), build(tier.cooldown, 'cooldown')];
+  const steps = [build(plan.warmup, 'warmup'), ...main.map(id => build(id, 'main')), build(plan.cooldown, 'cooldown')];
   const seconds = steps.reduce((sum, step) => sum + (step.kind === 'hold' ? step.target : step.target * 1.6) + 6, 0)
     + tier.rest * (steps.length - 1);
-  return { age: normalizeAge(age), tier, steps, minutes: Math.max(1, Math.round(seconds / 60)) };
+  return { age: normalizeAge(age), tier, style: normalizeStyle(style), steps, minutes: Math.max(1, Math.round(seconds / 60)) };
 }
 
 // Gives each exercise enough time to finish, with the clock frozen whenever

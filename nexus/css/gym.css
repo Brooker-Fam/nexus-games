@@ -56,6 +56,16 @@
 .gym-coach-row small { display: block; color: var(--gym-muted); font-size: 12px; margin-top: 2px; }
 .gym-bubble { position: relative; margin-top: 14px; padding: 12px 14px; background: #fff4e2; color: #2b1b0c; border-radius: 10px; font-size: 15px; font-weight: 600; line-height: 1.4; min-height: 64px; }
 .gym-bubble::before { content: ''; position: absolute; top: -8px; left: 22px; border: 8px solid transparent; border-top: 0; border-bottom-color: #fff4e2; }
+.gym-style { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+.gym-style legend { padding: 0; margin-bottom: 8px; font-size: 13px; color: #eadcc8; font-weight: 600; }
+.gym-style-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.gym-style label { position: relative; display: block; cursor: pointer; }
+.gym-style input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.gym-style span { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px; border: 1px solid #5a4126; border-radius: 5px; color: #e0cfb6; font-size: 14px; font-weight: 600; text-align: center; transition: background 120ms, border-color 120ms; }
+.gym-style label:hover span { border-color: #a77b47; background: rgba(255, 179, 71, 0.08); }
+.gym-style input:checked + span { color: #2b1700; background: var(--gym-orange); border-color: #ffd08a; }
+.gym-style input:focus-visible + span { outline: 2px solid var(--gym-lime); outline-offset: 2px; }
+.gym-style input:disabled + span { opacity: 0.45; cursor: default; }
 .gym-age { display: block; font-size: 13px; color: #eadcc8; font-weight: 600; }
 .gym-age-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; border: 1px solid #5a4126; border-radius: 5px; background: #1c140d; padding: 0 12px; color: var(--gym-muted); font-weight: 400; }
 .gym-age-row:focus-within { outline: 2px solid var(--gym-orange); outline-offset: 2px; }

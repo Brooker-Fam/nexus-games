@@ -1,4 +1,4 @@
-import { MIN_AGE, MAX_AGE } from './coach.js';
+import { MIN_AGE, MAX_AGE, STYLES } from './coach.js';
 
 const COACH_FACE = `
   <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -19,7 +19,7 @@ export function createGymView(container) {
         <div>
           <p class="gym-eyebrow">CAMERA P.E. · COACHED WORKOUTS</p>
           <h1 id="gym-title">GYM <span>CLASS</span></h1>
-          <p class="gym-tagline">Coach Whiskers watches your moves and counts every rep.</p>
+          <p class="gym-tagline">Coach Whiskers watches your moves and counts every rep. Pick a gym workout or a taekwondo class.</p>
         </div>
         <div class="gym-stats" aria-label="Workout statistics">
           <div class="gym-stat"><span>Points</span><strong data-ref="points">0</strong></div>
@@ -66,6 +66,13 @@ export function createGymView(container) {
             <p class="gym-bubble" data-ref="bubble" aria-live="polite">Hi! How old are you? I'll make a workout just right for you.</p>
           </div>
           <form class="gym-card" data-ref="ageForm">
+            <fieldset class="gym-style" data-ref="styleGroup">
+              <legend>Class</legend>
+              <div class="gym-style-row">
+                ${Object.entries(STYLES).map(([value, label]) => `
+                <label><input type="radio" name="gym-style" value="${value}" data-ref="style-${value}"><span>${label}</span></label>`).join('')}
+              </div>
+            </fieldset>
             <label class="gym-age" for="gym-age">How old are you?
               <span class="gym-age-row">
                 <input id="gym-age" data-ref="ageInput" type="number" inputmode="numeric" min="${MIN_AGE}" max="${MAX_AGE}" step="1" value="10">

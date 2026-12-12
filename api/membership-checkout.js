@@ -4,8 +4,7 @@ import { createCheckout } from "../lib/polar.js";
 import { sendCheckoutAlert } from "../lib/checkout-alerts.js";
 
 // Nexus PRO — $1/mo (every alternate skin unlocked + full book access)
-// and Nexus MAX — $2/mo (everything in PRO, plus the Neon Dojo taekwondo
-// game and first access to new games).
+// and Nexus MAX — $2/mo (everything in PRO, plus first access to new games).
 // No hardcoded defaults: neither product has been created in the Polar
 // dashboard yet, so each must be configured via its env var before checkout
 // can run for that tier.

@@ -1,13 +1,14 @@
 import { createGymView } from './view.js';
 import { GymRenderer } from './renderer.js';
-import { createPoseTracker } from '../taekwondo/tracker.js';
+import { createPoseTracker } from './tracker.js';
 import { MoveCounter, DETECTORS, FULL_BODY, allVisible, coachPose } from './moves.js';
-import { generateWorkout, normalizeAge, tierForAge, coachLines, stepTimeLimit, scoreWorkout } from './coach.js';
+import { generateWorkout, normalizeAge, normalizeStyle, tierForAge, coachLines, stepTimeLimit, scoreWorkout, STYLES } from './coach.js';
 
 const container = document.getElementById('tab-gym');
 const view = createGymView(container);
 const renderer = new GymRenderer(view.canvas);
 const AGE_KEY = 'nexus-gym-age';
+const STYLE_KEY = 'nexus-gym-style';
 const READY_SECONDS = 5;
 const FIRST_READY_SECONDS = 8;
 const POSE_MAX_AGE = 350;
@@ -17,7 +18,8 @@ let phase = 'idle';
 let mode = 'camera';
 let voice = true;
 let age = loadAge();
-let workout = generateWorkout(age);
+let style = loadStyle();
+let workout = newWorkout();
 let stepIndex = 0;
 let progress = 0;
 let stepTime = 0;
@@ -56,6 +58,18 @@ function loadAge() {
   return 10;
 }
 
+function loadStyle() {
+  try { return normalizeStyle(localStorage.getItem(STYLE_KEY)); }
+  catch { return 'fitness'; }
+}
+
+function newWorkout() {
+  return generateWorkout(age, Date.now(), style);
+}
+
+const isTaekwondo = () => workout.style === 'taekwondo';
+const className = () => isTaekwondo() ? 'taekwondo class' : 'gym class';
+
 function setStatus(message) {
   if (view.status.textContent !== message) view.status.textContent = message;
 }
@@ -83,12 +97,12 @@ function hush() {
 }
 
 const currentStep = () => workout.steps[stepIndex];
-const lines = () => coachLines(workout.tier);
+const lines = () => coachLines(workout.tier, workout.style);
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const amount = step => step.kind === 'hold' ? `${step.target} seconds` : `${step.target}${DETECTORS[step.id].side ? ' total' : ''}`;
 
 function bestKey() {
-  return `nexus-gym-best-${mode}-${workout.tier.id}`;
+  return `nexus-gym-best-${mode}-${workout.tier.id}${isTaekwondo() ? '-taekwondo' : ''}`;
 }
 
 function readBest() {
@@ -116,7 +130,14 @@ function showWorkout() {
   const tier = workout.tier;
   view.ageInput.value = String(age);
   view.tierLabel.textContent = `${tier.label} · ages ${tier.min}${tier.max >= 100 ? '+' : `–${tier.max}`}`;
-  const notes = {
+  const notes = isTaekwondo() ? {
+    little: 'Tiger punches, blocks and front kicks. A grown-up should stay nearby.',
+    junior: 'Front and side kicks, punches, blocks and stances.',
+    teen: 'More kicks and longer stance holds.',
+    adult: 'Full class: front and side kicks, punches, blocks and stances.',
+    active: 'Low kicks only, with punches, blocks and balance. Keep a chair close.',
+    golden: 'Gentle punches, blocks and small kicks. Keep a sturdy chair within reach.',
+  } : {
     little: 'Short, playful moves. A grown-up should stay nearby.',
     junior: 'Fun, active moves with a little more challenge.',
     teen: 'More reps and a squat hold to build strength.',
@@ -125,9 +146,11 @@ function showWorkout() {
     golden: 'Gentle and seated-friendly. Keep a sturdy chair within reach.',
   };
   view.ageNote.textContent = notes[tier.id];
+  for (const value of Object.keys(STYLES)) view[`style-${value}`].checked = value === workout.style;
   view.planMinutes.textContent = `about ${workout.minutes} min`;
   renderPlan();
   if (phase === 'idle') {
+    view.overlayTitle.textContent = `Time for ${className()}.`;
     say(`${lines().intro} I made you a ${workout.steps.length} part workout. Press start when you're ready!`, { speak: false });
   }
   updateHud();
@@ -168,6 +191,7 @@ function controls() {
   view.skipButton.textContent = phase === 'rest' ? 'I’m ready' : phase === 'ready' ? 'Start now' : 'Skip';
   view.ageInput.disabled = ongoing;
   view.shuffleButton.disabled = ongoing;
+  for (const value of Object.keys(STYLES)) view[`style-${value}`].disabled = ongoing;
   view.overlay.hidden = !['idle', 'loading', 'error', 'paused', 'calibrating'].includes(phase);
   view.calibrationFill.hidden = phase !== 'calibrating';
   view.results.hidden = phase !== 'results';
@@ -175,9 +199,10 @@ function controls() {
   view.tapZone.hidden = mode !== 'demo' || phase !== 'active';
   view.repButton.innerHTML = step?.kind === 'hold' ? 'Hold to keep the pose <kbd>Space</kbd>' : 'Count a rep <kbd>Space</kbd>';
   container.dataset.mode = mode;
+  container.dataset.style = workout.style;
   container.dataset.phase = phase;
   view.canvas.setAttribute('aria-label', mode === 'demo'
-    ? 'Gym class without camera. Coach Whiskers shows each move. Press Space for each rep, or hold Space during holds.'
+    ? `${isTaekwondo() ? 'Taekwondo' : 'Gym'} class without camera. Coach Whiskers shows each move. Press Space for each rep, or hold Space during holds.`
     : 'Mirrored camera view. Coach Whiskers counts your reps.');
   renderPlan();
 }
@@ -196,7 +221,7 @@ function stopSession(message = 'Class is not running. Ready when you are.') {
   progress = 0;
   renderer.pops = [];
   view.bubble.textContent = `${lines().intro} I made you a ${workout.steps.length} part workout. Press start when you're ready!`;
-  view.overlayTitle.textContent = 'Time for gym class.';
+  view.overlayTitle.textContent = `Time for ${className()}.`;
   view.overlayText.textContent = 'Tell Coach Whiskers how old you are, then turn on your camera. Stand back so your whole body fits on screen.';
   controls();
   updateHud();
@@ -208,10 +233,10 @@ async function startCamera() {
   mode = 'camera';
   phase = 'loading';
   const attempt = ++startAttempt;
-  view.overlayTitle.textContent = 'Opening the gym';
+  view.overlayTitle.textContent = isTaekwondo() ? 'Opening the dojang' : 'Opening the gym';
   view.overlayText.textContent = 'Your camera stays on this device. Prop it up and step back so your head and feet are in view.';
   controls();
-  window.posthog?.capture('gym_class_started', { mode, tier: workout.tier.id, steps: workout.steps.length });
+  window.posthog?.capture('gym_class_started', { mode, style: workout.style, tier: workout.tier.id, steps: workout.steps.length });
   try {
     await tracker.start();
     if (!active || attempt !== startAttempt) return;
@@ -254,7 +279,7 @@ function cameraError(error) {
 function startDemo() {
   stopSession();
   mode = 'demo';
-  window.posthog?.capture('gym_class_started', { mode, tier: workout.tier.id, steps: workout.steps.length });
+  window.posthog?.capture('gym_class_started', { mode, style: workout.style, tier: workout.tier.id, steps: workout.steps.length });
   beginClass();
 }
 
@@ -358,10 +383,12 @@ function finishClass() {
   view.resultPercent.textContent = `${score.percent}%`;
   view.resultStars.textContent = '★'.repeat(score.stars) + '☆'.repeat(3 - score.stars);
   view.resultStars.setAttribute('aria-label', `${score.stars} of 3 stars`);
-  view.resultTitle.textContent = score.stars === 3 ? 'Gold star workout!' : score.stars === 2 ? 'Great workout!' : 'Nice job showing up!';
+  view.resultTitle.textContent = isTaekwondo()
+    ? (score.stars === 3 ? 'Black belt class!' : score.stars === 2 ? 'Great training!' : 'Nice job showing up!')
+    : (score.stars === 3 ? 'Gold star workout!' : score.stars === 2 ? 'Great workout!' : 'Nice job showing up!');
   say(`${lines().done} You got ${score.stars} star${score.stars === 1 ? '' : 's'}.`);
   setStatus(mode === 'camera' ? 'Class complete. Camera off.' : 'Class complete. Try it with your camera next time!');
-  window.posthog?.capture('gym_class_finished', { mode, tier: workout.tier.id, percent: score.percent, stars: score.stars });
+  window.posthog?.capture('gym_class_finished', { mode, style: workout.style, tier: workout.tier.id, percent: score.percent, stars: score.stars });
   controls();
   updateHud();
 }
@@ -467,7 +494,8 @@ function frame(now) {
   const video = mode === 'camera' && view.video.srcObject ? view.video : null;
   // The coach demonstrates while you get ready, rest, or play without a camera.
   const coachVisible = (mode === 'demo' && phase !== 'results') || ['ready', 'active', 'rest', 'paused'].includes(phase) || (!video && phase === 'idle');
-  const coachId = coachStep?.id || ['jacks', 'squats', 'punches', 'reach'][Math.floor(coachClock / 4) % 4];
+  const idleMoves = isTaekwondo() ? ['frontKick', 'tkdPunch', 'sideKick', 'highBlock'] : ['jacks', 'squats', 'punches', 'reach'];
+  const coachId = coachStep?.id || idleMoves[Math.floor(coachClock / 4) % 4];
   renderer.render({
     video,
     landmarks: video && now - lastPoseTime < POSE_MAX_AGE ? landmarks : null,
@@ -493,7 +521,7 @@ function changeAge() {
   const changedTier = tierForAge(next) !== workout.tier;
   age = next;
   try { localStorage.setItem(AGE_KEY, String(age)); } catch {}
-  if (changedTier) workout = generateWorkout(age);
+  if (changedTier) workout = newWorkout();
   showWorkout();
 }
 
@@ -513,7 +541,7 @@ function tapRep() {
 view.startButton.addEventListener('click', startCamera);
 view.demoButton.addEventListener('click', startDemo);
 view.againButton.addEventListener('click', () => {
-  workout = generateWorkout(age);
+  workout = newWorkout();
   stopSession();
   showWorkout();
 });
@@ -521,11 +549,21 @@ view.stopButton.addEventListener('click', () => stopSession('Class ended. Camera
 view.pauseButton.addEventListener('click', togglePause);
 view.skipButton.addEventListener('click', skip);
 view.shuffleButton.addEventListener('click', () => {
-  workout = generateWorkout(age);
+  workout = newWorkout();
   showWorkout();
   say(`Here's a fresh workout. ${workout.steps.map(step => step.name).join(', ')}.`, { speak: false });
 });
 view.ageForm.addEventListener('submit', event => event.preventDefault());
+view.styleGroup.addEventListener('change', event => {
+  if (event.target.name !== 'gym-style' || !['idle', 'error', 'results'].includes(phase)) return;
+  style = normalizeStyle(event.target.value);
+  try { localStorage.setItem(STYLE_KEY, style); } catch {}
+  workout = newWorkout();
+  if (phase === 'results') stopSession();
+  showWorkout();
+  if (phase !== 'idle') say(`${lines().intro} I made you a ${workout.steps.length} part class.`, { speak: false });
+  controls();
+});
 view.ageInput.addEventListener('input', changeAge);
 view.ageInput.addEventListener('change', () => {
   view.ageInput.value = String(age);

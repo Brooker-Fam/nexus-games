@@ -81,6 +81,54 @@ test('same seed gives the same workout; different seeds vary', async () => {
   assert.ok(variety.size > 6);
 });
 
+test('taekwondo classes warm up, train from the taekwondo pool and end with a bow', async () => {
+  const { generateWorkout, TIERS, TAEKWONDO, EXERCISES } = await coach;
+  for (const tier of TIERS) {
+    const plan = TAEKWONDO[tier.id];
+    for (let seed = 1; seed <= 20; seed++) {
+      const workout = generateWorkout(tier.min, seed, 'taekwondo');
+      assert.equal(workout.style, 'taekwondo');
+      assert.equal(workout.steps.length, tier.main + 2);
+      assert.equal(workout.steps[0].id, plan.warmup);
+      assert.equal(workout.steps.at(-1).id, 'bow');
+      const ids = workout.steps.map(step => step.id);
+      assert.equal(new Set(ids).size, ids.length, `${tier.id} repeats a move`);
+      for (const step of workout.steps) {
+        assert.ok(plan.counts[step.id], `${step.id} is not in the ${tier.id} taekwondo pool`);
+        assert.equal(EXERCISES[step.id].impact, 'low');
+        if (EXERCISES[step.id].sides) assert.equal(step.target % 2, 0);
+      }
+      const kicks = ids.filter(id => ['frontKick', 'lowKick', 'sideKick', 'chamber'].includes(id));
+      for (let i = 1; i < ids.length; i++) {
+        assert.ok(!(kicks.includes(ids[i]) && kicks.includes(ids[i - 1])), `${tier.id} has two kicks in a row`);
+      }
+    }
+  }
+});
+
+test('players 50 and older only get low kicks in taekwondo', async () => {
+  const { generateWorkout, EXERCISES } = await coach;
+  for (const age of [50, 64, 65, 90]) {
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const step of generateWorkout(age, seed, 'taekwondo').steps) {
+        assert.notEqual(EXERCISES[step.id].kick, 'high', `${step.id} for age ${age}`);
+      }
+    }
+  }
+  const adultIds = new Set(Array.from({ length: 40 }, (_, seed) => generateWorkout(30, seed + 1, 'taekwondo').steps.map(s => s.id)).flat());
+  assert.ok(adultIds.has('frontKick') && adultIds.has('sideKick'));
+});
+
+test('the class style defaults to the gym workout and changes the coach lines', async () => {
+  const { generateWorkout, coachLines, normalizeStyle, tierForAge } = await coach;
+  assert.equal(generateWorkout(30, 1).style, 'fitness');
+  assert.equal(normalizeStyle('karate'), 'fitness');
+  const tier = tierForAge(9);
+  assert.match(coachLines(tier, 'taekwondo').intro, /taekwondo/i);
+  assert.doesNotMatch(coachLines(tier).intro, /taekwondo/i);
+  assert.equal(coachLines(tier, 'taekwondo').rest, coachLines(tier).rest);
+});
+
 test('scoring rewards finishing exercises', async () => {
   const { scoreWorkout } = await coach;
   const full = scoreWorkout([{ target: 10, progress: 10 }, { target: 20, progress: 20 }]);
@@ -120,6 +168,11 @@ test('moves do not count for a different exercise', async () => {
   assert.equal(run(new MoveCounter('jacks'), s => coachPose('reach', s), 6), 0, 'arms alone are not a jumping jack');
   assert.equal(run(new MoveCounter('highKnees'), s => coachPose('march', s), 6), 0, 'a march is not a high knee');
   assert.equal(run(new MoveCounter('airplane'), s => coachPose('reach', s), 6) < 1, true);
+  assert.equal(run(new MoveCounter('frontKick'), s => coachPose('highKnees', s), 6), 0, 'a high knee is not a front kick');
+  assert.equal(run(new MoveCounter('sideKick'), s => coachPose('frontKick', s), 6), 0, 'a front kick is not a side kick');
+  assert.equal(run(new MoveCounter('tkdPunch'), s => coachPose('punches', s), 6), 0, 'a sky punch is not a middle punch');
+  assert.equal(run(new MoveCounter('lowBlock'), s => coachPose('punches', s), 6), 0);
+  assert.equal(run(new MoveCounter('horseStance'), s => coachPose('squats', s), 6) < 1, true, 'a narrow squat is not a horse stance');
 });
 
 test('losing sight of the body pauses counting and resets half-finished reps', async () => {

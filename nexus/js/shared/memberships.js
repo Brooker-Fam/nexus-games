@@ -1,11 +1,11 @@
 // ── MEMBERSHIPS TAB ──
 // Three plans: BASIC (free), PRO ($1/mo — every alternate skin unlocked
-// and full book access), and MAX ($2/mo — everything in PRO, plus the
-// Neon Dojo camera taekwondo game and first access to new games). Subscription
+// and full book access), and MAX ($2/mo — everything in PRO, plus first
+// access to new games). Subscription
 // state lives server-side in the `memberships` table, kept in sync by the
 // Polar subscription webhook (see api/polar-webhook.js) — window.nexusProActive
 // and window.nexusMaxActive are the flags the rest of the app
-// (js/rts/skin-shop.js, js/book/game.js, js/taekwondo/game.js) reads to
+// (js/rts/skin-shop.js, js/book/game.js) reads to
 // decide what's unlocked. MAX includes every PRO perk, so nexusProActive is
 // true for both tiers.
 window.nexusProActive = false;
@@ -54,7 +54,7 @@ function renderMembershipStatus(tier){
 
   if(statusEl){
     statusEl.textContent = isMax
-      ? '★ NEXUS MAX ACTIVE — every alternate skin, the full book, and the Neon Dojo are unlocked.'
+      ? '★ NEXUS MAX ACTIVE — every alternate skin and the full book are unlocked, plus first access to new games.'
       : isPro
         ? '★ NEXUS PRO ACTIVE — every alternate skin and the full book are unlocked.'
         : '';
@@ -67,7 +67,6 @@ function refreshDependentUI(){
   if(typeof renderBookCountdown==='function') renderBookCountdown();
   if(typeof renderBookList==='function') renderBookList();
   if(typeof renderBookReader==='function') renderBookReader();
-  if(typeof window.renderTkdLock==='function') window.renderTkdLock();
 }
 
 async function loadMembershipStatus(){
@@ -153,7 +152,7 @@ document.getElementById('membership-btn-pro').addEventListener('click', ()=>buyM
 document.getElementById('membership-btn-max').addEventListener('click', ()=>buyMembership('max'));
 
 // Load membership status up front (not just on tab open) so the SKINS,
-// THE BOOK, and TAEKWONDO tabs reflect entitlement even if the player never
+// and THE BOOK tabs reflect entitlement even if the player never
 // opens MEMBERSHIPS.
 if(document.readyState==='loading'){
   document.addEventListener('DOMContentLoaded', ()=>{ loadMembershipStatus(); handleMembershipCheckoutReturn(); });
